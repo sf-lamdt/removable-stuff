@@ -1,0 +1,13 @@
+.profile-container {
+  max-width: 800px;
+}
+
+.gap-4 {
+  gap: 16px;
+}
+
+.readonly-field {
+  :deep(.v-field__input) {
+    color: rgba(0, 0, 0, 0.38) !important;
+  }
+}

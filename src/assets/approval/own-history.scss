@@ -1,0 +1,20 @@
+.own-history-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.approval-history-table {
+  :deep(tbody tr) {
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #f8f9fa !important;
+    }
+  }
+}
+
+.gap-2 {
+  gap: 8px;
+}

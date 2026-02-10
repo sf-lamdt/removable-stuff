@@ -1,0 +1,104 @@
+// AUTO-GENERATED from modules/project/step5/view/components/WorkProcessBlock.vue - moved from <style scoped lang="scss">
+.work-process-block {
+  .hazard-table-wrapper {
+    width: 100%;
+  }
+
+  .hazard-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1800px;
+
+    th,
+    td {
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+      vertical-align: middle;
+    }
+
+    thead {
+      background-color: #f5f5f5;
+
+      th {
+        font-weight: bold;
+        text-align: center;
+        font-size: 0.75rem;
+        line-height: 1.2;
+      }
+
+      .section-header {
+        background-color: #e0e0e0;
+        font-weight: bold;
+        border-bottom: 2px solid #333;
+      }
+    }
+
+    tbody {
+      .hazard-row {
+        &:hover {
+          background-color: #f9f9f9;
+        }
+      }
+    }
+
+    // Column widths
+    .col-input {
+      width: 60px;
+    }
+
+    .col-major {
+      width: 80px;
+    }
+
+    .col-medium {
+      width: 100px;
+    }
+
+    .col-minor {
+      width: 80px;
+    }
+
+    .col-hazard {
+      width: 180px;
+    }
+
+    .col-severity {
+      width: 70px;
+    }
+
+    .col-prob {
+      width: 70px;
+    }
+
+    .col-score {
+      width: 60px;
+    }
+
+    .col-rank {
+      width: 60px;
+    }
+
+    .col-mitigation {
+      width: 180px;
+    }
+
+    .col-estimate {
+      width: 70px;
+    }
+
+    .col-feasibility {
+      width: 80px;
+    }
+
+    // Cell styles
+    .td-input {
+      text-align: center;
+    }
+
+    .td-score,
+    .td-rank {
+      text-align: center;
+      vertical-align: middle;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+.project-list-container {
+  max-width: 1400px;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+:deep(.v-data-table__tr) {
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}

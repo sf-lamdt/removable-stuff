@@ -1,0 +1,55 @@
+// AUTO-GENERATED from common/components/ToastContainer.vue - moved from <style scoped lang="scss">
+.toast-container {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 9999;
+  pointer-events: none;
+
+  :deep(.v-snackbar) {
+    pointer-events: auto;
+    position: relative !important;
+    margin-bottom: 12px;
+  }
+
+  :deep(.v-snackbar__wrapper) {
+    min-width: 320px;
+    max-width: 480px;
+  }
+}
+
+.toast-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.toast-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.toast-description {
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  margin-top: -4px;
+  margin-right: -8px;
+}

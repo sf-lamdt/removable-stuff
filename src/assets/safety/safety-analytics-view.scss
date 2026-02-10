@@ -1,0 +1,49 @@
+// AUTO-GENERATED from modules/safety/analytics/view/SafetyAnalyticsView.vue - moved from <style scoped lang="scss">
+.safety-analytics-container {
+  .chart-bar-container {
+    position: relative;
+  }
+
+  .chart-bar {
+    display: flex;
+    height: 40px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .chart-segment {
+    height: 100%;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .chart-markers {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #616161;
+  }
+
+  .chart-stats {
+    color: #616161;
+  }
+
+  .chart-legend {
+    padding-top: 16px;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  .legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid #e0e0e0;
+  }
+}

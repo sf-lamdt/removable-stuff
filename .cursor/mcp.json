@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "meiji-context": {
+      "url": "http://localhost:3000/sse",
+      "headers": {
+        "Authorization": "Bearer dd95cfaab75ab9e7f9a66d5e13e8f0bde798ce68c1b9bbac732f4ff936a634d7"
+      }
+    }
+  }
+}

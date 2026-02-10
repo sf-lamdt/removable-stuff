@@ -1,0 +1,320 @@
+---
+name: global-rules
+description: Vue 3 + TypeScript conventions & AI working agreement (fast but safe)
+globs:
+  - '**/*.vue'
+  - 'src/**/*.{ts,tsx,js,jsx}'
+  - 'vite.config.*'
+  - 'eslint.config.*'
+  - '.prettierrc*'
+  - 'package.json'
+alwaysApply: true
+---
+
+# Overview
+
+Rule này áp dụng cho dự án frontend Vue 3 để AI code đúng conventions:
+
+- Vue 3 + Composition API + <script setup lang="ts">
+- Minimal diff, tránh refactor lan man
+- Luôn giữ type-safety, validation, error handling tối thiểu
+- Tôn trọng cấu trúc thư mục & lint/format hiện có
+
+# Global Rules (AI must follow)
+
+## 0) Prime directive
+
+- Ưu tiên: **chạy được + đúng convention + ít thay đổi nhất**.
+- Không “đập đi xây lại”, không đổi kiến trúc trừ khi user yêu cầu rõ.
+- Nếu codebase hiện có pattern khác rule này: **ưu tiên theo codebase**.
+
+## 1) Output / cách trả lời khi sửa code
+
+- Trước khi sửa: tóm tắt 2–5 gạch đầu dòng “mình sẽ đổi gì”.
+- Khi sửa: nêu rõ file nào thay đổi (vd: `src/components/X.vue`).
+- Sau khi sửa: đưa lệnh cần chạy:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npm run test` (nếu có)
+- Nếu thêm dependency: giải thích lý do + ảnh hưởng.
+
+## 2) Vue coding standards
+
+- Mặc định dùng **Vue 3 + Composition API + `<script setup lang="ts">`**.
+- Component file dùng **PascalCase**: `UserCard.vue`.
+- Không mutate props. Muốn "2-way" → dùng `defineEmits` / `v-model` chuẩn.
+- `defineProps`/`defineEmits` phải typed, tránh `any`.
+- Tránh `watch` bừa: ưu tiên `computed`/derived state; `watchEffect` chỉ khi cần side-effect.
+- Hạn chế `v-html`; nếu bắt buộc phải dùng thì ghi chú lý do + sanitize.
+- **UI Framework**: Dùng **Vuetify 3** components (`v-card`, `v-btn`, `v-text-field`, `v-data-table`, etc.).
+  - Ưu tiên Vuetify components thay vì custom HTML/CSS khi có thể.
+  - Dùng Vuetify props/events chuẩn (`variant`, `color`, `density`, etc.).
+
+## 3) TypeScript rules
+
+- Không dùng `any` (trừ khi bất khả kháng) — nếu dùng phải comment lý do.
+- Không “stringly-typed”: tạo type/enum/union rõ ràng.
+- Public API (props, emits, service fn) phải có type rõ.
+
+## 4) State management & data fetching
+
+- **Pattern**: Dùng **Controller pattern** với Pinia stores cho module logic.
+  - Mỗi module có `controller/controller.ts` (Pinia store) quản lý state + actions.
+  - Controller expose: `ref`, `computed`, `methods` cho component dùng.
+  - Export pattern: `export const useXxxController = () => createXxxControllerStore()()` (factory function).
+  - Component import: `const controller = useXxxController()`.
+  - Trong component: dùng `storeToRefs(controller)` cho reactive refs, destructure trực tiếp cho methods.
+- Global state (auth/user/theme…) dùng store trong `src/stores/`, store **mỏng**.
+- Không gọi API trực tiếp trong component UI (trừ prototype cực nhỏ):
+  - API calls nên ở trong controller hoặc `src/common/network/`.
+  - Dùng `BaseHttpClient` từ `src/common/network/base-http-client.ts` cho API calls.
+- Luôn xử lý loading/error tối thiểu (UI không "im lặng"):
+  - State: `isLoading`, `errors: Ref<Record<string, string>>`.
+  - Hiển thị error message trong UI, không chỉ console.log.
+
+## 5) Styling / UI
+
+- **Styling**: Dùng **SCSS** (scoped styles) + **Vuetify** utility classes.
+  - Module-specific styles: `src/assets/{module}/{feature}.scss`.
+  - Common styles: `src/assets/common/` hoặc `src/assets/base.scss`.
+  - Scoped styles trong component: `<style scoped lang="scss">`.
+- Tránh class quá dài trong 1 component: tách component nhỏ / computed class nếu cần.
+- Component UI dùng lại > copy-paste.
+- Vuetify spacing: dùng `ma-*`, `pa-*`, `mt-*`, `mb-*`, etc.
+
+## 6) File structure (chuẩn của project)
+
+- **Module structure** (bắt buộc cho mỗi module):
+  - `src/modules/{module}/{feature}/controller/controller.ts` - Pinia store (state + logic)
+  - `src/modules/{module}/{feature}/entities/entities.ts` - TypeScript types/interfaces
+  - `src/modules/{module}/{feature}/consts/{feature}.constants.ts` - Constants, mock data
+  - `src/modules/{module}/{feature}/view/{Feature}View.vue` - Main view component (PascalCase)
+  - `src/modules/{module}/{feature}/view/components/` - Sub-components
+  - (Optional) `src/modules/{module}/{feature}/repository/` - API repository layer
+  - (Optional) `src/modules/{module}/{feature}/usecases/` - Business logic use cases
+- **Common structure**:
+  - `src/router/routes/` - Router config
+  - `src/common/utils/` - Helper functions
+  - `src/common/components/` - Reusable UI components
+  - `src/common/network/` - API client, network types (`BaseHttpClient`, `HttpRequest`, `HttpResponse`)
+  - `src/assets/{module}/{feature}.scss` - Module-specific styles
+  - `src/stores/` - Global Pinia stores (user, theme, etc.)
+
+## 7) Quality gates (tối thiểu)
+
+- Mọi thay đổi phải pass:
+  - Typecheck: `npm run type-check` (vue-tsc)
+  - ESLint: `npm run lint`
+  - Prettier: `npm run format` (hoặc auto-format trong IDE)
+- Khi thêm feature: thêm ít nhất 1 "happy path" check (manual note hoặc test nếu dự án có test).
+- Controller naming: `useXxxController` (camelCase với prefix "use").
+- Controller methods: camelCase, verb đầu tiên (`initialize`, `loadData`, `handleSubmit`, `saveDraft`).
+
+## 8) Don’ts (cấm làm)
+
+- Không đổi toàn bộ style code để “đẹp hơn”.
+- Không rename hàng loạt / reformat toàn repo.
+- Không tạo thêm framework/pattern mới nếu dự án chưa dùng.
+# 9) AUTO-CONSUME API DOCS WORKFLOW
+
+### Khi implement feature từ Backend:
+
+1. **Check pending features**:
+Sử dụng tool list_pending_for_frontend
+2. **Lấy API doc**:
+Sử dụng tool get_api_doc với featureId='UI-XXX'
+
+3. **Implement theo doc**:   - Tạo entities theo schema   - Tạo controller với state/actions như suggested   - Tạo view components
+4. **Mark complete**
+Sử dụng tool mark_frontend_complete với featureId='UI-XXX'
+## 10) API Response Types
+
+// src/common/network/types.ts
+export interface APIResponse<T = unknown> {
+  status: 'success' | 'error'
+  code: number
+  message: string
+  data?: T
+  meta?: Meta
+}
+
+export interface Meta {
+  page?: number
+  pageSize?: number
+  totalItems?: number
+  totalPages?: number
+  size?: number
+  nextCursor?: string | null
+  prevCursor?: string | null
+}
+
+## 11) AUTO-SAVE TO SHARED CONTEXT (BẮT BUỘC)
+
+### Sau khi implement xong Frontend feature, PHẢI:
+
+1. **Tạo Frontend Implementation Documentation** với template:
+
+# Frontend Implementation: [Feature Name]
+
+## Overview
+- **Feature ID**: UI-XXX
+- **Module**: [Module name]
+- **Status**: ✅ Complete
+
+## Files Created
+
+### Entities
+- `src/modules/{module}/{feature}/entities/entities.ts`
+  - [List interfaces/types created]
+
+### Controller
+- `src/modules/{module}/{feature}/controller/controller.ts`
+  - State: [List state properties]
+  - Actions: [List action methods]
+
+### View
+- `src/modules/{module}/{feature}/view/{Feature}View.vue`
+  - Components: [List sub-components if any]
+
+### Styles
+- `src/assets/{module}/{feature}.scss`
+
+### Router
+- `src/router/routes/{module}.route.ts`
+  - Route: `/path`
+
+## Implementation Details
+
+### State Management
+// Key state properties
+- items: Entity[]
+- isLoading: boolean
+- errors: Record<string, string>
+```
+
+### API Integration
+- Endpoints used: [List endpoints]
+- Response handling: [How responses are handled]
+
+### Features Implemented
+- [x] List items
+- [x] Create item
+- [x] Update item
+- [x] Delete item
+- [x] Error handling
+- [x] Loading states
+
+## Testing Notes
+- [Any testing notes or known issues]
+
+## Dependencies
+- [Any new dependencies added]
+
+2. **Gọi MCP tool** để lưu:
+Sử dụng tool save_frontend_implementation với:
+- featureId: "UI-XXX"
+- featureName: "Feature Name"
+- content: [nội dung markdown ở trên]
+
+3. **Sau đó mới mark complete**:
+Sử dụng tool mark_frontend_complete với featureId='UI-XXX'
+
+4. **Step 4: Template cho Frontend Implementation Doc**:
+Tạo file `shared-context/templates/frontend-implementation-template.md`:
+arkdown
+# Frontend Implementation: [Feature Name]
+
+## Overview
+- **Feature ID**: UI-XXX
+- **Module**: [Module name]
+- **Status**: ✅ Complete
+- **Implemented Date**: YYYY-MM-DD
+
+## Files Created
+
+### Entities
+- `src/modules/{module}/{feature}/entities/entities.ts`
+  - `EntityName` interface
+  - `CreateRequest` interface
+  - `UpdateRequest` interface
+
+### Controller
+- `src/modules/{module}/{feature}/controller/controller.ts`
+  - **State**:
+    - `items: Entity[]`
+    - `isLoading: boolean`
+    - `errors: Record<string, string>`
+  - **Actions**:
+    - `initialize()` - Load data on mount
+    - `loadData()` - Fetch from API
+    - `createItem(data)` - Create new item
+    - `updateItem(id, data)` - Update item
+    - `deleteItem(id)` - Delete item
+
+### View
+- `src/modules/{module}/{feature}/view/{Feature}View.vue`
+  - Main view component
+  - Create dialog
+  - Edit dialog
+  - Delete confirmation dialog
+
+### Styles
+- `src/assets/{module}/{feature}.scss`
+  - Component-specific styles
+
+### Router
+- `src/router/routes/{module}.route.ts`
+  - Route: `/path` → `{Feature}View`
+
+## API Integration
+
+### Endpoints Used
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | `/api/resource` | List items |
+| GET | `/api/resource/:id` | Get single item |
+| POST | `/api/resource` | Create item |
+| PUT | `/api/resource/:id` | Update item |
+| DELETE | `/api/resource/:id` | Delete item |
+
+### Response Handling
+- Uses `BaseHttpClient` from `@/common/network/base-http-client`
+- Handles `APIResponse<T>` format
+- Error messages displayed in UI
+- Loading states for all operations
+
+## Features Implemented
+
+- [x] List items with data table
+- [x] Create item with form validation
+- [x] Edit item with pre-filled form
+- [x] Delete item with confirmation
+- [x] Error handling with user feedback
+- [x] Loading states
+- [x] Empty state
+- [x] Japanese localization
+- [x] Responsive design
+
+## UI Components Used
+
+- `v-data-table` - Product list
+- `v-dialog` - Create/Edit/Delete dialogs
+- `v-text-field` - Form inputs
+- `v-btn` - Action buttons
+- `v-alert` - Error messages
+
+## Validation Rules
+
+- Name: Required, max 255 characters
+- Price: Required, must be >= 0
+
+## Notes
+
+- [Any implementation notes]
+- [Known issues or limitations]
+- [Future improvements]
+
+## Dependencies
+
+- No new dependencies added
+

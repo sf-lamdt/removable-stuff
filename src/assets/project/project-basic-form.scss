@@ -1,0 +1,25 @@
+// AUTO-GENERATED from modules/project/step1/view/components/ProjectBasicForm.vue - moved from <style scoped lang="scss">
+.project-basic-form {
+  .v-card {
+    margin-bottom: 1rem;
+  }
+
+  .risk-flags-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+
+    .risk-flag-item {
+      padding: 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      .v-radio-group {
+        margin-top: 0.25rem;
+      }
+    }
+  }
+}

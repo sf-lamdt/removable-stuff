@@ -1,0 +1,63 @@
+/**
+ * UX-003: Progress Loader Styles
+ * Progress bar for file operations
+ */
+
+.progress-loader {
+  width: 100%;
+  padding: var(--spacing-md);
+
+  &__title {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  &__bar-wrapper {
+    margin-bottom: var(--spacing-sm);
+  }
+
+  &__message {
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  &__status {
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__custom {
+    margin-top: var(--spacing-md);
+  }
+
+  // Size variants
+  &--small {
+    padding: var(--spacing-sm);
+
+    .progress-loader__title {
+      font-size: var(--font-size-small);
+    }
+
+    .progress-loader__message,
+    .progress-loader__status {
+      font-size: 11px;
+    }
+  }
+
+  &--large {
+    padding: var(--spacing-lg);
+
+    .progress-loader__title {
+      font-size: var(--font-size-h3);
+    }
+
+    .progress-loader__message,
+    .progress-loader__status {
+      font-size: var(--font-size-body);
+    }
+  }
+}

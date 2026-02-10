@@ -1,0 +1,84 @@
+/**
+ * UX-002: Empty State Component Styles
+ * Styling for the EmptyState component
+ */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-2xl) var(--spacing-lg);
+  min-height: 300px;
+
+  &__icon-wrapper {
+    margin-bottom: var(--spacing-md);
+  }
+
+  &__icon {
+    opacity: 0.6;
+  }
+
+  &__title {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  &__message {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xs);
+    max-width: 400px;
+  }
+
+  &__description {
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-lg);
+    max-width: 500px;
+    line-height: var(--line-height-body);
+  }
+
+  &__action {
+    margin-top: var(--spacing-md);
+  }
+
+  &__custom {
+    margin-top: var(--spacing-md);
+  }
+
+  // Size variants
+  &--small {
+    padding: var(--spacing-lg) var(--spacing-md);
+    min-height: 200px;
+
+    .empty-state__message {
+      font-size: var(--font-size-small);
+    }
+
+    .empty-state__description {
+      font-size: 11px;
+    }
+  }
+
+  &--large {
+    padding: var(--spacing-2xl) var(--spacing-xl);
+    min-height: 400px;
+
+    .empty-state__title {
+      font-size: var(--font-size-h1);
+    }
+
+    .empty-state__message {
+      font-size: var(--font-size-h3);
+    }
+
+    .empty-state__description {
+      font-size: var(--font-size-body);
+    }
+  }
+}

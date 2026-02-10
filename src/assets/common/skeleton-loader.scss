@@ -1,0 +1,151 @@
+/**
+ * UX-003: Skeleton Loader Styles
+ * Shimmer animation for loading states
+ */
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.skeleton-loader {
+  width: 100%;
+
+  // Shimmer effect
+  &__shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-border) 0%,
+      #f0f0f0 50%,
+      var(--color-border) 100%
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite linear;
+    border-radius: var(--radius-button);
+  }
+
+  // Table skeleton
+  &__table {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  &__table-row {
+    display: flex;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__table-cell {
+    flex: 1;
+    min-width: 80px;
+
+    .skeleton-loader__shimmer {
+      height: 20px;
+      width: 100%;
+    }
+  }
+
+  // Card skeleton
+  &__card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: var(--spacing-md);
+  }
+
+  &__card-header {
+    margin-bottom: var(--spacing-md);
+
+    .skeleton-loader__shimmer--title {
+      height: 24px;
+      width: 60%;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .skeleton-loader__shimmer--subtitle {
+      height: 16px;
+      width: 40%;
+    }
+  }
+
+  &__card-body {
+    .skeleton-loader__shimmer--line {
+      height: 14px;
+      width: 100%;
+      margin-bottom: var(--spacing-sm);
+
+      &:last-child {
+        width: 70%;
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  // List skeleton
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  &__list-item {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+  }
+
+  &__shimmer--avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__list-content {
+    flex: 1;
+
+    .skeleton-loader__shimmer--text {
+      height: 16px;
+      width: 70%;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .skeleton-loader__shimmer--text-small {
+      height: 12px;
+      width: 50%;
+    }
+  }
+
+  // Size variants
+  &--small {
+    .skeleton-loader__table-row {
+      padding: var(--spacing-sm);
+    }
+
+    .skeleton-loader__table-cell .skeleton-loader__shimmer {
+      height: 16px;
+    }
+  }
+
+  &--large {
+    .skeleton-loader__table-row {
+      padding: var(--spacing-lg);
+    }
+
+    .skeleton-loader__table-cell .skeleton-loader__shimmer {
+      height: 24px;
+    }
+  }
+}

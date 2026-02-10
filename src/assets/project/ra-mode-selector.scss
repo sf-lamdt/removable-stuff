@@ -1,0 +1,42 @@
+.ra-mode-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+
+  &:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  &.selected {
+    transform: translateX(4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    border: 2px solid #000;
+
+    :deep(.v-radio) {
+      .v-selection-control {
+        color: white !important;
+      }
+
+      .v-selection-control__wrapper {
+        color: white !important;
+      }
+    }
+  }
+
+  &:not(.selected) {
+    border: 2px solid #e0e0e0;
+
+    &:hover {
+      border-color: #000;
+    }
+  }
+}
+
+.bg-black {
+  background-color: #000 !important;
+}
+
+.flex-1 {
+  flex: 1;
+}

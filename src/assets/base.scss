@@ -1,0 +1,255 @@
+/* ============================================================================
+   UX-001: Visual Design System
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   COLOR PALETTE
+   ---------------------------------------------------------------------------- */
+
+:root {
+  /* Primary Colors */
+  --color-primary: #1e40af;
+  --color-primary-dark: #1e3a8a;
+  --color-primary-light: #3b82f6;
+
+  /* Status Colors */
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-info: #0284c7;
+
+  /* Project Status Colors */
+  --color-status-draft: #fcd34d;
+  --color-status-awaiting: #fb923c;
+  --color-status-submitted: #34d399;
+  --color-status-approved: #ffffff;
+  --color-status-delete-waiting: #f87171;
+  --color-status-completed: #9ca3af;
+  --color-status-rejected: #f472b6;
+  --color-status-deleted: #4b5563;
+
+  /* Neutral Colors */
+  --color-background: #f9fafb;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-disabled: #9ca3af;
+
+  /* Legacy support (for gradual migration) */
+  --color-heading: var(--color-text-primary);
+  --color-text: var(--color-text-primary);
+}
+
+/* ----------------------------------------------------------------------------
+   TYPOGRAPHY
+   ---------------------------------------------------------------------------- */
+
+:root {
+  /* Font Families */
+  --font-family-base: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Inter', 'Segoe UI', sans-serif;
+  --font-family-en: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Font Sizes */
+  --font-size-h1: 24px;
+  --font-size-h2: 20px;
+  --font-size-h3: 16px;
+  --font-size-body: 14px;
+  --font-size-small: 12px;
+  --font-size-button: 14px;
+  --font-size-input: 14px;
+
+  /* Line Heights */
+  --line-height-h1: 1.5;
+  --line-height-h2: 1.5;
+  --line-height-h3: 1.5;
+  --line-height-body: 1.6;
+  --line-height-small: 1.5;
+  --line-height-button: 1;
+  --line-height-input: 1.4;
+
+  /* Font Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/* ----------------------------------------------------------------------------
+   SPACING SYSTEM (Base unit: 4px)
+   ---------------------------------------------------------------------------- */
+
+:root {
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* Layout Dimensions */
+  --layout-menu-width: 200px;
+  --layout-menu-collapsed: 64px;
+  --layout-header-height: 56px;
+  --layout-content-max-width: 1200px;
+  --layout-card-padding: 16px;
+  --layout-modal-max-width: 640px;
+  --layout-table-row-height: 48px;
+}
+
+/* ----------------------------------------------------------------------------
+   BORDER & SHADOW
+   ---------------------------------------------------------------------------- */
+
+:root {
+  /* Border Radius */
+  --radius-button: 4px;
+  --radius-card: 8px;
+  --radius-modal: 12px;
+  --radius-pill: 16px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-modal: 0 10px 25px rgba(0, 0, 0, 0.2);
+  --shadow-dropdown: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.5);
+}
+
+/* ----------------------------------------------------------------------------
+   BASE STYLES
+   ---------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  font-weight: normal;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+  line-height: var(--line-height-body);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ----------------------------------------------------------------------------
+   TYPOGRAPHY CLASSES
+   ---------------------------------------------------------------------------- */
+
+h1,
+.text-h1 {
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-h1);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+h2,
+.text-h2 {
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-h2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+h3,
+.text-h3 {
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-h3);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.text-body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.text-small,
+.text-caption {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-disabled {
+  color: var(--color-text-disabled);
+}
+
+/* ----------------------------------------------------------------------------
+   UTILITY CLASSES
+   ---------------------------------------------------------------------------- */
+
+/* Spacing utilities */
+.p-xs {
+  padding: var(--spacing-xs) !important;
+}
+.p-sm {
+  padding: var(--spacing-sm) !important;
+}
+.p-md {
+  padding: var(--spacing-md) !important;
+}
+.p-lg {
+  padding: var(--spacing-lg) !important;
+}
+.p-xl {
+  padding: var(--spacing-xl) !important;
+}
+
+.m-xs {
+  margin: var(--spacing-xs) !important;
+}
+.m-sm {
+  margin: var(--spacing-sm) !important;
+}
+.m-md {
+  margin: var(--spacing-md) !important;
+}
+.m-lg {
+  margin: var(--spacing-lg) !important;
+}
+.m-xl {
+  margin: var(--spacing-xl) !important;
+}
+
+/* Border utilities */
+.rounded-button {
+  border-radius: var(--radius-button);
+}
+.rounded-card {
+  border-radius: var(--radius-card);
+}
+.rounded-modal {
+  border-radius: var(--radius-modal);
+}
+.rounded-pill {
+  border-radius: var(--radius-pill);
+}
+
+/* Shadow utilities */
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+.shadow-modal {
+  box-shadow: var(--shadow-modal);
+}
+.shadow-dropdown {
+  box-shadow: var(--shadow-dropdown);
+}

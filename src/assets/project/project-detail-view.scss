@@ -1,0 +1,20 @@
+// AUTO-GENERATED from modules/project/detail/view/ProjectDetailView.vue - moved from <style scoped lang="scss">
+@use '@/assets/project/project-detail.scss';
+
+.highlight-button {
+  animation: highlight-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(0, 123, 255, 0.6) !important;
+  border: 2px solid #007bff !important;
+}
+
+@keyframes highlight-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(0, 123, 255, 0.8);
+    transform: scale(1.05);
+  }
+}

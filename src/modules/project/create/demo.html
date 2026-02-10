@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI-011: Create New Project - Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/vuetify@3.4.0/dist/vuetify.min.css" rel="stylesheet" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/@mdi/font@7.3.67/css/materialdesignicons.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <v-app>
+        <v-main>
+          <v-container>
+            <v-card class="pa-6">
+              <v-card-title class="text-h4 mb-4">UI-011 Demo: Create New Project</v-card-title>
+
+              <v-card-text>
+                <p class="text-body-1 mb-4">
+                  このデモページでは、UI-011: Create New Project モーダルの機能をテストできます。
+                </p>
+
+                <v-btn color="primary" size="large" @click="openCreateModal" class="mb-4">
+                  🚀 新規工事作成 (Create New Project)
+                </v-btn>
+
+                <v-divider class="my-6"></v-divider>
+
+                <h3 class="text-h6 mb-3">Features:</h3>
+                <v-list>
+                  <v-list-item>
+                    <template v-slot:prepend>
+                      <v-icon color="success">mdi-check-circle</v-icon>
+                    </template>
+                    <v-list-item-title>新規入力 (Create from Blank)</v-list-item-title>
+                    <v-list-item-subtitle
+                      >すべての情報を新しく入力して工事申請を作成</v-list-item-subtitle
+                    >
+                  </v-list-item>
+
+                  <v-list-item>
+                    <template v-slot:prepend>
+                      <v-icon color="info">mdi-content-copy</v-icon>
+                    </template>
+                    <v-list-item-title>複製 (Copy from Existing)</v-list-item-title>
+                    <v-list-item-subtitle>既存の工事申請をコピーして作成</v-list-item-subtitle>
+                  </v-list-item>
+
+                  <v-list-item>
+                    <template v-slot:prepend>
+                      <v-icon color="warning">mdi-magnify</v-icon>
+                    </template>
+                    <v-list-item-title>Project Search & Filter</v-list-item-title>
+                    <v-list-item-subtitle>複製元の工事を検索して選択</v-list-item-subtitle>
+                  </v-list-item>
+                </v-list>
+
+                <v-divider class="my-6"></v-divider>
+
+                <h3 class="text-h6 mb-3">Navigation Flow:</h3>
+                <v-alert type="info" variant="tonal">
+                  <strong>Step 1:</strong> ボタンをクリック → モーダルが開く<br />
+                  <strong>Step 2:</strong> 新規入力 or 複製を選択<br />
+                  <strong>Step 3a:</strong> 新規入力 → UI-012 (Step 1) へ遷移 (mode=blank)<br />
+                  <strong>Step 3b:</strong> 複製 → 工事選択ダイアログ → UI-012 (Step 1) へ遷移
+                  (mode=copy)
+                </v-alert>
+
+                <v-divider class="my-6"></v-divider>
+
+                <h3 class="text-h6 mb-3">Result Log:</h3>
+                <v-card variant="outlined" class="pa-3 bg-grey-lighten-5">
+                  <pre v-if="actionLog.length === 0" class="text-grey">操作 が記録されます...</pre>
+                  <div v-for="(log, index) in actionLog" :key="index" class="mb-2">
+                    <v-chip size="small" color="primary" class="mr-2">{{ log.time }}</v-chip>
+                    <span>{{ log.message }}</span>
+                  </div>
+                </v-card>
+              </v-card-text>
+            </v-card>
+          </v-container>
+        </v-main>
+      </v-app>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vuetify@3.4.0/dist/vuetify.min.js"></script>
+
+    <script>
+      const { createApp, ref, reactive } = Vue
+      const { createVuetify } = Vuetify
+
+      const vuetify = createVuetify()
+
+      createApp({
+        setup() {
+          const actionLog = ref([])
+
+          const addLog = (message) => {
+            const time = new Date().toLocaleTimeString('ja-JP')
+            actionLog.value.push({ time, message })
+          }
+
+          const openCreateModal = () => {
+            addLog('✅ 新規工事作成ボタンがクリックされました')
+            addLog('📂 UI-011: Create New Project モーダルを開きます')
+            alert(
+              'UI-011モーダルが開きます\n\n実際のアプリでは:\n1. CreateProjectModal が表示されます\n2. 新規入力 or 複製 を選択できます\n3. UI-012へ遷移します'
+            )
+            addLog('⚠️ 注意: このデモは静的HTMLです。実際のVueアプリで動作します。')
+          }
+
+          return {
+            actionLog,
+            openCreateModal
+          }
+        }
+      })
+        .use(vuetify)
+        .mount('#app')
+    </script>
+  </body>
+</html>

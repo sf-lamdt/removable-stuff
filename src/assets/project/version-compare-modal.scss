@@ -1,0 +1,42 @@
+// AUTO-GENERATED from modules/project/detail/view/components/VersionCompareModal.vue - moved from <style scoped lang="scss">
+.comparison-table {
+  :deep(tbody tr) {
+    &.changed-row {
+      background-color: rgba(255, 193, 7, 0.05);
+    }
+
+    &.added-row {
+      background-color: rgba(76, 175, 80, 0.05);
+    }
+
+    &.removed-row {
+      background-color: rgba(244, 67, 54, 0.05);
+    }
+  }
+}
+
+.modified-cell {
+  background-color: rgba(255, 193, 7, 0.2);
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.added-cell {
+  background-color: rgba(76, 175, 80, 0.2);
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.removed-cell {
+  background-color: rgba(244, 67, 54, 0.2);
+  padding: 8px;
+  border-radius: 4px;
+  text-decoration: line-through;
+}
+
+.legend-box {
+  width: 24px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}

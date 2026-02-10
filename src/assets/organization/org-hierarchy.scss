@@ -1,0 +1,29 @@
+.org-hierarchy-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.hierarchy-tree {
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.hierarchy-level {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hierarchy-connector {
+  color: #666;
+  font-size: 16px;
+  margin: 8px 0;
+  font-weight: bold;
+}

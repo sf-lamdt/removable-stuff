@@ -1,0 +1,80 @@
+// AUTO-GENERATED from modules/safety/dashboard/view/SafetyDashboardView.vue - moved from <style scoped lang="scss">
+@use '@/assets/dashboard/dashboard.scss';
+
+.safety-dashboard-container {
+  .summary-row {
+    margin: 0;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .summary-col {
+    padding: 0;
+    flex: 1 1 120px;
+    min-width: 120px;
+    max-width: 200px;
+  }
+
+  .summary-card {
+    border: 1px solid #e0e0e0;
+    transition: all 0.2s;
+
+    &.hover-effect:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    &.cursor-pointer {
+      cursor: pointer;
+    }
+
+    &.white-bg {
+      background-color: white;
+      color: black;
+      border: 1px solid black;
+    }
+
+    &.black-bg {
+      background-color: black;
+      color: white;
+      border: 1px solid black;
+    }
+  }
+
+  .summary-card-compact {
+    padding: 8px;
+    min-height: 56px;
+  }
+
+  .summary-card-title {
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.7);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .summary-card-count {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 600px) {
+    .summary-col {
+      flex-basis: 108px;
+      min-width: 108px;
+      max-width: none;
+    }
+    .summary-card-compact {
+      padding: 6px;
+      min-height: 52px;
+    }
+    .summary-card-count {
+      font-size: 15px;
+    }
+  }
+
+  .chart-placeholder {
+    min-height: 200px;
+  }
+}

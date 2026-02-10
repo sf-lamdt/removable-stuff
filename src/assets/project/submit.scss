@@ -1,0 +1,23 @@
+.submit-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.approval-route {
+  position: relative;
+  gap: 16px;
+}
+
+.approval-step {
+  position: relative;
+  min-width: 180px;
+}
+
+.approval-arrow {
+  position: absolute;
+  right: -28px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 32px;
+}
