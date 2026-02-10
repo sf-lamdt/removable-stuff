@@ -1,0 +1,107 @@
+// AUTO-GENERATED from modules/project/step4/view/components/PreconditionForm.vue - moved from <style scoped lang="scss">
+.precondition-form {
+  .precondition-table {
+    border-collapse: collapse;
+    width: 100%;
+
+    th,
+    td {
+      border: 1px solid #e0e0e0;
+      padding: 12px;
+      vertical-align: top;
+    }
+
+    thead {
+      background-color: #f5f5f5;
+
+      th {
+        font-weight: bold;
+        text-align: center;
+        border-bottom: 2px solid #333;
+      }
+
+      .section-header {
+        width: 25%; // 12% + 13% for section title + subcategory
+      }
+
+      .notes-header {
+        width: 45%;
+      }
+
+      .example-header {
+        width: 30%;
+      }
+    }
+
+    tbody {
+      .section-title-cell {
+        background-color: #fafafa;
+        text-align: left;
+        vertical-align: middle;
+        padding: 8px 12px;
+        width: 12%;
+
+        .section-title {
+          font-size: 1rem;
+          font-weight: normal;
+          margin-bottom: 8px;
+          color: #1976d2;
+        }
+
+        .subcategory-label {
+          font-weight: 500;
+          color: #424242;
+        }
+
+        .section-title-label {
+          font-weight: normal;
+          color: #1976d2;
+        }
+      }
+
+      .subcategory-cell {
+        font-weight: 500;
+        background-color: #fafafa;
+        text-align: left;
+        vertical-align: middle;
+        padding: 8px 12px;
+        width: 13%;
+
+        .subcategory-label {
+          font-weight: 500;
+          color: #424242;
+        }
+      }
+
+      .notes-cell {
+        background-color: #fff;
+        padding: 8px;
+        width: 45%;
+
+        .v-textarea {
+          width: 100%;
+        }
+      }
+
+      .example-cell {
+        background-color: #f9f9f9;
+        padding: 12px;
+        vertical-align: top;
+        width: 30%;
+
+        .example-text {
+          color: #666;
+          font-size: 0.875rem;
+          line-height: 1.5;
+          white-space: pre-wrap;
+        }
+      }
+
+      .required-row {
+        .notes-cell {
+          background-color: #fffef0;
+        }
+      }
+    }
+  }
+}

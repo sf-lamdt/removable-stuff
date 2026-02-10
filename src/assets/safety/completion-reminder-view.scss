@@ -1,0 +1,17 @@
+// AUTO-GENERATED from modules/safety/completion-reminder/view/CompletionReminderView.vue - moved from <style scoped lang="scss">
+@use '@/assets/safety/completion-reminder.scss';
+
+// Make table rows clickable
+.cursor-pointer {
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.email-preview {
+  font-family: 'Courier New', monospace;
+  font-size: 0.875rem;
+}

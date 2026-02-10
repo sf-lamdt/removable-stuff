@@ -1,0 +1,38 @@
+.gap-2 {
+  gap: 8px;
+}
+
+.work-processes {
+  & > * + * {
+    margin-top: 16px;
+  }
+}
+
+.nested-risks-table {
+  border-top: 1px solid #e0e0e0;
+
+  th {
+    background-color: #f5f5f5;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 12px 8px;
+  }
+
+  td {
+    padding: 8px;
+    vertical-align: top;
+  }
+}
+
+.risk-assessment {
+  text-align: center;
+  padding: 4px;
+}
+
+.border-t {
+  border-top: 1px solid #e0e0e0;
+}
+
+.flex-1 {
+  flex: 1;
+}

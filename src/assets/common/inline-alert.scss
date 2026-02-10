@@ -1,0 +1,56 @@
+/**
+ * UX-004: Inline Alert Styles
+ * Styling for inline page alerts
+ */
+
+.inline-alert {
+  margin-bottom: var(--spacing-md);
+
+  &__message {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+  }
+
+  &__items {
+    margin-top: var(--spacing-sm);
+    margin-bottom: 0;
+    padding-left: var(--spacing-lg);
+    list-style-type: disc;
+
+    li {
+      font-size: var(--font-size-body);
+      line-height: var(--line-height-body);
+      margin-bottom: var(--spacing-xs);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  &__custom {
+    margin-top: var(--spacing-sm);
+  }
+
+  // Size variants
+  &--small {
+    .inline-alert__message {
+      font-size: var(--font-size-small);
+    }
+
+    .inline-alert__items li {
+      font-size: var(--font-size-small);
+    }
+  }
+
+  &--large {
+    .inline-alert__message {
+      font-size: var(--font-size-h3);
+    }
+
+    .inline-alert__items li {
+      font-size: var(--font-size-h3);
+    }
+  }
+}

@@ -1,0 +1,75 @@
+// AUTO-GENERATED from modules/project/list/view/components/ProjectListContent.vue - moved from <style scoped lang="scss">
+@use '@/assets/project/project-list.scss' as *;
+
+.highlight-button {
+  animation: highlight-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(0, 123, 255, 0.6) !important;
+  border: 2px solid #007bff !important;
+}
+
+@keyframes highlight-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(0, 123, 255, 0.8);
+    transform: scale(1.05);
+  }
+}
+
+.scrollable-table-container {
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: auto;
+  position: relative;
+
+  :deep(.v-data-table) {
+    .v-data-table__thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: white;
+    }
+
+    .v-data-table__thead th {
+      font-weight: 700;
+      background-color: white;
+    }
+
+    .v-data-table__wrapper {
+      overflow-y: visible;
+    }
+
+    .v-table__wrapper {
+      overflow-y: visible;
+    }
+  }
+}
+
+.cursor-pointer {
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+  transition: transform 0.3s ease;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.border-t {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+:deep(.v-data-table-header__content span) {
+  font-weight: bold;
+}

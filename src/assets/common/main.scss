@@ -1,0 +1,70 @@
+.border-b {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+:deep(.v-list-item__prepend) {
+  width: 40px;
+}
+
+.header-section {
+  background: #000000;
+  color: white;
+  padding: 20px 32px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  color: white;
+}
+
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-details {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.user-name {
+  font-weight: 400;
+}
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.action-link {
+  display: flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  transition: color 0.2s;
+  padding: 4px 8px;
+  border-radius: 4px;
+
+  &:hover {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.divider {
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0 4px;
+}

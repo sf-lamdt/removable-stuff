@@ -1,0 +1,30 @@
+// AUTO-GENERATED from modules/project/step4/view/components/ProjectHeader.vue - moved from <style scoped lang="scss">
+.project-header-table {
+  border-collapse: collapse;
+  width: 100%;
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    td {
+      padding: 8px 12px;
+      vertical-align: middle;
+    }
+
+    .header-label {
+      font-weight: 600;
+      background-color: #f5f5f5;
+      width: 15%;
+      text-align: left;
+      border-right: 1px solid #e0e0e0;
+    }
+
+    .header-value {
+      width: 18%;
+      text-align: left;
+      border-right: 1px solid #e0e0e0;
+    }
+  }
+}

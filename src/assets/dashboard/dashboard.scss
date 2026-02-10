@@ -1,0 +1,44 @@
+.dashboard-container {
+  max-width: 1400px;
+}
+
+.summary-card {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  // All cards use black and white only
+  &.yellow-bg,
+  &.green-bg,
+  &.white-bg,
+  &.red-bg,
+  &.orange-bg,
+  &.blue-bg,
+  &.grey-bg,
+  &.grey-darken-1-bg {
+    background-color: #ffffff !important;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+
+  &.grey-darken-2-bg {
+    background-color: #000000 !important; // Dark Grey -> Black
+    border: 1px solid #000000;
+    color: #ffffff !important;
+  }
+}
+
+:deep(.v-data-table__tr) {
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}

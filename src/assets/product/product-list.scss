@@ -1,0 +1,38 @@
+/**
+ * UI-001: Product Management
+ * Styles for product list view
+ */
+
+.product-list-container {
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .v-data-table {
+    .v-data-table__td {
+      padding: 16px;
+    }
+
+    .v-data-table__th {
+      font-weight: 600;
+      background-color: #f5f5f5;
+    }
+  }
+
+  // Dialog styles
+  .v-dialog {
+    .v-card-title {
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .v-form {
+      .v-text-field {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  // Empty state
+  .v-data-table__empty-wrapper {
+    padding: 48px 24px;
+  }
+}

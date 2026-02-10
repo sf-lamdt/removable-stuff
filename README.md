@@ -1,92 +1,316 @@
-# FrontEnd
+# my-vue-base
 
+A lightweight, well-structured Vue 3 + TypeScript starter app with Pinia state management and a feature-oriented, layered architecture. This repository is intended as a solid base for small to medium single-page applications and emphasizes clarity, separation of concerns, and maintainability.
 
+---
 
-## Getting started
+## Quick Start (5 minutes)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Prerequisites:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Node.js (recommended LTS)
+- npm (or yarn/pnpm)
 
-## Add your files
+Install dependencies and run the dev server:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+```bash
+# from project root
+npm install
+npm run dev
+```
+
+Open your browser at `http://localhost:5173` (default Vite port) after the server starts.
+
+---
+
+## Docker
+
+Build the production image (Node 24 builder, nginx runtime):
+
+```bash
+docker build -t meiji-frontend . --build-arg VITE_BASE_API_URL=http:localhost:3000
+```
+
+Run the container (serves on port 80 inside the container):
+
+```bash
+docker run -p 5173:80 meiji-frontend
+```
+
+Environment variables are baked in at build time (Vite uses `VITE_*`). Rebuild the image after updating any `.env` values or build args.
+
+---
+
+## What this project contains (high level)
+
+- Vue 3 (Composition API) + TypeScript
+- Pinia for app state
+- Vue Router v4
+- Axios for HTTP
+- Opinionated feature folder structure: `src/modules/<feature>/...`
+- Centralized `common` utilities (network, constants, types)
+
+---
+
+## Project Structure (with visual guide)
 
 ```
-cd existing_repo
-git remote add origin https://git.sanancorp.com/meiji-denki/constructionsystem/cms/frontend.git
-git branch -M main
-git push -uf origin main
+src/
+├── main.ts                    # 🚀 App bootstrap (Pinia, Router setup)
+├── App.vue                    # 📱 Root component
+│
+├── router/
+│   ├── index.ts              # Route definitions & guards
+│   ├── auth.route.ts         # Auth routes (login, etc.)
+│   └── dashboard.route.ts    # Protected routes
+│
+├── stores/
+│   └── user.ts               # 🔑 Global user state (Pinia)
+│
+├── common/                    # 🛠️ Shared utilities
+│   ├── network/
+│   │   ├── base-http-client.ts    # HTTP request handler
+│   │   └── types.ts               # HttpRequest, HttpResponse, HttpError
+│   ├── const/
+│   │   ├── constants.ts           # App constants
+│   │   ├── routes.ts              # Route name enums
+│   │   └── urls.ts                # API endpoints
+│   ├── helpers/
+│   │   └── helpers.ts             # Utility functions
+│   └── interface/
+│       └── usecase.ts             # UseCase interface
+│
+└── modules/                   # 📦 Feature modules
+    ├── auth/
+    │   ├── login/
+    │   │   ├── view/
+    │   │   │   └── LoginView.vue          # Login page
+    │   │   ├── controller/
+    │   │   │   └── controller.ts          # Login form logic
+    │   │   ├── usecases/
+    │   │   │   └── login.usecase.ts       # Execute login
+    │   │   ├── repository/
+    │   │   │   ├── repository.ts          # Data access
+    │   │   │   └── repository.interface.ts
+    │   │   ├── network/
+    │   │   │   ├── login.http-client.ts   # HTTP wrapper
+    │   │   │   └── login.request.ts       # Request builder
+    │   │   └── entities/
+    │   │       └──entities.ts            # Types (LoginPayload, etc.)
+    │   └── forgot-password/ (same structure)
+    │
+    └── dashboard/
+        ├── view/
+        │   └── DashboardView.vue          # Dashboard page
+        ├── controller/
+        │   └── controller.ts              # Dashboard logic
+        ├── usecases/
+        │   └── fetch-dashboard.usecase.ts # Data fetching
+        ├── repository/
+        │   └── repository.ts              # HTTP calls
+        ├── network/
+        │   └── time.request.ts            # Request definitions
+        └── entities/
+            └──entities.ts                # Types
 ```
 
-## Integrate with your tools
+**Key insight:** Each module is self-contained and follows the same layered pattern.
 
-- [ ] [Set up project integrations](https://git.sanancorp.com/meiji-denki/constructionsystem/cms/frontend/-/settings/integrations)
+---
 
-## Collaborate with your team
+## Key Concepts & Patterns
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Data Flow Diagram (Request → Response)
 
-## Test and Deploy
+```
+┌──────────────────────────────────────────────────────────────┐
+│                         Vue Component                         │
+│                     (LoginView.vue)                          │
+└────────────────────────┬─────────────────────────────────────┘
+                         │ user clicks "Login"
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│                      Controller                               │
+│            (Pinia Store: loginController)                    │
+│          - Manages form state                                │
+│          - Calls doLogin()                                   │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│                      Use Case                                 │
+│              (createLoginUseCase)                            │
+│         - Orchestrates business logic                        │
+│         - Calls repository.login(credentials)               │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│                    Repository                                 │
+│           (createLoginRepository)                            │
+│       - Prepares HTTP request                                │
+│       - Calls httpClient.request()                          │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         ▼
+┌──────────────────────────────────────────────────────────────┐
+│                   HTTP Client                                 │
+│             (BaseHttpClient.request)                         │
+│       - Sends request via axios                              │
+│       - Unwraps response envelope                            │
+│       - Normalizes errors                                    │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         ▼
+                  ┌──────────────┐
+                  │  Backend API  │
+                  └──────────────┘
+```
 
-Use the built-in continuous integration in GitLab.
+**Key idea:** Each layer has one job. Easy to test, change, and debug.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Module Pattern (applied to each feature)
 
-***
+```
+Feature Module (e.g., auth/login)
+│
+├── view/          → What users see (Vue component)
+├── controller/    → How UI behaves (state + methods)
+├── usecases/      → What the app does (business logic)
+├── repository/    → How to get/send data
+├── network/       → Low-level HTTP details
+└── entities/      → TypeScript types & interfaces
+```
 
-# Editing this README
+- **view** talks only to **controller**.
+- **controller** talks to **usecase** and **repository**.
+- **repository** talks to **network** (HTTP client).
+- **network** talks to backend API.
+- **entities** are used everywhere (shared types).
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+**Benefits:**
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- Each layer can be tested independently (mock dependencies).
+- Easy to swap implementations (e.g., localStorage → cookies).
+- Clear responsibilities = easy to find bugs.
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Environment & Configuration
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Set API base URL in environment variables (Vite):
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Create a `.env` or `.env.local` in the project root and add:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```text
+VITE_BASE_API_URL=https://api.example.com
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Restart the dev server after changing env vars.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Running checks
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Type check (recommended before commits):
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+npm run type-check
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Lint and auto-fix:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+npm run lint
+```
 
-## License
-For open source projects, say how it is licensed.
+Format source files:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```bash
+npm run format
+```
+
+---
+
+## Testing
+
+This starter does not include unit or e2e tests yet. Recommended next steps:
+
+**Unit Tests (recommended for core logic):**
+
+```
+src/modules/auth/login/__tests__/
+├── login.usecase.spec.ts        # Test business logic
+├── login.repository.spec.ts     # Test data layer
+└── login.controller.spec.ts     # Test form handling
+
+Use: vitest or jest
+Mock: axios, repositories, stores
+```
+
+**E2E Tests (recommended for critical flows):**
+
+```
+e2e/
+├── login.spec.ts                # Login flow end-to-end
+└── dashboard.spec.ts            # Dashboard flow
+
+Use: Cypress or Playwright
+Test: Real app in browser (headless)
+```
+
+**Current status:** No tests added yet. Start with controller tests (easiest) then repository tests.
+
+## How to add a new feature (step by step)
+
+**Example:** Add a "Profile" page.
+
+```
+1. Create folder structure:
+   src/modules/profile/
+   ├── view/
+   │   └── ProfileView.vue
+   ├── controller/
+   │   └── controller.ts
+   ├── usecases/
+   │   └── fetch-profile.usecase.ts
+   ├── repository/
+   │   ├── repository.ts
+   │   └── repository.interface.ts
+   ├── network/
+   │   └── profile.request.ts
+   └── entities/
+       └── entities.ts
+
+2. Define types (entities.ts):
+   export interface UserProfile { ... }
+
+3. Create network request (profile.request.ts):
+   export class ProfileRequest { ... }
+
+4. Create repository (repository.ts):
+   - Calls httpClient.request()
+   - Returns typed data
+
+5. Create usecase (fetch-profile.usecase.ts):
+   - Calls repository.fetchProfile()
+   - Updates store if needed
+
+6. Create controller (controller.ts):
+   - Pinia store with form state
+   - Calls usecase on user action
+
+7. Create view (ProfileView.vue):
+   - Uses controller store
+   - Displays data
+
+8. Add route (src/router/profile.route.ts):
+   - Import ProfileView
+   - Define route with path & meta
+
+9. Link in router/index.ts:
+   - import profileRoutes
+   - Add to routes array
+```
+
+**Repeat this pattern for every feature!**

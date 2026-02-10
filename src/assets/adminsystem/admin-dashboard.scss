@@ -1,0 +1,47 @@
+.ui-060 {
+  width: 100%;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+// AdminDashboardView.vue scoped styles (moved from component)
+.admin-dashboard-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.summary-card {
+  height: 100%;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Org Hierarchy styles (same as OrgHierarchyView)
+.hierarchy-tree {
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.hierarchy-level {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hierarchy-connector {
+  color: #666;
+  font-size: 16px;
+  margin: 8px 0;
+  font-weight: bold;
+}

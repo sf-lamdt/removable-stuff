@@ -1,0 +1,83 @@
+/**
+ * UX-003: Spinner Loader Styles
+ * Spinner loading states for actions
+ */
+
+.spinner-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  &__spinner {
+    margin-bottom: var(--spacing-md);
+  }
+
+  &__message {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  &__description {
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+    max-width: 400px;
+  }
+
+  &__custom {
+    margin-top: var(--spacing-md);
+  }
+
+  // Variant: inline (default)
+  &--inline {
+    padding: var(--spacing-lg);
+  }
+
+  // Variant: overlay
+  &--overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 10;
+    padding: var(--spacing-xl);
+  }
+
+  // Variant: fullscreen
+  &--fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    z-index: 9999;
+    padding: var(--spacing-2xl);
+  }
+
+  // Size variants
+  &--small {
+    .spinner-loader__message {
+      font-size: var(--font-size-small);
+    }
+
+    .spinner-loader__description {
+      font-size: 11px;
+    }
+  }
+
+  &--large {
+    .spinner-loader__message {
+      font-size: var(--font-size-h3);
+    }
+
+    .spinner-loader__description {
+      font-size: var(--font-size-body);
+    }
+  }
+}

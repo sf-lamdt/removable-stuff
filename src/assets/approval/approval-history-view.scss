@@ -1,0 +1,12 @@
+// AUTO-GENERATED from modules/approval/history/view/ApprovalHistoryView.vue - moved from <style scoped lang="scss">
+@use '@/assets/approval/approval-history.scss';
+
+// Make table rows clickable in View B
+:deep(.v-data-table tbody tr) {
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}

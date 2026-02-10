@@ -1,0 +1,27 @@
+// AUTO-GENERATED from modules/project/submit/view/SubmitView.vue - moved from <style scoped lang="scss">
+@use '@/assets/project/submit.scss';
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.border-t {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.approval-route {
+  position: relative;
+
+  .approval-step {
+    flex: 1;
+    max-width: 200px;
+    position: relative;
+  }
+
+  .approval-arrow {
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
