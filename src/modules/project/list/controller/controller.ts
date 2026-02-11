@@ -5,7 +5,9 @@ import { ROUTE_NAMES } from '@/common/const/routes'
 import type { ProjectItem, SearchFilters, TableHeader, StatusColor } from '../entities/entities'
 import type { SearchCondition } from '../entities/search.entities'
 import { createSearchCondition } from '../entities/search.entities'
-import { ProjectService } from '../services/project.service'
+import type { ProjectListRepository } from '../repository/repository.interface'
+import createProjectListRepository from '../repository/repository'
+import createProjectListUseCase from '../usecases/project-list.usecase'
 import {
   TABLE_HEADERS,
   CUSTOMER_OPTIONS,
@@ -65,9 +67,15 @@ interface ProjectListController {
   handleSaveCurrentConditions: () => void
 }
 
-const createProjectListControllerStore = () =>
+interface ProjectListControllerDeps {
+  projectListRepository?: ProjectListRepository
+}
+
+const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) =>
   defineStore('projectListController', (): ProjectListController => {
     const router = useRouter()
+    const projectListRepository = deps.projectListRepository ?? createProjectListRepository()
+    const projectListUseCase = createProjectListUseCase(projectListRepository)
 
     // State
     const projects = ref<ProjectItem[]>([])
@@ -368,14 +376,23 @@ const createProjectListControllerStore = () =>
       errorMessage.value = null
 
       try {
-        // In real app, this would fetch from API
-        // const data = await projectRepository.fetchProjects()
-        // projects.value = data
+        const response = await projectListUseCase.execute({
+          page: page.value,
+          limit: itemsPerPage.value,
+          filters: searchFilters.value,
+          searchMode: searchMode.value,
+          // Sorting is handled client-side for now; can be wired later.
+          sortBy: undefined,
+          sortOrder: undefined,
+          conditions: searchMode.value === 'advanced' ? searchConditions.value : undefined
+        })
 
-        // For now, using mock data already set
-        await new Promise((resolve) => setTimeout(resolve, 100)) // Simulate API call
+        projects.value = response.items
+        totalItems.value = response.pagination.totalItems
+        totalPages.value = response.pagination.totalPages
       } catch (e) {
         errorMessage.value = 'Unable to load projects'
+        // eslint-disable-next-line no-console
         console.error('Project list load error', e)
       } finally {
         isLoading.value = false

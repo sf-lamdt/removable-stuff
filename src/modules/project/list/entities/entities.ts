@@ -34,6 +34,18 @@ export interface ProjectItem {
   versionHistory?: VersionHistoryItem[]
 }
 
+export interface ProjectListPagination {
+  totalItems: number
+  totalPages: number
+  currentPage: number
+  itemsPerPage: number
+}
+
+export interface ProjectListResponse {
+  items: ProjectItem[]
+  pagination: ProjectListPagination
+}
+
 export interface VersionHistoryItem {
   version: string // e.g., "v1", "v2", "v3"
   status: string // e.g., "承認済", "承認後"
