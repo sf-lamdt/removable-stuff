@@ -58,47 +58,83 @@ Rule này áp dụng cho dự án frontend Vue 3 để AI code đúng convention
 
 ## 4) State management & data fetching
 
-- **Pattern**: Dùng **Controller pattern** với Pinia stores cho module logic.
-  - Mỗi module có `controller/controller.ts` (Pinia store) quản lý state + actions.
-  - Controller expose: `ref`, `computed`, `methods` cho component dùng.
-  - Export pattern: `export const useXxxController = () => createXxxControllerStore()()` (factory function).
-  - Component import: `const controller = useXxxController()`.
-  - Trong component: dùng `storeToRefs(controller)` cho reactive refs, destructure trực tiếp cho methods.
-- Global state (auth/user/theme…) dùng store trong `src/stores/`, store **mỏng**.
-- Không gọi API trực tiếp trong component UI (trừ prototype cực nhỏ):
-  - API calls nên ở trong controller hoặc `src/common/network/`.
-  - Dùng `BaseHttpClient` từ `src/common/network/base-http-client.ts` cho API calls.
-- Luôn xử lý loading/error tối thiểu (UI không "im lặng"):
-  - State: `isLoading`, `errors: Ref<Record<string, string>>`.
-  - Hiển thị error message trong UI, không chỉ console.log.
+- **Architecture flow (bắt buộc)**:
+  - **View** → **Controller** → **UseCase** → **Repository** → **Network** → **BaseHttpClient** → Backend
+- **Controller (Pinia store)**:
+  - Mỗi feature có `controller/controller.ts` quản lý UI state + event handlers (`handleSubmit`, `handleSave`, `handleSearch`, ...).
+  - View (`.vue`) chỉ bind events/state, tránh nhét logic phức tạp trong template.
+  - Controller owns:
+    - loading flags
+    - form state
+    - selected filters
+    - UI errors (field errors / toast message state)
+  - Export pattern (giữ theo codebase nếu đang dùng): `useXxxController()`.
+  - Trong component: dùng `storeToRefs(controller)` cho reactive refs, methods destructure trực tiếp.
+- **Use cases (`usecases/`)**:
+  - Orchestration / business flow.
+  - Có thể combine nhiều repository calls và mapping (UI model → API DTO).
+- **Repository (`repository/`)**:
+  - Data access boundary.
+  - Không nằm ở View/Controller.
+- **Network (`network/`)**:
+  - Defines endpoint/method/payload/params via typed request definitions.
+- **Không gọi `axios` trực tiếp trong feature modules**.
+  - Luôn đi qua `BaseHttpClient` (`src/common/network/base-http-client.ts`) với typed `HttpRequest`.
+- **Deprecated**:
+  - Pattern cũ `services/*.ts` (vd `project/list/services/project.service.ts`) được coi là deprecated.
+  - Code mới dùng flow **usecase → repository → network → BaseHttpClient**.
+- **Loading/Error handling tối thiểu**:
+  - State: `isLoading`, `error` (hoặc `errors: Record<string, string>` tuỳ feature).
+  - UI phải hiển thị error message (không chỉ `console.log`).
 
 ## 5) Styling / UI
 
 - **Styling**: Dùng **SCSS** (scoped styles) + **Vuetify** utility classes.
-  - Module-specific styles: `src/assets/{module}/{feature}.scss`.
-  - Common styles: `src/assets/common/` hoặc `src/assets/base.scss`.
-  - Scoped styles trong component: `<style scoped lang="scss">`.
+  - Global styles:
+    - `src/assets/common/...` cho global reusable UI styles.
+    - `src/assets/main.scss` cho global entry imports.
+  - Domain-specific styles:
+    - `src/assets/<domain>/...` cho domain-specific pages/modules.
+  - Scoped styles trong component:
+    - Dùng `<style scoped lang="scss">` chỉ khi styles thực sự local và không tái sử dụng.
+    - Nếu nhiều trang/component dùng chung 1 style pattern → move vào `src/assets/...`.
 - Tránh class quá dài trong 1 component: tách component nhỏ / computed class nếu cần.
 - Component UI dùng lại > copy-paste.
 - Vuetify spacing: dùng `ma-*`, `pa-*`, `mt-*`, `mb-*`, etc.
 
 ## 6) File structure (chuẩn của project)
 
-- **Module structure** (bắt buộc cho mỗi module):
-  - `src/modules/{module}/{feature}/controller/controller.ts` - Pinia store (state + logic)
-  - `src/modules/{module}/{feature}/entities/entities.ts` - TypeScript types/interfaces
-  - `src/modules/{module}/{feature}/consts/{feature}.constants.ts` - Constants, mock data
-  - `src/modules/{module}/{feature}/view/{Feature}View.vue` - Main view component (PascalCase)
-  - `src/modules/{module}/{feature}/view/components/` - Sub-components
-  - (Optional) `src/modules/{module}/{feature}/repository/` - API repository layer
-  - (Optional) `src/modules/{module}/{feature}/usecases/` - Business logic use cases
-- **Common structure**:
-  - `src/router/routes/` - Router config
-  - `src/common/utils/` - Helper functions
-  - `src/common/components/` - Reusable UI components
-  - `src/common/network/` - API client, network types (`BaseHttpClient`, `HttpRequest`, `HttpResponse`)
-  - `src/assets/{module}/{feature}.scss` - Module-specific styles
-  - `src/stores/` - Global Pinia stores (user, theme, etc.)
+- **Base structure (theo guide)**:
+  - Feature-first modules: `src/modules/<feature>/...` (có thể có subfeature)
+  - Shared utilities: `src/common/...`
+  - Global router: `src/router/...`
+  - Global stores: `src/stores/...`
+  - Global styles: `src/assets/...`
+
+- **Module structure (khuyến nghị cho mỗi feature/subfeature)**:
+  - `view/` - pages / route views
+  - `view/components/` - feature-only components
+  - `controller/` - Pinia controller store (UI state + handlers)
+  - `usecases/` - application actions / orchestration
+  - `repository/` - data access boundary
+  - `network/` - HTTP request definitions (endpoint/method/payload)
+  - `entities/` - types/models/DTOs
+  - `consts/` - labels/options/constants
+
+- **Naming / placement conventions**:
+  - Pages / route views:
+    - `src/modules/<feature>/view/<Something>View.vue`
+  - Feature components:
+    - `src/modules/<feature>/view/components/<Component>.vue`
+  - Shared components:
+    - `src/common/components/...`
+  - Shared helpers/utils:
+    - `src/common/helpers/...` hoặc `src/common/utils/...`
+  - Request/client code:
+    - `src/common/network/...` (BaseHttpClient, shared types)
+    - `src/modules/<feature>/network/...` (feature request definitions)
+  - Routes:
+    - `src/router/routes/`
 
 ## 7) Quality gates (tối thiểu)
 
