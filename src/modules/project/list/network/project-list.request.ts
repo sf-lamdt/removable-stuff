@@ -35,7 +35,8 @@ export class ProjectListRequest implements HttpRequest<never, URLSearchParams> {
     const { filters } = params
     if (filters.projectCode) queryParams.append('projectCode', filters.projectCode)
     if (filters.projectName) queryParams.append('projectName', filters.projectName)
-    if (filters.customer && filters.customer !== 'すべて') queryParams.append('customer', filters.customer)
+    if (filters.customer && filters.customer !== 'すべて')
+      queryParams.append('customer', filters.customer)
 
     if (filters.status) {
       if (Array.isArray(filters.status)) {
@@ -47,18 +48,22 @@ export class ProjectListRequest implements HttpRequest<never, URLSearchParams> {
       }
     }
 
-    if (filters.division && filters.division !== 'ALL') queryParams.append('division', filters.division)
-    if (filters.department && filters.department !== 'ALL') queryParams.append('department', filters.department)
+    if (filters.division && filters.division !== 'ALL')
+      queryParams.append('division', filters.division)
+    if (filters.department && filters.department !== 'ALL')
+      queryParams.append('department', filters.department)
     if (filters.section && filters.section !== 'ALL') queryParams.append('section', filters.section)
     if (filters.manager) queryParams.append('manager', filters.manager)
     if (filters.cpic) queryParams.append('cpic', filters.cpic)
 
     // Date range filters
-    if (filters.workStartDateFrom) queryParams.append('workStartDateFrom', filters.workStartDateFrom)
+    if (filters.workStartDateFrom)
+      queryParams.append('workStartDateFrom', filters.workStartDateFrom)
     if (filters.workStartDateTo) queryParams.append('workStartDateTo', filters.workStartDateTo)
     if (filters.workPeriodFrom) queryParams.append('workPeriodFrom', filters.workPeriodFrom)
     if (filters.workPeriodTo) queryParams.append('workPeriodTo', filters.workPeriodTo)
-    if (filters.submittedDateStart) queryParams.append('submittedDateStart', filters.submittedDateStart)
+    if (filters.submittedDateStart)
+      queryParams.append('submittedDateStart', filters.submittedDateStart)
     if (filters.submittedDateEnd) queryParams.append('submittedDateEnd', filters.submittedDateEnd)
 
     // Advanced conditions
@@ -70,4 +75,3 @@ export class ProjectListRequest implements HttpRequest<never, URLSearchParams> {
     this.params = queryParams
   }
 }
-

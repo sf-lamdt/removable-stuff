@@ -35,4 +35,3 @@ export interface FruitSearchParams {
   color?: string
   origin?: string
 }
-

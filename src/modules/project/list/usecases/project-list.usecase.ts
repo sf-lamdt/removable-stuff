@@ -34,4 +34,3 @@ const createProjectListUseCase = (
 }
 
 export default createProjectListUseCase
-

@@ -332,7 +332,6 @@ const versionHistory = computed(() => {
                 </v-col>
               </v-row>
             </div>
-
           </v-col>
         </v-row>
       </v-card-text>

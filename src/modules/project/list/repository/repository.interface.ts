@@ -15,4 +15,3 @@ export interface FetchProjectsParams {
 export interface ProjectListRepository {
   fetchProjects: (params: FetchProjectsParams) => Promise<ProjectListResponse>
 }
-

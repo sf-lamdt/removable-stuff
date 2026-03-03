@@ -24,4 +24,3 @@ export const FRUIT_SEARCH_DEFAULTS = {
   color: '',
   origin: ''
 }
-

@@ -99,9 +99,7 @@ const filteredItems = computed(() => {
 
     if (hazardDescription.value.trim()) {
       const searchTerm = hazardDescription.value.trim().toLowerCase()
-      items = items.filter((item) =>
-        item.mitigationDescription.toLowerCase().includes(searchTerm)
-      )
+      items = items.filter((item) => item.mitigationDescription.toLowerCase().includes(searchTerm))
     }
   }
 

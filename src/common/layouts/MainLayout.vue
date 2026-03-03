@@ -149,7 +149,6 @@
           :to="{ name: ROUTE_NAMES.UI_033 }"
         ></v-list-item>
 
-
         <!-- RAミーティング [n] -->
         <v-list-item
           v-if="canViewRAMeeting"
@@ -225,7 +224,7 @@
           :to="{ name: ROUTE_NAMES.UI_056 }"
           v-if="canViewUserManagement"
         ></v-list-item> -->
-        
+
         <v-list-item
           prepend-icon="mdi-clipboard-text"
           title="看板テンプレート"

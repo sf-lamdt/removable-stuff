@@ -4,8 +4,18 @@
  * PAT-009 (Form Entry), PAT-010 (Modal Dialog)
  */
 import { ref, computed, watch } from 'vue'
-import type { UserRow, UserRoleCode, DepartmentCode, UserStatus } from '../../entities/userManager.entities'
-import { ROLE_LABELS, DEPT_LABELS, DEPT_OPTIONS, ROLE_OPTIONS } from '../../consts/userManager.constants'
+import type {
+  UserRow,
+  UserRoleCode,
+  DepartmentCode,
+  UserStatus
+} from '../../entities/userManager.entities'
+import {
+  ROLE_LABELS,
+  DEPT_LABELS,
+  DEPT_OPTIONS,
+  ROLE_OPTIONS
+} from '../../consts/userManager.constants'
 
 interface Props {
   modelValue: boolean
@@ -58,7 +68,7 @@ const statusOptions = [
 ]
 
 // Department options (without 'すべて')
-const departmentOptions = DEPT_OPTIONS.filter(opt => opt.value !== 'ALL')
+const departmentOptions = DEPT_OPTIONS.filter((opt) => opt.value !== 'ALL')
 
 // Methods
 const resetForm = () => {
@@ -77,27 +87,34 @@ const resetForm = () => {
 }
 
 // Watch for user prop changes
-watch(() => props.user, (newUser) => {
-  if (newUser) {
-    formData.value = {
-      ...newUser,
-      phone: newUser.phone || '',
-      notes: newUser.notes || ''
+watch(
+  () => props.user,
+  (newUser) => {
+    if (newUser) {
+      formData.value = {
+        ...newUser,
+        phone: newUser.phone || '',
+        notes: newUser.notes || ''
+      }
+    } else {
+      resetForm()
     }
-  } else {
-    resetForm()
-  }
-}, { immediate: true })
+  },
+  { immediate: true }
+)
 
 // Watch for dialog open/close
-watch(() => props.modelValue, (isOpen) => {
-  if (isOpen && props.mode === 'create') {
-    resetForm()
+watch(
+  () => props.modelValue,
+  (isOpen) => {
+    if (isOpen && props.mode === 'create') {
+      resetForm()
+    }
+    if (!isOpen) {
+      errors.value = {}
+    }
   }
-  if (!isOpen) {
-    errors.value = {}
-  }
-})
+)
 
 const validateForm = (): boolean => {
   errors.value = {}
@@ -177,7 +194,11 @@ const getDepartmentLabel = (dept: DepartmentCode): string => {
                 density="comfortable"
                 :error-messages="errors.userId"
                 :disabled="mode === 'edit'"
-                :hint="mode === 'edit' ? '編集時は変更できません' : '英数字、ハイフン、アンダースコアのみ'"
+                :hint="
+                  mode === 'edit'
+                    ? '編集時は変更できません'
+                    : '英数字、ハイフン、アンダースコアのみ'
+                "
                 persistent-hint
               ></v-text-field>
             </v-col>
@@ -251,13 +272,7 @@ const getDepartmentLabel = (dept: DepartmentCode): string => {
               </div>
               <v-card variant="outlined" class="pa-3">
                 <v-row dense>
-                  <v-col
-                    v-for="role in ROLE_OPTIONS"
-                    :key="role.value"
-                    cols="12"
-                    sm="6"
-                    md="4"
-                  >
+                  <v-col v-for="role in ROLE_OPTIONS" :key="role.value" cols="12" sm="6" md="4">
                     <v-checkbox
                       v-model="formData.roles"
                       :value="role.value"

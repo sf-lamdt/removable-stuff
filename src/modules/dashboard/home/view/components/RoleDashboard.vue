@@ -530,640 +530,654 @@ onMounted(() => {
 
     <!-- Other roles use standard role dashboard -->
     <div v-else class="dashboard-container">
-    <!-- Header -->
-    <div class="d-flex justify-space-between align-center mb-4">
-      <h1 class="text-h4 font-weight-bold">{{ config.headerTitle }}</h1>
-      <div class="d-flex gap-2">
-        <!-- Create New Project Button -->
-        <v-btn
-          v-if="userCanCreate && !userIsGA"
-          color="black"
-          variant="elevated"
-          class="text-none"
-          prepend-icon="mdi-plus"
-          @click="handleCreateNew"
-        >
-          新規作成
-        </v-btn>
-
-        <!-- Copy Project Button -->
-      </div>
-    </div>
-
-    <!-- Welcome -->
-    <p
-      v-if="displayUserName && role !== 'SAFETY_OFFICER' && role !== 'GENERAL_AFFAIRS'"
-      class="text-h6 mb-6"
-    >
-      こんにちは、{{ displayUserName }}さん
-    </p>
-    <p
-      v-if="
-        displayUserName &&
-        (role === 'SAFETY_OFFICER' || role === 'GENERAL_AFFAIRS')
-      "
-      class="text-h6 mb-6"
-    >
-      こんにちは、{{ displayUserName }} さん
-    </p>
-
-    <!-- 処理中の工事一覧 (v6.3 - Summary cards removed) -->
-    <section v-for="table in config.tables" :key="table.title" class="mb-8">
+      <!-- Header -->
       <div class="d-flex justify-space-between align-center mb-4">
-        <h2 class="text-h5 font-weight-bold">処理中の工事</h2>
-        <div class="d-flex gap-2 align-center">
-          <!-- New Project Button (v6.0: Moved from Quick Actions to header) -->
-
-          <!-- Customization Toolbar (for INPUT_USER and CM tables showing Recent Projects) -->
-          <template
-            v-if="table.type === 'INPUT_USER' || table.type === 'CM' || table.type === 'APPROVER'"
+        <h1 class="text-h4 font-weight-bold">{{ config.headerTitle }}</h1>
+        <div class="d-flex gap-2">
+          <!-- Create New Project Button -->
+          <v-btn
+            v-if="userCanCreate && !userIsGA"
+            color="black"
+            variant="elevated"
+            class="text-none"
+            prepend-icon="mdi-plus"
+            @click="handleCreateNew"
           >
-            <!-- Refresh Button -->
-            <v-btn
-              icon="mdi-refresh"
-              variant="text"
-              size="small"
-              :loading="isRefreshing"
-              @click="handleRefresh"
-              title="更新"
-            ></v-btn>
+            新規作成
+          </v-btn>
 
-            <!-- Filter Selector Dropdown -->
-            <v-menu>
-              <template #activator="{ props: menuProps }">
-                <v-btn
-                  v-bind="menuProps"
-                  variant="text"
-                  size="small"
-                  class="text-none"
-                  prepend-icon="mdi-filter"
-                >
-                  フィルター:
-                  <span class="ml-1">
-                    {{ savedFilters.find((f) => f.id === selectedFilterId)?.name || 'すべて' }}
-                  </span>
-                  <v-icon end>mdi-menu-down</v-icon>
-                </v-btn>
-              </template>
-              <v-list>
-                <v-list-item
-                  v-for="filter in savedFilters"
-                  :key="filter.id"
-                  :value="filter.id"
-                  @click="handleFilterChange(filter.id)"
-                >
-                  <template #prepend>
-                    <v-radio
-                      :model-value="selectedFilterId"
-                      :value="filter.id"
-                      @click.stop="handleFilterChange(filter.id)"
-                    ></v-radio>
-                  </template>
-                  <v-list-item-title>
-                    {{ filter.isDefault ? '●' : '○' }} {{ filter.name }}
-                  </v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-menu>
-
-            <!-- Column Visibility Toggle -->
-            <v-menu v-model="showColumnMenu">
-              <template #activator="{ props: menuProps }">
-                <v-btn
-                  v-bind="menuProps"
-                  variant="text"
-                  size="small"
-                  class="text-none"
-                  prepend-icon="mdi-view-column"
-                >
-                  列選択
-                </v-btn>
-              </template>
-              <v-list>
-                <v-list-item
-                  v-for="(visible, key) in columnVisibility"
-                  :key="key"
-                  @click="toggleColumn(key as keyof ColumnVisibility)"
-                >
-                  <template #prepend>
-                    <v-checkbox-btn
-                      :model-value="visible"
-                      @click.stop="toggleColumn(key as keyof ColumnVisibility)"
-                    ></v-checkbox-btn>
-                  </template>
-                  <v-list-item-title>
-                    {{
-                      key === 'code'
-                        ? '工事コード'
-                        : key === 'name'
-                          ? '工事名称'
-                          : key === 'customer'
-                            ? '客先'
-                            : key === 'cm'
-                              ? 'CM'
-                              : key === 'period'
-                                ? '期間'
-                                : key === 'status'
-                                  ? 'ステータス'
-                                  : key === 'updatedAt'
-                                    ? '更新日'
-                                    : key
-                    }}
-                  </v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-menu>
-
-            <!-- Filter Management Button -->
-            <v-btn
-              icon="mdi-cog"
-              variant="text"
-              size="small"
-              @click="handleOpenFilterManagement"
-              title="フィルター管理"
-            ></v-btn>
-          </template>
-
-          <!-- Status Filter Dropdown (for Recent Projects table) -->
-          <template
-            v-if="table.type === 'INPUT_USER' || table.type === 'CM' || table.type === 'APPROVER'"
-          >
-            <v-select
-              v-model="statusFilterForm"
-              :items="statusOptions"
-              variant="outlined"
-              density="compact"
-              hide-details
-              style="width: 150px"
-              class="mr-2"
-            ></v-select>
-            <v-btn
-              variant="outlined"
-              size="small"
-              prepend-icon="mdi-close"
-              @click="resetStatusFilter"
-              class="mr-1"
-            >
-              クリア
-            </v-btn>
-            <v-btn
-              color="primary"
-              variant="elevated"
-              size="small"
-              prepend-icon="mdi-magnify"
-              @click="performStatusSearch"
-              class="mr-2"
-            >
-              検索
-            </v-btn>
-          </template>
+          <!-- Copy Project Button -->
         </div>
       </div>
-      <v-card elevation="2">
-        <div class="scrollable-table-container">
-          <v-data-table
-            :headers="getVisibleHeaders(table)"
-            :items="getFilteredItems(table)"
-            :items-per-page="10"
-            class="elevation-0"
-            @click:row="(_event: Event, context: RowContext) => handleRowClick(table, context)"
-          >
-          <!-- Status slot: shared between normal tables and administrator -->
-          <template v-slot:[`item.status`]="{ item }">
-            <div v-if="table.type === 'ADMINISTRATOR'" class="d-flex align-center">
-              <span v-if="(item as SystemActivitiesItem).status">成功 ✓</span>
-              <span v-else class="text-error">失敗 ✗</span>
-            </div>
-            <v-chip
-              v-else
-              :color="
-                (item as ProjectItem | CMProjectItem | ApproverProjectItem | SafetyProjectItem)
-                  .status === '承認済'
-                  ? 'success'
-                  : (item as ProjectItem | CMProjectItem | ApproverProjectItem | SafetyProjectItem)
-                        .status === '申請中'
-                    ? 'info'
-                    : (
-                          item as
-                            | ProjectItem
-                            | CMProjectItem
-                            | ApproverProjectItem
-                            | SafetyProjectItem
-                        ).status === '却下'
-                      ? 'error'
+
+      <!-- Welcome -->
+      <p
+        v-if="displayUserName && role !== 'SAFETY_OFFICER' && role !== 'GENERAL_AFFAIRS'"
+        class="text-h6 mb-6"
+      >
+        こんにちは、{{ displayUserName }}さん
+      </p>
+      <p
+        v-if="displayUserName && (role === 'SAFETY_OFFICER' || role === 'GENERAL_AFFAIRS')"
+        class="text-h6 mb-6"
+      >
+        こんにちは、{{ displayUserName }} さん
+      </p>
+
+      <!-- 処理中の工事一覧 (v6.3 - Summary cards removed) -->
+      <section v-for="table in config.tables" :key="table.title" class="mb-8">
+        <div class="d-flex justify-space-between align-center mb-4">
+          <h2 class="text-h5 font-weight-bold">処理中の工事</h2>
+          <div class="d-flex gap-2 align-center">
+            <!-- New Project Button (v6.0: Moved from Quick Actions to header) -->
+
+            <!-- Customization Toolbar (for INPUT_USER and CM tables showing Recent Projects) -->
+            <template
+              v-if="table.type === 'INPUT_USER' || table.type === 'CM' || table.type === 'APPROVER'"
+            >
+              <!-- Refresh Button -->
+              <v-btn
+                icon="mdi-refresh"
+                variant="text"
+                size="small"
+                :loading="isRefreshing"
+                @click="handleRefresh"
+                title="更新"
+              ></v-btn>
+
+              <!-- Filter Selector Dropdown -->
+              <v-menu>
+                <template #activator="{ props: menuProps }">
+                  <v-btn
+                    v-bind="menuProps"
+                    variant="text"
+                    size="small"
+                    class="text-none"
+                    prepend-icon="mdi-filter"
+                  >
+                    フィルター:
+                    <span class="ml-1">
+                      {{ savedFilters.find((f) => f.id === selectedFilterId)?.name || 'すべて' }}
+                    </span>
+                    <v-icon end>mdi-menu-down</v-icon>
+                  </v-btn>
+                </template>
+                <v-list>
+                  <v-list-item
+                    v-for="filter in savedFilters"
+                    :key="filter.id"
+                    :value="filter.id"
+                    @click="handleFilterChange(filter.id)"
+                  >
+                    <template #prepend>
+                      <v-radio
+                        :model-value="selectedFilterId"
+                        :value="filter.id"
+                        @click.stop="handleFilterChange(filter.id)"
+                      ></v-radio>
+                    </template>
+                    <v-list-item-title>
+                      {{ filter.isDefault ? '●' : '○' }} {{ filter.name }}
+                    </v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+
+              <!-- Column Visibility Toggle -->
+              <v-menu v-model="showColumnMenu">
+                <template #activator="{ props: menuProps }">
+                  <v-btn
+                    v-bind="menuProps"
+                    variant="text"
+                    size="small"
+                    class="text-none"
+                    prepend-icon="mdi-view-column"
+                  >
+                    列選択
+                  </v-btn>
+                </template>
+                <v-list>
+                  <v-list-item
+                    v-for="(visible, key) in columnVisibility"
+                    :key="key"
+                    @click="toggleColumn(key as keyof ColumnVisibility)"
+                  >
+                    <template #prepend>
+                      <v-checkbox-btn
+                        :model-value="visible"
+                        @click.stop="toggleColumn(key as keyof ColumnVisibility)"
+                      ></v-checkbox-btn>
+                    </template>
+                    <v-list-item-title>
+                      {{
+                        key === 'code'
+                          ? '工事コード'
+                          : key === 'name'
+                            ? '工事名称'
+                            : key === 'customer'
+                              ? '客先'
+                              : key === 'cm'
+                                ? 'CM'
+                                : key === 'period'
+                                  ? '期間'
+                                  : key === 'status'
+                                    ? 'ステータス'
+                                    : key === 'updatedAt'
+                                      ? '更新日'
+                                      : key
+                      }}
+                    </v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+
+              <!-- Filter Management Button -->
+              <v-btn
+                icon="mdi-cog"
+                variant="text"
+                size="small"
+                @click="handleOpenFilterManagement"
+                title="フィルター管理"
+              ></v-btn>
+            </template>
+
+            <!-- Status Filter Dropdown (for Recent Projects table) -->
+            <template
+              v-if="table.type === 'INPUT_USER' || table.type === 'CM' || table.type === 'APPROVER'"
+            >
+              <v-select
+                v-model="statusFilterForm"
+                :items="statusOptions"
+                variant="outlined"
+                density="compact"
+                hide-details
+                style="width: 150px"
+                class="mr-2"
+              ></v-select>
+              <v-btn
+                variant="outlined"
+                size="small"
+                prepend-icon="mdi-close"
+                @click="resetStatusFilter"
+                class="mr-1"
+              >
+                クリア
+              </v-btn>
+              <v-btn
+                color="primary"
+                variant="elevated"
+                size="small"
+                prepend-icon="mdi-magnify"
+                @click="performStatusSearch"
+                class="mr-2"
+              >
+                検索
+              </v-btn>
+            </template>
+          </div>
+        </div>
+        <v-card elevation="2">
+          <div class="scrollable-table-container">
+            <v-data-table
+              :headers="getVisibleHeaders(table)"
+              :items="getFilteredItems(table)"
+              :items-per-page="10"
+              class="elevation-0"
+              @click:row="(_event: Event, context: RowContext) => handleRowClick(table, context)"
+            >
+              <!-- Status slot: shared between normal tables and administrator -->
+              <template v-slot:[`item.status`]="{ item }">
+                <div v-if="table.type === 'ADMINISTRATOR'" class="d-flex align-center">
+                  <span v-if="(item as SystemActivitiesItem).status">成功 ✓</span>
+                  <span v-else class="text-error">失敗 ✗</span>
+                </div>
+                <v-chip
+                  v-else
+                  :color="
+                    (item as ProjectItem | CMProjectItem | ApproverProjectItem | SafetyProjectItem)
+                      .status === '承認済'
+                      ? 'success'
                       : (
                             item as
                               | ProjectItem
                               | CMProjectItem
                               | ApproverProjectItem
                               | SafetyProjectItem
-                          ).status === '完了'
-                        ? 'grey'
-                        : 'warning'
-              "
-              size="small"
-              variant="flat"
-            >
-              {{
-                (item as ProjectItem | CMProjectItem | ApproverProjectItem | SafetyProjectItem)
-                  .status
-              }}
-            </v-chip>
-          </template>
+                          ).status === '申請中'
+                        ? 'info'
+                        : (
+                              item as
+                                | ProjectItem
+                                | CMProjectItem
+                                | ApproverProjectItem
+                                | SafetyProjectItem
+                            ).status === '却下'
+                          ? 'error'
+                          : (
+                                item as
+                                  | ProjectItem
+                                  | CMProjectItem
+                                  | ApproverProjectItem
+                                  | SafetyProjectItem
+                              ).status === '完了'
+                            ? 'grey'
+                            : 'warning'
+                  "
+                  size="small"
+                  variant="flat"
+                >
+                  {{
+                    (item as ProjectItem | CMProjectItem | ApproverProjectItem | SafetyProjectItem)
+                      .status
+                  }}
+                </v-chip>
+              </template>
 
-          <!-- CM RA status -->
-          <template v-if="table.type === 'CM'" v-slot:[`item.raStatus`]="{ item }">
-            <v-chip :color="getRaStatusColor(item as CMProjectItem)" size="small" variant="flat">
-              {{ (item as CMProjectItem).raStatus }}
-            </v-chip>
-          </template>
+              <!-- CM RA status -->
+              <template v-if="table.type === 'CM'" v-slot:[`item.raStatus`]="{ item }">
+                <v-chip
+                  :color="getRaStatusColor(item as CMProjectItem)"
+                  size="small"
+                  variant="flat"
+                >
+                  {{ (item as CMProjectItem).raStatus }}
+                </v-chip>
+              </template>
 
-          <!-- APPROVER priority -->
-          <template v-if="table.type === 'APPROVER'" v-slot:[`item.priority`]="{ item }">
-            <div class="d-flex align-center">
-              <span v-if="(item as ApproverProjectItem).priority === '高'" class="mr-1">🔴</span>
-              <span v-else-if="(item as ApproverProjectItem).priority === '中'" class="mr-1"
-                >🟡</span
-              >
-              <span v-else class="mr-1">🟢</span>
-              <span>{{ (item as ApproverProjectItem).priority }}</span>
-            </div>
-          </template>
+              <!-- APPROVER priority -->
+              <template v-if="table.type === 'APPROVER'" v-slot:[`item.priority`]="{ item }">
+                <div class="d-flex align-center">
+                  <span v-if="(item as ApproverProjectItem).priority === '高'" class="mr-1"
+                    >🔴</span
+                  >
+                  <span v-else-if="(item as ApproverProjectItem).priority === '中'" class="mr-1"
+                    >🟡</span
+                  >
+                  <span v-else class="mr-1">🟢</span>
+                  <span>{{ (item as ApproverProjectItem).priority }}</span>
+                </div>
+              </template>
 
-          <!-- Unified actions slot for all table types -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <!-- INPUT_USER actions (PIC) -->
-            <div v-if="table.type === 'INPUT_USER'" class="d-flex gap-1">
-              <!-- DRAFT: 編集, 削除 -->
-              <template v-if="(item as ProjectItem).status === '一時保存'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="error"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_PROJECT' as DashboardActionKey, item)"
-                >
-                  削除
-                </v-btn>
-              </template>
-              <!-- AWAITING_SUBMISSION: 編集, 削除申請, 申請 -->
-              <template v-else-if="(item as ProjectItem).status === '申請待ち中'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="warning"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
-                >
-                  削除申請
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="black"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'SUBMIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  申請
-                </v-btn>
-              </template>
-              <!-- SUBMITTED, COMPLETED, DELETED: View only (no actions) -->
-            </div>
+              <!-- Unified actions slot for all table types -->
+              <template v-slot:[`item.actions`]="{ item }">
+                <!-- INPUT_USER actions (PIC) -->
+                <div v-if="table.type === 'INPUT_USER'" class="d-flex gap-1">
+                  <!-- DRAFT: 編集, 削除 -->
+                  <template v-if="(item as ProjectItem).status === '一時保存'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="error"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_PROJECT' as DashboardActionKey, item)"
+                    >
+                      削除
+                    </v-btn>
+                  </template>
+                  <!-- AWAITING_SUBMISSION: 編集, 削除申請, 申請 -->
+                  <template v-else-if="(item as ProjectItem).status === '申請待ち中'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="warning"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
+                    >
+                      削除申請
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="black"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'SUBMIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      申請
+                    </v-btn>
+                  </template>
+                  <!-- SUBMITTED, COMPLETED, DELETED: View only (no actions) -->
+                </div>
 
-            <!-- APPROVER actions -->
-            <div v-else-if="table.type === 'APPROVER'" class="d-flex gap-1">
-              <!-- SUBMITTED: 承認/却下 -->
-              <v-btn
-                v-if="(item as ApproverProjectItem).status === '申請中'"
-                size="small"
-                color="black"
-                variant="text"
-                class="text-none px-2"
-                @click.stop="handleApproveReject(item as ApproverProjectItem)"
-              >
-                承認/却下
-              </v-btn>
-              <!-- DELETE_WAITING: 承認/却下 (for authorized approvers) -->
-              <v-btn
-                v-if="(item as ApproverProjectItem).status === '削除申請中'"
-                size="small"
-                color="black"
-                variant="text"
-                class="text-none px-2"
-                @click.stop="handleApproveReject(item as ApproverProjectItem)"
-              >
-                承認/却下
-              </v-btn>
-              <!-- Other statuses: View only (no actions) -->
-            </div>
+                <!-- APPROVER actions -->
+                <div v-else-if="table.type === 'APPROVER'" class="d-flex gap-1">
+                  <!-- SUBMITTED: 承認/却下 -->
+                  <v-btn
+                    v-if="(item as ApproverProjectItem).status === '申請中'"
+                    size="small"
+                    color="black"
+                    variant="text"
+                    class="text-none px-2"
+                    @click.stop="handleApproveReject(item as ApproverProjectItem)"
+                  >
+                    承認/却下
+                  </v-btn>
+                  <!-- DELETE_WAITING: 承認/却下 (for authorized approvers) -->
+                  <v-btn
+                    v-if="(item as ApproverProjectItem).status === '削除申請中'"
+                    size="small"
+                    color="black"
+                    variant="text"
+                    class="text-none px-2"
+                    @click.stop="handleApproveReject(item as ApproverProjectItem)"
+                  >
+                    承認/却下
+                  </v-btn>
+                  <!-- Other statuses: View only (no actions) -->
+                </div>
 
-            <!-- CM actions (Construction Manager) -->
-            <div v-else-if="table.type === 'CM'" class="d-flex gap-1">
-              <!-- DRAFT: 編集, 削除 -->
-              <template v-if="(item as CMProjectItem).status === '一時保存'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="error"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_PROJECT' as DashboardActionKey, item)"
-                >
-                  削除
-                </v-btn>
-              </template>
-              <!-- AWAITING_SUBMISSION: 編集, 削除申請 -->
-              <template v-else-if="(item as CMProjectItem).status === '申請待ち中'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="warning"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
-                >
-                  削除申請
-                </v-btn>
-              </template>
-              <!-- APPROVED: 編集 (new version), 削除申請, 完了登録 -->
-              <template v-else-if="(item as CMProjectItem).status === '承認済'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="warning"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
-                >
-                  削除申請
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="success"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'COMPLETE_PROJECT' as DashboardActionKey, item)"
-                >
-                  完了登録
-                </v-btn>
-              </template>
-              <!-- SUBMITTED, DELETE_WAITING, COMPLETED, DELETED: View only (no actions) -->
-            </div>
+                <!-- CM actions (Construction Manager) -->
+                <div v-else-if="table.type === 'CM'" class="d-flex gap-1">
+                  <!-- DRAFT: 編集, 削除 -->
+                  <template v-if="(item as CMProjectItem).status === '一時保存'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="error"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_PROJECT' as DashboardActionKey, item)"
+                    >
+                      削除
+                    </v-btn>
+                  </template>
+                  <!-- AWAITING_SUBMISSION: 編集, 削除申請 -->
+                  <template v-else-if="(item as CMProjectItem).status === '申請待ち中'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="warning"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
+                    >
+                      削除申請
+                    </v-btn>
+                  </template>
+                  <!-- APPROVED: 編集 (new version), 削除申請, 完了登録 -->
+                  <template v-else-if="(item as CMProjectItem).status === '承認済'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="warning"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
+                    >
+                      削除申請
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="success"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'COMPLETE_PROJECT' as DashboardActionKey, item)"
+                    >
+                      完了登録
+                    </v-btn>
+                  </template>
+                  <!-- SUBMITTED, DELETE_WAITING, COMPLETED, DELETED: View only (no actions) -->
+                </div>
 
-            <!-- SAFETY_OFFICER actions - same as CM (for own created projects) -->
-            <div v-else-if="table.type === 'SAFETY_OFFICER'" class="d-flex gap-1">
-              <!-- DRAFT: 編集, 削除 -->
-              <template v-if="(item as SafetyProjectItem).status === '一時保存'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="error"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_PROJECT' as DashboardActionKey, item)"
-                >
-                  削除
-                </v-btn>
-              </template>
-              <!-- AWAITING_SUBMISSION: 編集, 削除申請, 申請 -->
-              <template v-else-if="(item as SafetyProjectItem).status === '申請待ち中'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="warning"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
-                >
-                  削除申請
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="black"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'SUBMIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  申請
-                </v-btn>
-              </template>
-              <!-- APPROVED: 編集 (new version), 削除申請 -->
-              <template v-else-if="(item as SafetyProjectItem).status === '承認済'">
-                <v-btn
-                  size="small"
-                  color="primary"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                >
-                  編集
-                </v-btn>
-                <v-btn
-                  size="small"
-                  color="warning"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
-                >
-                  削除申請
-                </v-btn>
-              </template>
-              <!-- DELETE_WAITING: 承認/却下 (Stage 2) -->
-              <template v-else-if="(item as SafetyProjectItem).status === '削除申請中'">
-                <v-btn
-                  size="small"
-                  color="black"
-                  variant="text"
-                  class="text-none px-2"
-                  @click.stop="handleApproveReject(item as any)"
-                >
-                  承認/却下
-                </v-btn>
-              </template>
-              <!-- SUBMITTED, COMPLETED, DELETED: View only (no actions) -->
-            </div>
+                <!-- SAFETY_OFFICER actions - same as CM (for own created projects) -->
+                <div v-else-if="table.type === 'SAFETY_OFFICER'" class="d-flex gap-1">
+                  <!-- DRAFT: 編集, 削除 -->
+                  <template v-if="(item as SafetyProjectItem).status === '一時保存'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="error"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_PROJECT' as DashboardActionKey, item)"
+                    >
+                      削除
+                    </v-btn>
+                  </template>
+                  <!-- AWAITING_SUBMISSION: 編集, 削除申請, 申請 -->
+                  <template v-else-if="(item as SafetyProjectItem).status === '申請待ち中'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="warning"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
+                    >
+                      削除申請
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="black"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'SUBMIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      申請
+                    </v-btn>
+                  </template>
+                  <!-- APPROVED: 編集 (new version), 削除申請 -->
+                  <template v-else-if="(item as SafetyProjectItem).status === '承認済'">
+                    <v-btn
+                      size="small"
+                      color="primary"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
+                    >
+                      編集
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="warning"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
+                    >
+                      削除申請
+                    </v-btn>
+                  </template>
+                  <!-- DELETE_WAITING: 承認/却下 (Stage 2) -->
+                  <template v-else-if="(item as SafetyProjectItem).status === '削除申請中'">
+                    <v-btn
+                      size="small"
+                      color="black"
+                      variant="text"
+                      class="text-none px-2"
+                      @click.stop="handleApproveReject(item as any)"
+                    >
+                      承認/却下
+                    </v-btn>
+                  </template>
+                  <!-- SUBMITTED, COMPLETED, DELETED: View only (no actions) -->
+                </div>
 
-            <!-- GENERAL_AFFAIRS actions - 申請状況編集 for APPROVED only -->
-            <div v-else-if="table.type === 'GENERAL_AFFAIRS'" class="d-flex gap-1">
-              <!-- 申請状況編集 - only for APPROVED project status -->
-              <v-btn
-                v-if="(item as AffairsProjectItem).status === '承認済'"
-                size="small"
-                color="primary"
-                variant="text"
-                class="text-none px-2"
-                @click.stop="emit('action', 'EDIT_INSURANCE_STATUS' as DashboardActionKey, item)"
-              >
-                申請状況編集
-              </v-btn>
-              <!-- Other statuses: View only (no actions) -->
-            </div>
-          </template>
+                <!-- GENERAL_AFFAIRS actions - 申請状況編集 for APPROVED only -->
+                <div v-else-if="table.type === 'GENERAL_AFFAIRS'" class="d-flex gap-1">
+                  <!-- 申請状況編集 - only for APPROVED project status -->
+                  <v-btn
+                    v-if="(item as AffairsProjectItem).status === '承認済'"
+                    size="small"
+                    color="primary"
+                    variant="text"
+                    class="text-none px-2"
+                    @click.stop="
+                      emit('action', 'EDIT_INSURANCE_STATUS' as DashboardActionKey, item)
+                    "
+                  >
+                    申請状況編集
+                  </v-btn>
+                  <!-- Other statuses: View only (no actions) -->
+                </div>
+              </template>
 
-          <!-- RAミーティング実施 column - All project-related table types -->
-          <template
-            v-if="
-              table.type === 'INPUT_USER' ||
-              table.type === 'CM' ||
-              table.type === 'APPROVER' ||
-              table.type === 'SAFETY_OFFICER' ||
-              table.type === 'GENERAL_AFFAIRS'
-            "
-            v-slot:[`item.raMeeting`]="{ item }"
-          >
-            <div class="d-flex align-center">
-              <span v-if="table.type === 'SAFETY_OFFICER'">
-                {{ (item as SafetyProjectItem).raMeeting }}
-              </span>
-              <span v-else>
-                {{ (item as any).raMeeting || (item as any).raMeetingStatus || '-' }}
-              </span>
-              <span
+              <!-- RAミーティング実施 column - All project-related table types -->
+              <template
                 v-if="
-                  ((item as any).raMeeting === '未実施' ||
-                    (item as any).raMeetingStatus === '未実施') &&
-                  table.type !== 'SAFETY_OFFICER'
+                  table.type === 'INPUT_USER' ||
+                  table.type === 'CM' ||
+                  table.type === 'APPROVER' ||
+                  table.type === 'SAFETY_OFFICER' ||
+                  table.type === 'GENERAL_AFFAIRS'
                 "
-                class="ml-1"
-                >🔴</span
+                v-slot:[`item.raMeeting`]="{ item }"
               >
-              <span
-                v-else-if="
-                  ((item as any).raMeeting === '実施済' ||
-                    (item as any).raMeetingStatus === '実施済') &&
-                  table.type !== 'SAFETY_OFFICER'
-                "
-                class="ml-1"
-                >🟢</span
+                <div class="d-flex align-center">
+                  <span v-if="table.type === 'SAFETY_OFFICER'">
+                    {{ (item as SafetyProjectItem).raMeeting }}
+                  </span>
+                  <span v-else>
+                    {{ (item as any).raMeeting || (item as any).raMeetingStatus || '-' }}
+                  </span>
+                  <span
+                    v-if="
+                      ((item as any).raMeeting === '未実施' ||
+                        (item as any).raMeetingStatus === '未実施') &&
+                      table.type !== 'SAFETY_OFFICER'
+                    "
+                    class="ml-1"
+                    >🔴</span
+                  >
+                  <span
+                    v-else-if="
+                      ((item as any).raMeeting === '実施済' ||
+                        (item as any).raMeetingStatus === '実施済') &&
+                      table.type !== 'SAFETY_OFFICER'
+                    "
+                    class="ml-1"
+                    >🟢</span
+                  >
+                  <span
+                    v-else-if="
+                      table.type === 'SAFETY_OFFICER' &&
+                      (item as SafetyProjectItem).raMeeting === '未実施'
+                    "
+                    class="ml-1"
+                    >🔴</span
+                  >
+                  <span v-else-if="table.type === 'SAFETY_OFFICER'" class="ml-1">🟢</span>
+                </div>
+              </template>
+
+              <template
+                v-if="table.type === 'SAFETY_OFFICER'"
+                v-slot:[`item.completionDate`]="{ item }"
               >
-              <span
-                v-else-if="
-                  table.type === 'SAFETY_OFFICER' &&
-                  (item as SafetyProjectItem).raMeeting === '未実施'
-                "
-                class="ml-1"
-                >🔴</span
+                <div>
+                  {{ (item as SafetyProjectItem).completionDate }}
+                  <span v-if="(item as SafetyProjectItem).isOverdue" class="text-error"
+                    >(超過)</span
+                  >
+                </div>
+              </template>
+
+              <!-- GENERAL_AFFAIRS extra columns -->
+              <template
+                v-if="table.type === 'GENERAL_AFFAIRS'"
+                v-slot:[`item.insuranceStatus`]="{ item }"
               >
-              <span v-else-if="table.type === 'SAFETY_OFFICER'" class="ml-1">🟢</span>
-            </div>
-          </template>
+                <div class="d-flex align-center">
+                  <span>{{ (item as AffairsProjectItem).insuranceStatus }}</span>
+                  <span
+                    v-if="(item as AffairsProjectItem).insuranceStatus === '未申請'"
+                    class="ml-1"
+                    >🔴</span
+                  >
+                  <span
+                    v-else-if="(item as AffairsProjectItem).insuranceStatus === '申請済'"
+                    class="ml-1"
+                    >🟡</span
+                  >
+                  <span v-else class="ml-1">✓</span>
+                </div>
+              </template>
+            </v-data-table>
+          </div>
+        </v-card>
+      </section>
 
-          <template
-            v-if="table.type === 'SAFETY_OFFICER'"
-            v-slot:[`item.completionDate`]="{ item }"
-          >
-            <div>
-              {{ (item as SafetyProjectItem).completionDate }}
-              <span v-if="(item as SafetyProjectItem).isOverdue" class="text-error">(超過)</span>
-            </div>
-          </template>
+      <!-- Filter Management Dialog -->
+      <FilterManagementDialog
+        v-model="showFilterManagement"
+        :filters="savedFilters"
+        @update:filters="savedFilters = $event"
+        @edit-filter="handleEditFilter"
+        @delete-filter="handleDeleteFilter"
+        @set-default="handleSetDefaultFilter"
+        @create-filter="handleCreateFilter"
+      />
 
-          <!-- GENERAL_AFFAIRS extra columns -->
-          <template
-            v-if="table.type === 'GENERAL_AFFAIRS'"
-            v-slot:[`item.insuranceStatus`]="{ item }"
-          >
-            <div class="d-flex align-center">
-              <span>{{ (item as AffairsProjectItem).insuranceStatus }}</span>
-              <span v-if="(item as AffairsProjectItem).insuranceStatus === '未申請'" class="ml-1"
-                >🔴</span
-              >
-              <span
-                v-else-if="(item as AffairsProjectItem).insuranceStatus === '申請済'"
-                class="ml-1"
-                >🟡</span
-              >
-              <span v-else class="ml-1">✓</span>
-            </div>
-          </template>
-          </v-data-table>
-        </div>
-      </v-card>
-    </section>
+      <!-- Filter Edit Dialog -->
+      <FilterEditDialog
+        v-model="showFilterEdit"
+        :filter="editingFilter"
+        :is-new="isNewFilter"
+        @save="handleSaveFilter"
+      />
 
-    <!-- Filter Management Dialog -->
-    <FilterManagementDialog
-      v-model="showFilterManagement"
-      :filters="savedFilters"
-      @update:filters="savedFilters = $event"
-      @edit-filter="handleEditFilter"
-      @delete-filter="handleDeleteFilter"
-      @set-default="handleSetDefaultFilter"
-      @create-filter="handleCreateFilter"
-    />
-
-    <!-- Filter Edit Dialog -->
-    <FilterEditDialog
-      v-model="showFilterEdit"
-      :filter="editingFilter"
-      :is-new="isNewFilter"
-      @save="handleSaveFilter"
-    />
-
-    <!-- Project Overview Dialog -->
-    <ProjectOverviewDialog
-      v-model="showOverviewDialog"
-      :project="selectedProjectForOverview"
-      @view-detail="handleViewDetailFromDialog"
-    />
+      <!-- Project Overview Dialog -->
+      <ProjectOverviewDialog
+        v-model="showOverviewDialog"
+        :project="selectedProjectForOverview"
+        @view-detail="handleViewDetailFromDialog"
+      />
     </div>
   </div>
 </template>

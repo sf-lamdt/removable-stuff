@@ -626,18 +626,18 @@ const getStatusColor = (status: string) => {
           <span class="font-weight-bold">{{ filteredProjects.length }}</span
           >件
         </div>
-        
+
         <!-- Saved Filter Toolbar -->
         <div class="d-flex align-center mb-4 gap-4">
           <v-btn
-          v-if="userCanExport"
-          color="black"
-          variant="elevated"
-          @click="emit('export')"
-          class="text-none mr-3"
-        >
-          📥 Excel出力
-        </v-btn>
+            v-if="userCanExport"
+            color="black"
+            variant="elevated"
+            @click="emit('export')"
+            class="text-none mr-3"
+          >
+            📥 Excel出力
+          </v-btn>
           <!-- Refresh (更新) -->
           <v-btn
             variant="outlined"

@@ -17,4 +17,3 @@ const createProjectListRepository = (): ProjectListRepository => {
 }
 
 export default createProjectListRepository
-

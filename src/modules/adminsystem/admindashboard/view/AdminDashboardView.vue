@@ -57,13 +57,7 @@ const activeLevel1 = ref<Level1Menu>(checkIsAdmin() ? 'user' : 'audit')
 
 // Level 2 Menu Items (for System Settings - v6.5)
 // NOTE: 'operation' (稼働管理) is PENDING
-type Level2Menu =
-  | 'session'
-  | 'file'
-  | 'email'
-  | 'master'
-  | 'insurance'
-  | 'operation'
+type Level2Menu = 'session' | 'file' | 'email' | 'master' | 'insurance' | 'operation'
 const activeLevel2 = ref<Level2Menu>('session')
 
 type Level2Item = {
@@ -339,9 +333,30 @@ const masterInquiryConfigs: Record<
       { key: 'updatedAt', label: '更新日時' }
     ],
     rows: [
-      { code: 'U001', name: '山田太郎', department: '営業一課', position: '課長', active: '✓', updatedAt: '2025/12/01' },
-      { code: 'U002', name: '田中一郎', department: '営業二課', position: '主任', active: '✓', updatedAt: '2025/12/01' },
-      { code: 'U003', name: '佐藤花子', department: '工事安全', position: '係長', active: '✓', updatedAt: '2025/11/15' }
+      {
+        code: 'U001',
+        name: '山田太郎',
+        department: '営業一課',
+        position: '課長',
+        active: '✓',
+        updatedAt: '2025/12/01'
+      },
+      {
+        code: 'U002',
+        name: '田中一郎',
+        department: '営業二課',
+        position: '主任',
+        active: '✓',
+        updatedAt: '2025/12/01'
+      },
+      {
+        code: 'U003',
+        name: '佐藤花子',
+        department: '工事安全',
+        position: '係長',
+        active: '✓',
+        updatedAt: '2025/11/15'
+      }
     ]
   },
   department: {
@@ -353,9 +368,27 @@ const masterInquiryConfigs: Record<
       { key: 'updatedAt', label: '更新日時' }
     ],
     rows: [
-      { code: 'D010', departmentName: '営業一課', parentDepartment: '営業部', active: '✓', updatedAt: '2025/12/01' },
-      { code: 'D020', departmentName: '営業二課', parentDepartment: '営業部', active: '✓', updatedAt: '2025/12/01' },
-      { code: 'D900', departmentName: '工事安全', parentDepartment: '安全部', active: '✓', updatedAt: '2025/11/15' }
+      {
+        code: 'D010',
+        departmentName: '営業一課',
+        parentDepartment: '営業部',
+        active: '✓',
+        updatedAt: '2025/12/01'
+      },
+      {
+        code: 'D020',
+        departmentName: '営業二課',
+        parentDepartment: '営業部',
+        active: '✓',
+        updatedAt: '2025/12/01'
+      },
+      {
+        code: 'D900',
+        departmentName: '工事安全',
+        parentDepartment: '安全部',
+        active: '✓',
+        updatedAt: '2025/11/15'
+      }
     ]
   },
   client: {
@@ -528,7 +561,12 @@ const onSavedUserFromModal = (payload: UserRow) => {
             :key="item.key"
             :color="activeLevel1 === item.key ? 'primary' : 'grey'"
             :variant="activeLevel1 === item.key ? 'elevated' : 'outlined'"
-            :disabled="!isAdmin && item.key !== 'audit' && item.key !== 'excelExport' && item.key !== 'excelImport'"
+            :disabled="
+              !isAdmin &&
+              item.key !== 'audit' &&
+              item.key !== 'excelExport' &&
+              item.key !== 'excelImport'
+            "
             size="large"
             @click="handleLevel1Click(item.key)"
             class="text-none"
@@ -735,9 +773,7 @@ const onSavedUserFromModal = (payload: UserRow) => {
                 <div class="text-body-2">
                   <b>最大アップロードサイズ:</b> {{ fileSettings.maxUploadSizeMB }} MB
                 </div>
-                <div class="text-body-2">
-                  <b>許可ファイル形式:</b> {{ allowedFileFormatsText }}
-                </div>
+                <div class="text-body-2"><b>許可ファイル形式:</b> {{ allowedFileFormatsText }}</div>
               </div>
             </v-card>
 

@@ -331,4 +331,3 @@ const createFruitControllerStore = defineStore('fruit-controller', () => {
 })
 
 export const useFruitController = () => createFruitControllerStore()
-

@@ -6,7 +6,11 @@
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useFruitController } from '../controller/controller'
-import { FRUIT_FORM_DEFAULTS, FRUIT_SEARCH_DEFAULTS, FRUIT_TABLE_HEADERS } from '../consts/fruits.constants'
+import {
+  FRUIT_FORM_DEFAULTS,
+  FRUIT_SEARCH_DEFAULTS,
+  FRUIT_TABLE_HEADERS
+} from '../consts/fruits.constants'
 import type { Fruit } from '../entities/entities'
 
 const controller = useFruitController()
@@ -126,9 +130,7 @@ onMounted(() => {
 
     <!-- Search Filter -->
     <v-card class="mb-6" elevation="1">
-      <v-card-title class="text-subtitle-1 font-weight-medium">
-        検索フィルター
-      </v-card-title>
+      <v-card-title class="text-subtitle-1 font-weight-medium"> 検索フィルター </v-card-title>
       <v-card-text>
         <div class="d-flex flex-wrap gap-4">
           <v-text-field
@@ -159,9 +161,7 @@ onMounted(() => {
       </v-card-text>
       <v-card-actions class="px-6 pb-4">
         <v-spacer />
-        <v-btn variant="text" @click="handleResetSearch" :disabled="isLoading">
-          クリア
-        </v-btn>
+        <v-btn variant="text" @click="handleResetSearch" :disabled="isLoading"> クリア </v-btn>
         <v-btn color="black" variant="elevated" @click="handleSearch" :loading="isLoading">
           検索
         </v-btn>
@@ -355,9 +355,7 @@ onMounted(() => {
           <p class="text-body-1">以下のフルーツを削除してもよろしいですか？</p>
           <div v-if="selectedFruit" class="mt-4 pa-4 bg-grey-lighten-4 rounded">
             <p class="font-weight-bold">{{ selectedFruit.name }}</p>
-            <p class="text-body-2">
-              {{ selectedFruit.color }} / {{ selectedFruit.origin }}
-            </p>
+            <p class="text-body-2">{{ selectedFruit.color }} / {{ selectedFruit.origin }}</p>
           </div>
 
           <v-alert v-if="errors.delete" type="error" class="mt-4">
@@ -382,4 +380,3 @@ onMounted(() => {
 <style scoped lang="scss">
 @use '@/assets/product/fruits-view.scss';
 </style>
-
