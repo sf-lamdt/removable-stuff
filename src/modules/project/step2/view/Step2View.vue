@@ -13,7 +13,7 @@ import CalendarView from './components/CalendarView.vue'
 import ConfirmationDialog from '@/common/components/ConfirmationDialog.vue'
 import { ROLES } from '@/common/utils/rolePermissions'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 
 const route = useRoute()
 const step2Controller = useStep2Controller()

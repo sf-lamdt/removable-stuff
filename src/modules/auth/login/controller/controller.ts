@@ -8,7 +8,7 @@ import { ROUTE_NAMES } from '@/common/const/routes'
 import type { HttpError } from '@/common/network/types'
 import type { LoginRepository } from '../repository/repository.interface'
 import { ROLES, STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 
 interface LoginController {
   form: Ref<LoginPayload>
