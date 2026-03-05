@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import { canCreateProject, isGA } from '@/common/utils/rolePermissions'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 import type {
   AffairsProjectItem,
   ApproverProjectItem,

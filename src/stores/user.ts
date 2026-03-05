@@ -1,14 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { STORAGE_KEYS } from '@/common/const/constants'
-
-export interface User {
-  id: number
-  email: string
-  fullName: string
-  roles: string[]
-  phone: string
-}
+import type { User } from '@/common/entities/user.entities'
 
 export const useUserStore = defineStore('user', () => {
   const userData = ref<User | null>(null)

@@ -12,7 +12,7 @@ import { useUserManagerController } from '@/modules/adminsystem/usermanager/cont
 import UserUpsertModal from '@/modules/adminsystem/usermanager/view/components/UserUpsertModal.vue'
 import ExcelExportView from '@/modules/adminsystem/excelexport/view/ExcelExportView.vue'
 import ExcelImportView from '@/modules/adminsystem/excelImport/view/ExcelImportView.vue'
-import type { User as StoreUser } from '@/stores/user'
+import type { User as StoreUser } from '@/common/entities/user.entities'
 import type { UserRow } from '@/modules/adminsystem/usermanager/entities/userManager.entities'
 
 // Get user from localStorage

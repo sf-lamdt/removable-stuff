@@ -1,5 +1,3 @@
-import type { User } from '@/stores/user'
-
 export interface ProfileFormData {
   email: string
   phone: string

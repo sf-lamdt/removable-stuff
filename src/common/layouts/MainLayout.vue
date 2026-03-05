@@ -264,7 +264,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '../const/routes'
 import { STORAGE_KEYS } from '../const/constants'
 // import { generateBreadcrumbs } from '../helpers/breadcrumb'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 import { CreateProjectView } from '@/modules/project/create'
 
 const drawer = ref(true)

@@ -9,7 +9,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import type { ProjectBasicInfo, StepIndicator } from '../entities/entities'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 import {
   EMPTY_PROJECT_BASIC_INFO,
   STEP_INDICATORS,
