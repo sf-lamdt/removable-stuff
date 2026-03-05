@@ -3,7 +3,7 @@
  * Entity types matching UI-016 (Step5) + hazard⇔mitigation relationship
  */
 
-// Tab 1: 危険源マスタ (Hazard Master) - Matching UI-016
+// Tab 1: 危険源マスタ (Hazard Master) - per D.15 (v6.9)
 export interface HazardItem {
   id: string
   code: string // コード
@@ -11,20 +11,19 @@ export interface HazardItem {
   mediumCategory: string // 中項目 (挟まれ・巻き込まれ, 感電, etc.)
   minorCategory: string // 小項目 (Detail category)
   hazardDescription: string // 危険・有害要因 (Default text for selection)
+  severity: number // 災害程度 (1, 5, 10)
+  probability: number // 可能性 (1, 10, 20)
 }
 
-// Tab 2: 低減対策マスタ (Mitigation Master) - Matching UI-016 + v6.4
+// Tab 2: 低減対策マスタ (Mitigation Master) - per D.16 (v6.9)
 export interface MitigationItem {
   id: string
   code: string // コード
-  category: string // カテゴリ (本質安全化, 工学的対策, 管理的対策, 保護具)
-  mitigationText: string // 対策内容 (Default mitigation description)
-  riskReduction: number // 削減ポイント (Risk reduction points, v6.4)
-  /**
-   * 適用危険源 (Linked Hazards)
-   * List of hazard codes this mitigation applies to (1:N relationship)
-   */
-  relatedHazards?: string[]
+  majorCategory: string // 大項目 (per D.16)
+  mediumCategory: string // 中項目 (per D.16)
+  minorCategory: string // 小項目 (per D.16)
+  mitigationText: string // 低減対策 (Default mitigation description)
+  measureFeasibility: number // 低減値 (-20, -10, -5, -3)
 }
 
 // Alias for backward compatibility

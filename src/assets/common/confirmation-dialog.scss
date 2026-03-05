@@ -1,4 +1,24 @@
+@use '@/assets/common/breakpoints' as *;
+
 .v-card-title {
   display: flex;
   align-items: center;
+}
+
+// Responsive card actions
+.v-card-actions {
+  @include xs-down {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px !important;
+
+    .v-btn {
+      width: 100%;
+      margin-left: 0 !important;
+    }
+
+    .v-spacer {
+      display: none;
+    }
+  }
 }

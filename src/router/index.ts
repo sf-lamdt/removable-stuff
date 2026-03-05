@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from '@/common/const/constants'
+import { STORAGE_KEYS, ROLE_CODES } from '@/common/const/constants'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { createRouter, createWebHistory } from 'vue-router'
 import authRoutes from './auth.route'
@@ -48,6 +48,9 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const isAuthenticated = !!localStorage.getItem(STORAGE_KEYS.TOKEN)
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
+
+  // Skip role view selection check for auth routes
+  const isAuthRoute = [ROUTE_NAMES.AUTH_LOGIN, ROUTE_NAMES.AUTH_FORGOT_PASSWORD].includes(to.name as string)
 
   if (isAuthenticated && to.name === ROUTE_NAMES.AUTH_LOGIN) {
     next({ name: ROUTE_NAMES.DASHBOARD })

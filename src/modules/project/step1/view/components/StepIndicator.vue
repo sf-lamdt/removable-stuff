@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Reusable Step Indicator Component
- * PAT-007: 5-Step Workflow Pattern
+ * P-03-02: 5-Step Workflow Pattern (formerly PAT-007)
  */
 import type { StepIndicator } from '../../entities/entities'
 

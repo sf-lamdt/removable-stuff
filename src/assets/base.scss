@@ -193,6 +193,39 @@ h3,
 }
 
 /* ----------------------------------------------------------------------------
+   RESPONSIVE DESIGN TOKENS
+   ---------------------------------------------------------------------------- */
+
+:root {
+  /* Breakpoint values matching Vuetify 3 */
+  --breakpoint-xs: 0;
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 960px;
+  --breakpoint-lg: 1280px;
+  --breakpoint-xl: 1920px;
+  --breakpoint-xxl: 2560px;
+
+  /* Responsive spacing adjustments */
+  --spacing-xs-mobile: 4px;
+  --spacing-sm-mobile: 8px;
+  --spacing-md-mobile: 12px;
+  --spacing-lg-mobile: 16px;
+  --spacing-xl-mobile: 20px;
+
+  /* Responsive typography scale for mobile */
+  --font-size-h1-mobile: 20px;
+  --font-size-h2-mobile: 18px;
+  --font-size-h3-mobile: 16px;
+  --font-size-body-mobile: 13px;
+  --font-size-small-mobile: 11px;
+
+  /* Layout adjustments */
+  --layout-header-height-mobile: 56px;
+  --layout-content-padding-mobile: 12px;
+  --layout-card-padding-mobile: 12px;
+}
+
+/* ----------------------------------------------------------------------------
    UTILITY CLASSES
    ---------------------------------------------------------------------------- */
 

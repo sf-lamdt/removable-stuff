@@ -27,10 +27,10 @@ onMounted(() => {
     <!-- Header -->
     <div class="d-flex justify-space-between align-center mb-6">
       <h1 class="text-h4 font-weight-bold">RAテンプレート管理</h1>
-      <v-btn color="default" variant="outlined" @click="handleBack" class="text-none">
+      <!-- <v-btn color="default" variant="outlined" @click="handleBack" class="text-none">
         <v-icon start>mdi-arrow-left</v-icon>
         ダッシュボードに戻る
-      </v-btn>
+      </v-btn> -->
     </div>
 
     <!-- Section 2: CRUD Buttons -->

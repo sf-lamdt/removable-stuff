@@ -16,10 +16,28 @@ const pageName = computed(() => route.name || 'Page')
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+@use '@/assets/common/breakpoints' as *;
+
 .placeholder-container {
   max-width: 600px;
   margin: 0 auto;
   padding-top: 100px;
+
+  @include xs-down {
+    padding-top: 40px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  @include sm-down {
+    padding-top: 60px;
+  }
+
+  .v-card {
+    @include xs-down {
+      padding: 24px 16px;
+    }
+  }
 }
 </style>

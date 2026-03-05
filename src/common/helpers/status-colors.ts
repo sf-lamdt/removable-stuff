@@ -5,7 +5,7 @@
 
 export enum ProjectStatus {
   DRAFT = 'DRAFT',
-  AWAITING = 'AWAITING',
+  AWAITING_SUBMISSION = 'AWAITING_SUBMISSION',
   SUBMITTED = 'SUBMITTED',
   APPROVED = 'APPROVED',
   DELETE_WAITING = 'DELETE_WAITING',
@@ -22,7 +22,7 @@ export enum ProjectStatus {
 export const getProjectStatusColor = (status: string): string => {
   const colorMap: Record<string, string> = {
     DRAFT: 'status-draft',
-    AWAITING: 'status-awaiting',
+    AWAITING_SUBMISSION: 'status-awaiting',
     SUBMITTED: 'status-submitted',
     APPROVED: 'status-approved',
     DELETE_WAITING: 'status-delete-waiting',
@@ -41,7 +41,7 @@ export const getProjectStatusColor = (status: string): string => {
 export const getProjectStatusCSSVar = (status: string): string => {
   const varMap: Record<string, string> = {
     DRAFT: 'var(--color-status-draft)',
-    AWAITING: 'var(--color-status-awaiting)',
+    AWAITING_SUBMISSION: 'var(--color-status-awaiting)',
     SUBMITTED: 'var(--color-status-submitted)',
     APPROVED: 'var(--color-status-approved)',
     DELETE_WAITING: 'var(--color-status-delete-waiting)',
@@ -60,7 +60,7 @@ export const getProjectStatusCSSVar = (status: string): string => {
 export const getProjectStatusLabel = (status: string): string => {
   const labelMap: Record<string, string> = {
     DRAFT: '一時保存中',
-    AWAITING: '申請待ち中',
+    AWAITING_SUBMISSION: '申請待ち中',
     SUBMITTED: '申請中',
     APPROVED: '承認後',
     DELETE_WAITING: '削除申請中',
@@ -80,7 +80,7 @@ export const getProjectStatusTextColor = (status: string): string => {
   // Light backgrounds need dark text
   const lightBackgrounds = [
     'DRAFT',
-    'AWAITING',
+    'AWAITING_SUBMISSION',
     'SUBMITTED',
     'APPROVED',
     'DELETE_WAITING',
@@ -94,7 +94,7 @@ export const getProjectStatusTextColor = (status: string): string => {
  */
 export const PROJECT_STATUS_COLORS = {
   DRAFT: '#FCD34D',
-  AWAITING: '#FB923C',
+  AWAITING_SUBMISSION: '#FB923C',
   SUBMITTED: '#34D399',
   APPROVED: '#FFFFFF',
   DELETE_WAITING: '#F87171',
@@ -108,7 +108,7 @@ export const PROJECT_STATUS_COLORS = {
  */
 export const PROJECT_STATUS_LABELS = {
   DRAFT: '一時保存中',
-  AWAITING: '申請待ち中',
+  AWAITING_SUBMISSION: '申請待ち中',
   SUBMITTED: '申請中',
   APPROVED: '承認後',
   DELETE_WAITING: '削除申請中',

@@ -39,7 +39,7 @@
             />
           </v-col>
           <v-col cols="12" md="4">
-            <v-select
+            <v-autocomplete
               v-model="filters.department"
               :items="deptOptions"
               item-title="title"
@@ -47,6 +47,9 @@
               label="部署"
               variant="outlined"
               density="comfortable"
+              clearable
+              auto-select-first
+              :menu-props="{ maxHeight: 200 }"
             />
           </v-col>
 

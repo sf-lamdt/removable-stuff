@@ -34,7 +34,7 @@ export interface ConstructionDetail {
   version: number
 
   // RA Info
-  raMode: 'FULL_RA' | 'SIMPLE_RA'
+  raMode: 'FULL_RA' | 'CUSTOMER_FILE'
   raMeetingStatus: 'NOT_CONDUCTED' | 'CONDUCTED'
 
   // Schedule
@@ -107,7 +107,7 @@ export const mockConstructions: ConstructionDetail[] = [
     constructionManager: '高橋美咲',
     status: '承認済',
     version: 2,
-    raMode: 'SIMPLE_RA',
+    raMode: 'CUSTOMER_FILE',
     raMeetingStatus: 'CONDUCTED',
     totalPersonnelDays: 1200,
     scheduleDaysCount: 180,
@@ -222,7 +222,7 @@ export const mockConstructions: ConstructionDetail[] = [
     constructionManager: '中島美穂',
     status: '承認済',
     version: 2,
-    raMode: 'SIMPLE_RA',
+    raMode: 'CUSTOMER_FILE',
     raMeetingStatus: 'CONDUCTED',
     totalPersonnelDays: 1600,
     scheduleDaysCount: 181,
@@ -249,7 +249,7 @@ export const mockConstructions: ConstructionDetail[] = [
     constructionManager: '後藤和也',
     status: '一時保存',
     version: 1,
-    raMode: 'SIMPLE_RA',
+    raMode: 'CUSTOMER_FILE',
     raMeetingStatus: 'NOT_CONDUCTED',
     totalPersonnelDays: 380,
     scheduleDaysCount: 123,
@@ -344,7 +344,9 @@ export const getConstructionByCode = (code: string): ConstructionDetail | undefi
 /**
  * Get constructions by RA mode
  */
-export const getConstructionsByRAMode = (raMode: 'FULL_RA' | 'SIMPLE_RA'): ConstructionDetail[] => {
+export const getConstructionsByRAMode = (
+  raMode: 'FULL_RA' | 'CUSTOMER_FILE'
+): ConstructionDetail[] => {
   return mockConstructions.filter((c) => c.raMode === raMode)
 }
 
@@ -361,7 +363,7 @@ export const getConstructionsByDepartment = (department: string): ConstructionDe
 export const getConstructionStats = () => {
   const totalAmount = mockConstructions.reduce((sum, c) => sum + c.contractAmount, 0)
   const fullRACount = mockConstructions.filter((c) => c.raMode === 'FULL_RA').length
-  const simpleRACount = mockConstructions.filter((c) => c.raMode === 'SIMPLE_RA').length
+  const simpleRACount = mockConstructions.filter((c) => c.raMode === 'CUSTOMER_FILE').length
   const totalWorkers = mockConstructions.reduce((sum, c) => sum + c.estimatedWorkers, 0)
 
   const statusCounts = mockConstructions.reduce(

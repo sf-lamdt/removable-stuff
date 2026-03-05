@@ -93,7 +93,7 @@ const createSubmitControllerStore = () =>
       const raMode = submitData.value.projectSummary.raMode
       if (raMode === 'FULL_RA') {
         return '← Step 5に戻る'
-      } else if (raMode === 'SIMPLE_RA') {
+      } else if (raMode === 'CUSTOMER_FILE') {
         return '← Step 3に戻る'
       }
       return '← 戻る'
@@ -243,10 +243,10 @@ const createSubmitControllerStore = () =>
         scheduleDaysCount: 31,
 
         // Step 3
-        raMode: raMode as 'FULL_RA' | 'SIMPLE_RA',
+        raMode: raMode as 'FULL_RA' | 'CUSTOMER_FILE',
 
-        // Step 3 - Uploaded file (for SIMPLE_RA)
-        ...(raMode === 'SIMPLE_RA'
+        // Step 3 - Uploaded file (for CUSTOMER_FILE)
+        ...(raMode === 'CUSTOMER_FILE'
           ? {
               uploadedFileName: 'Toyota_RA_Form_2025.xlsx',
               uploadedFileSize: 3670016, // ~3.5 MB
@@ -301,7 +301,7 @@ const createSubmitControllerStore = () =>
           }
         })
       } else {
-        // SIMPLE_RA skip Steps 4-5, return to Step 3
+        // CUSTOMER_FILE skip Steps 4-5, return to Step 3
         router.push({
           name: ROUTE_NAMES.UI_014,
           query: {

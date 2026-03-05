@@ -1,6 +1,6 @@
 /**
- * UI-001: Product Management
- * Controller (Pinia store)
+ * [DEMO SAMPLE] Product Management
+ * Controller (Pinia store) - Demo module for learning purposes
  */
 
 import { defineStore } from 'pinia'

@@ -80,7 +80,6 @@ const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) 
     // State
     const projects = ref<ProjectItem[]>([])
     const totalItems = ref(0)
-    const totalPages = ref(0)
     const searchFilters = ref<SearchFilters>({
       projectCode: '',
       projectName: '',
@@ -389,7 +388,6 @@ const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) 
 
         projects.value = response.items
         totalItems.value = response.pagination.totalItems
-        totalPages.value = response.pagination.totalPages
       } catch (e) {
         errorMessage.value = 'Unable to load projects'
         // eslint-disable-next-line no-console

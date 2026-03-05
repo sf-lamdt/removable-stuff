@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-016: Step 5 - RA Hazard Analysis (作業工程のリスクアセスメント記録表)
+ * SC-03-06: Step 5 - RA Hazard Analysis (formerly UI-016)
  * Main view component - Updated to match FR8 specification
  */
 import { onMounted } from 'vue'
@@ -11,6 +11,7 @@ import { useStepNavigation } from '../../helpers/step-navigation'
 import StepIndicator from '../../step1/view/components/StepIndicator.vue'
 import WorkProcessBlock from './components/WorkProcessBlock.vue'
 import HazardSelectionDialog from './components/HazardSelectionDialog.vue'
+import MitigationSelectionDialog from './components/MitigationSelectionDialog.vue'
 import ConfirmationDialog from '@/common/components/ConfirmationDialog.vue'
 
 interface Props {
@@ -216,18 +217,16 @@ const handleCheck = () => {
       </v-card>
     </div>
 
-    <!-- Hazard Selection Dialog -->
+    <!-- Hazard Selection Dialog (DL-03-05: Hazard Selection Popup - formerly UI-DLG-005) -->
     <HazardSelectionDialog
       v-model="showHazardSelectionDialog"
-      selection-type="hazard"
       :current-value="currentSelectionValue"
       @confirm="confirmHazardSelection"
     />
 
-    <!-- Mitigation Selection Dialog -->
-    <HazardSelectionDialog
+    <!-- Mitigation Selection Dialog (DL-03-06: Mitigation Selection Popup - formerly UI-DLG-012) -->
+    <MitigationSelectionDialog
       v-model="showMitigationSelectionDialog"
-      selection-type="mitigation"
       :current-value="currentSelectionValue"
       @confirm="confirmMitigationSelection"
     />

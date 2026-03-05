@@ -31,15 +31,13 @@ const {
   isInputUser,
   isConstructionManager,
   isApprover,
-  isSafetyOfficer,
-  isGeneralAffairs,
-  isAdministrator,
   inputUserProjects,
   cmProjects,
   approverProjects,
   safetyProjects,
   affairsProjects,
-  systemActivities
+  systemActivities,
+  currentPerspectiveRole
 } = storeToRefs(dashboardController)
 
 const {
@@ -180,17 +178,20 @@ const actionHandlers: Record<DashboardActionKey, (item?: any) => void> = {
 
 // Check if user should see RoleDashboard (for INPUT_USER, CONSTRUCTION_MANAGER, APPROVER, ADMINISTRATOR)
 const shouldShowRoleDashboard = computed(() => {
+  // FR23: Show RoleDashboard for actual user roles OR selected role view
+  // This ensures SO/Admin can see RoleDashboard when they select those views
+  const role = currentPerspectiveRole.value
   return (
-    isInputUser.value || isConstructionManager.value || isApprover.value || isAdministrator.value
+    role === 'INPUT_USER' ||
+    role === 'CONSTRUCTION_MANAGER' ||
+    role === 'APPROVER' ||
+    role === 'ADMINISTRATOR'
   )
 })
 
+// FR23: Use currentPerspectiveRole from controller (based on selectedRoleView)
 const currentRole = computed<DashboardRoleKey | null>(() => {
-  if (isAdministrator.value) return 'ADMINISTRATOR'
-  if (isApprover.value) return 'APPROVER'
-  if (isConstructionManager.value) return 'CONSTRUCTION_MANAGER'
-  if (isInputUser.value) return 'INPUT_USER'
-  return null
+  return currentPerspectiveRole.value as DashboardRoleKey | null
 })
 
 const handleAction = (actionKey: DashboardActionKey, item?: any) => {
@@ -270,16 +271,16 @@ onMounted(() => {
     @row-click="handleRowClick"
   />
 
-  <!-- SafetyDashboardView: For SAFETY_OFFICER -->
-  <SafetyDashboardView v-if="isSafetyOfficer" />
+  <!-- SafetyDashboardView: For SAFETY_OFFICER (based on current perspective role) -->
+  <SafetyDashboardView v-if="currentPerspectiveRole === 'OFFICER'" />
 
-  <!-- LaborInsuranceDashboardView: For GENERAL_AFFAIRS -->
-  <LaborInsuranceDashboardView v-if="isGeneralAffairs" />
+  <!-- LaborInsuranceDashboardView: For GENERAL_AFFAIRS (based on current perspective role) -->
+  <LaborInsuranceDashboardView v-if="currentPerspectiveRole === 'GENERAL_AFFAIRS'" />
 
-  <!-- UI-011: Create New Project Modal -->
+  <!-- REMOVED: UI-011 merged into SC-03-01 Project Search & List -->
   <CreateProjectView />
 
-  <!-- UI-DLG-001: Delete Confirmation Dialog -->
+  <!-- DL-03-03: Delete Confirmation (formerly UI-DLG-001) -->
   <DeleteConfirmDialog
     v-if="projectToDelete"
     v-model="showDeleteConfirmDialog"

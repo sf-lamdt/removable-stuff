@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-015: Step 4 - RA Precondition Table (リスクアセスメント(2) - 前提条件表)
+ * SC-03-05: Step 4 - RA Precondition Table (formerly UI-015)
  * Main view component - Updated to match FR7 specification
  */
 import { onMounted } from 'vue'
@@ -111,7 +111,7 @@ const handleFileInput = (event: Event) => {
         class="text-none position-relative"
       >
         <v-icon start>mdi-file-excel</v-icon>
-        Excel読込み
+        システム標準RA アップロード
         <input
           type="file"
           accept=".xlsx,.xls,.csv"
@@ -208,7 +208,7 @@ const handleFileInput = (event: Event) => {
       </v-card>
     </div>
 
-    <!-- Excel Import Dialog (PAT-011) -->
+    <!-- Excel Import Dialog (P-08-03: File Import/Export) -->
     <ExcelImportDialog
       v-model="showImportDialog"
       :preview-data="importPreviewData"

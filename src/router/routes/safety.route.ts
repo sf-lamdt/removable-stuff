@@ -14,7 +14,7 @@ const PlaceholderView = () => import('@/common/components/PlaceholderView.vue')
 export const safetyRoutes: RouteRecordRaw[] = [
   {
     path: 'safety/dashboard',
-    name: ROUTE_NAMES.UI_040,
+    name: ROUTE_NAMES.SC_02_02, // SC-02-02: Safety Dashboard
     component: SafetyDashboardView,
     meta: {
       requiresAuth: true,
@@ -28,7 +28,7 @@ export const safetyRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'safety/ra-meeting',
-    name: ROUTE_NAMES.UI_041,
+    name: ROUTE_NAMES.SC_05_01, // SC-05-01: RA Meeting Management
     component: RAMeetingView,
     meta: {
       requiresAuth: true,
@@ -42,7 +42,7 @@ export const safetyRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'safety/reminder',
-    name: ROUTE_NAMES.UI_042,
+    name: ROUTE_NAMES.SC_05_02, // SC-05-02: Completion Reminders
     component: CompletionReminderView,
     meta: {
       requiresAuth: true,
@@ -56,7 +56,7 @@ export const safetyRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'safety/ra-master',
-    name: ROUTE_NAMES.UI_043,
+    name: ROUTE_NAMES.SC_05_03, // SC-05-03: RA Master Data
     component: RAMasterView,
     meta: {
       requiresAuth: true,
@@ -70,7 +70,7 @@ export const safetyRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'safety/search',
-    name: ROUTE_NAMES.UI_037,
+    name: ROUTE_NAMES.UI_037, // REMOVED: No FR exists
     component: PlaceholderView,
     meta: {
       requiresAuth: true,
@@ -84,7 +84,7 @@ export const safetyRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'safety/report',
-    name: ROUTE_NAMES.UI_044,
+    name: ROUTE_NAMES.SC_05_04, // SC-05-04: Safety Reports
     component: SafetyReportView,
     meta: {
       requiresAuth: true,
@@ -98,7 +98,7 @@ export const safetyRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'safety/analytics',
-    name: ROUTE_NAMES.UI_047,
+    name: ROUTE_NAMES.UI_047, // DEFERRED: Safety Analytics → Phase 2
     component: SafetyAnalyticsView,
     meta: {
       requiresAuth: true,

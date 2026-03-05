@@ -330,11 +330,6 @@ const formatCategory = (category: string): string => {
         </template>
       </v-data-table>
     </v-card>
-
-    <!-- Back Button -->
-    <div class="d-flex justify-end">
-      <v-btn color="grey" variant="outlined" class="text-none" @click="handleBack"> 戻る </v-btn>
-    </div>
   </div>
 </template>
 

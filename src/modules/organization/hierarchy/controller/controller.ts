@@ -37,6 +37,7 @@ interface OrgHierarchyController {
   divisionItems: Ref<Array<{ title: string; value: string }>>
   departmentItems: Ref<Array<{ title: string; value: string }>>
   sectionItems: Ref<Array<{ title: string; value: string }>>
+  departmentSearchItems: Ref<Array<{ title: string; value: string }>>
 
   // Actions
   initialize: () => Promise<void>
@@ -91,6 +92,19 @@ const createOrgHierarchyControllerStore = (deps: OrgHierarchyControllerDeps = {}
 
     const sectionItems = computed(() =>
       sectionsByDepartment.value.map((sec) => ({ title: sec.name, value: sec.id }))
+    )
+
+    // v6.6: Single autocomplete items showing full path (本部 > 部 > 課)
+    const departmentSearchItems = computed(() =>
+      MOCK_SECTIONS.map((sec) => {
+        const dept = MOCK_DEPARTMENTS.find((d) => d.id === sec.departmentId)
+        const div = dept ? MOCK_DIVISIONS.find((v) => v.id === dept.divisionId) : undefined
+        const titleParts = [div?.name, dept?.name, sec.name].filter(Boolean) as string[]
+        return {
+          title: titleParts.join(' > '),
+          value: sec.id
+        }
+      })
     )
 
     // Actions
@@ -196,6 +210,7 @@ const createOrgHierarchyControllerStore = (deps: OrgHierarchyControllerDeps = {}
       divisionItems,
       departmentItems,
       sectionItems,
+      departmentSearchItems,
       // Actions
       initialize,
       loadHierarchy,

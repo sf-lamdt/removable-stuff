@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-018: Project Detail View
+ * SC-03-08: Project Detail View (formerly UI-018)
  * Main view component - Updated with Sticky Step Bar (v5.5)
  */
 import { onMounted, ref, watch, nextTick, computed } from 'vue'
@@ -49,6 +49,15 @@ const completionNote = ref('')
 const completionDateError = ref('')
 const isSubmittingCompletion = ref(false)
 
+// Today's date for date picker max constraint
+const today = computed(() => {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+})
+
 // Version selector state
 const availableVersions = ref<number[]>([])
 const selectedVersion = ref<number>(1)
@@ -95,11 +104,11 @@ const approvalRoute = computed(() => {
       status: item.status
     }))
   }
-  // Mock approval route if no history
+  // Mock approval route if no history (v6.6: 承認者 / 代理承認者 / 代理承認者)
   return [
-    { level: 1, position: '課長', approverName: '佐藤次郎', status: 'APPROVED' },
-    { level: 2, position: '部長', approverName: '鈴木太郎', status: 'PENDING' },
-    { level: 3, position: '本部長', approverName: '田中一郎', status: 'PENDING' }
+    { level: 1, position: '承認者', approverName: '佐藤次郎', status: 'APPROVED' },
+    { level: 2, position: '代理承認者', approverName: '鈴木太郎', status: 'PENDING' },
+    { level: 3, position: '代理承認者', approverName: '田中一郎', status: 'PENDING' }
   ]
 })
 
@@ -413,10 +422,10 @@ const confirmDeleteAction = () => {
 
 // Initialize completion date to today when modal opens
 const openCompleteModal = () => {
-  const today = new Date()
-  const year = today.getFullYear()
-  const month = String(today.getMonth() + 1).padStart(2, '0')
-  const day = String(today.getDate()).padStart(2, '0')
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
   completionDate.value = `${year}-${month}-${day}`
   completionNote.value = ''
   completionDateError.value = ''
@@ -433,10 +442,10 @@ const validateCompletionForm = (): boolean => {
   }
 
   const selectedDate = new Date(completionDate.value)
-  const today = new Date()
-  today.setHours(23, 59, 59, 999) // Set to end of today
+  const now = new Date()
+  now.setHours(23, 59, 59, 999) // Set to end of today
 
-  if (selectedDate > today) {
+  if (selectedDate > now) {
     completionDateError.value = '完了日は未来の日付にできません'
     return false
   }
@@ -1277,7 +1286,13 @@ const getInsuranceStatusColor = (status?: string) => {
             >
               編集
             </v-btn>
-            <v-btn color="black" variant="elevated" @click="handleSubmit" class="text-none">
+            <v-btn
+              v-if="userIsApprover"
+              color="black"
+              variant="elevated"
+              @click="handleSubmit"
+              class="text-none"
+            >
               申請
             </v-btn>
             <v-btn
@@ -1347,14 +1362,14 @@ const getInsuranceStatusColor = (status?: string) => {
         </div>
       </v-card>
 
-      <!-- Delete Request Dialog (UI-DLG-006) -->
+      <!-- Delete Request Dialog (DL-08-02: formerly UI-DLG-006) -->
       <DeleteRequestDialog
         v-model="showDeleteRequestModal"
         :project="projectDetail"
         @submit="handleRequestDeleteSubmit"
       />
 
-      <!-- Delete Confirmation Modal (UI-DLG-002 - DRAFT) -->
+      <!-- Delete Confirmation Modal (DL-08-01: formerly UI-DLG-002) -->
       <ConfirmationDialog
         v-model="showDeleteConfirmModal"
         action-name="削除"
@@ -1364,10 +1379,10 @@ const getInsuranceStatusColor = (status?: string) => {
         @confirm="confirmDeleteAction"
       />
 
-      <!-- Completion Registration Modal (UI-DLG-003) -->
+      <!-- Completion Registration Modal (DL-06-03: formerly UI-DLG-003) -->
       <v-dialog v-model="showCompleteConfirmModal" max-width="600px" persistent>
         <v-card>
-          <!-- Dialog Title (PAT-010) -->
+          <!-- Dialog Title (P-08-02: Modal Dialog) -->
           <v-card-title
             class="bg-success text-white d-flex align-center justify-space-between pa-4"
           >
@@ -1398,7 +1413,7 @@ const getInsuranceStatusColor = (status?: string) => {
               承認なしで直接完了登録されます
             </v-alert>
 
-            <!-- Form Fields (PAT-009: Form Entry) -->
+            <!-- Form Fields (P-08-01: Form Entry) -->
             <div class="mb-4">
               <label class="text-body-2 font-weight-medium">
                 完了日 <span class="text-error">*</span>
@@ -1411,9 +1426,13 @@ const getInsuranceStatusColor = (status?: string) => {
                 :error-messages="completionDateError"
                 :error="!!completionDateError"
                 :disabled="isSubmittingCompletion"
+                :max="today"
                 class="mt-2"
                 @blur="validateCompletionForm"
               ></v-text-field>
+              <p v-if="!completionDateError" class="text-caption text-grey mt-1">
+                過去の日付を選択できます。未来の日付は選択できません。
+              </p>
             </div>
 
             <div class="mb-2">
@@ -1433,7 +1452,7 @@ const getInsuranceStatusColor = (status?: string) => {
             </div>
           </v-card-text>
 
-          <!-- Actions (PAT-010) -->
+          <!-- Actions (P-08-02: Modal Dialog) -->
           <v-divider></v-divider>
           <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
@@ -1465,7 +1484,7 @@ const getInsuranceStatusColor = (status?: string) => {
         </v-card>
       </v-dialog>
 
-      <!-- Success Modal (PAT-010) -->
+      <!-- Success Modal (P-08-02: Modal Dialog) -->
       <v-dialog v-model="showSuccessModal" max-width="400px">
         <v-card class="text-center pa-6">
           <v-icon color="success" size="64" class="mb-4">mdi-check-circle</v-icon>
@@ -1721,7 +1740,7 @@ const getInsuranceStatusColor = (status?: string) => {
       </v-card>
     </v-dialog>
 
-    <!-- Version History Modal (UI-DLG-011) -->
+    <!-- Version History Modal (DL-03-02: formerly UI-DLG-011) -->
     <VersionHistoryModal
       v-model="showVersionHistoryModal"
       :project-code="projectDetail?.projectCode || ''"
@@ -1739,7 +1758,7 @@ const getInsuranceStatusColor = (status?: string) => {
       @saved="handleInsuranceSaved"
     />
 
-    <!-- Project Signboard Export Dialog (UI-DLG-020) -->
+    <!-- Project Signboard Export Dialog (DL-03-04: formerly UI-DLG-020) -->
     <ProjectSignboardExportDialog v-model="showSignboardExportModal" :project="projectDetail" />
   </div>
 </template>

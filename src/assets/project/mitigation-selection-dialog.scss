@@ -1,0 +1,83 @@
+// AUTO-GENERATED from modules/project/step5/view/components/MitigationSelectionDialog.vue
+.mitigation-selection-dialog {
+  .master-data-table-wrapper {
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+  }
+
+  .master-data-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+      text-align: left;
+    }
+
+    thead {
+      background-color: #f5f5f5;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+
+      th {
+        font-weight: bold;
+        text-align: center;
+        font-size: 0.875rem;
+        line-height: 1.2;
+      }
+    }
+
+    tbody {
+      tr {
+        cursor: pointer;
+
+        &:hover {
+          background-color: #f9f9f9;
+        }
+
+        &.highlighted-row {
+          background-color: #e3f2fd;
+        }
+      }
+    }
+
+    // Column widths
+    .col-select {
+      width: 80px;
+      text-align: center;
+    }
+
+    .col-major {
+      width: 100px;
+    }
+
+    .col-medium {
+      width: 150px;
+    }
+
+    .col-minor {
+      width: 120px;
+    }
+
+    .col-description {
+      min-width: 250px;
+    }
+
+    .col-reduction {
+      width: 80px;
+      text-align: center;
+    }
+
+    // Cell styles
+    .td-select {
+      text-align: center;
+    }
+
+    .td-reduction {
+      text-align: center;
+    }
+  }
+}

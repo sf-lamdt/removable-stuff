@@ -1,5 +1,5 @@
 /**
- * UI-001: Product Management
+ * [DEMO SAMPLE] Product Management
  * Router configuration
  */
 

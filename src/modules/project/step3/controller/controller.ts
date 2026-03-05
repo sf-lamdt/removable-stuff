@@ -131,8 +131,8 @@ const createStep3ControllerStore = (deps: Step3ControllerDeps = {}) =>
     const isValid = computed(() => {
       if (!raModeData.value.raMode) return false
 
-      // For SIMPLE_RA, file upload is required
-      if (raModeData.value.raMode === 'SIMPLE_RA') {
+      // For CUSTOMER_FILE, file upload is required
+      if (raModeData.value.raMode === 'CUSTOMER_FILE') {
         return raModeData.value.uploadedFile !== null && raModeData.value.uploadedFile !== undefined
       }
 
@@ -146,7 +146,7 @@ const createStep3ControllerStore = (deps: Step3ControllerDeps = {}) =>
       if (raModeData.value.raMode === 'FULL_RA') {
         return ROUTE_NAMES.UI_015 // Step 4: RA Precondition
       } else {
-        // SIMPLE_RA skips to submission
+        // CUSTOMER_FILE skips to submission
         return ROUTE_NAMES.UI_017 // Submit Confirm (skip Step 4-5)
       }
     })
@@ -311,8 +311,8 @@ const createStep3ControllerStore = (deps: Step3ControllerDeps = {}) =>
         return
       }
 
-      // Validate file upload for SIMPLE_RA only
-      const requiresFile = raModeData.value.raMode === 'SIMPLE_RA'
+      // Validate file upload for CUSTOMER_FILE only
+      const requiresFile = raModeData.value.raMode === 'CUSTOMER_FILE'
       if (requiresFile && !raModeData.value.uploadedFile) {
         errors.value.file = 'ファイルをアップロードしてください'
         alert('簡易RAを選択した場合、RA帳票ファイルのアップロードが必須です')

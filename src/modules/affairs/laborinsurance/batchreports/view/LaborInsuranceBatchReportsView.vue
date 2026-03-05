@@ -1,16 +1,15 @@
 <template>
   <div class="ui-053">
-    <div class="d-flex align-center justify-space-between mb-4">
+    <div class="mb-4">
       <h1 class="text-h5 font-weight-bold">一括報告生成</h1>
-      <v-btn variant="outlined" prepend-icon="mdi-arrow-left" @click="goBack"> 戻る </v-btn>
     </div>
 
     <!-- Filter -->
     <v-card elevation="2" class="mb-4">
-      <v-card-title class="text-subtitle-1 font-weight-bold">Filter</v-card-title>
-      <v-card-text>
-        <v-row>
-          <v-col cols="12" md="2">
+      <v-card-text class="pa-4">
+        <v-row class="align-center ga-2">
+          <!-- Period From -->
+          <v-col cols="auto">
             <v-text-field
               v-model="filters.dateFrom"
               type="date"
@@ -18,20 +17,26 @@
               variant="outlined"
               density="comfortable"
               clearable
+              style="width: 140px"
             />
           </v-col>
-          <v-col cols="12" md="2" class="d-flex align-end">
+
+          <!-- Period To -->
+          <v-col cols="auto" class="d-flex align-center">
+            <span class="mx-2">～</span>
             <v-text-field
               v-model="filters.dateTo"
               type="date"
-              label="～"
               variant="outlined"
               density="comfortable"
               clearable
+              style="width: 140px"
             />
           </v-col>
-          <v-col cols="12" md="2">
-            <v-select
+
+          <!-- Department with Autocomplete -->
+          <v-col cols="auto">
+            <v-autocomplete
               v-model="filters.department"
               :items="deptOptions"
               item-title="title"
@@ -39,9 +44,14 @@
               label="部署"
               variant="outlined"
               density="comfortable"
+              clearable
+              prepend-inner-icon="mdi-magnify"
+              style="width: 180px"
             />
           </v-col>
-          <v-col cols="12" md="2">
+
+          <!-- Application Status -->
+          <v-col cols="auto">
             <v-select
               v-model="filters.status"
               :items="statusOptions"
@@ -50,9 +60,12 @@
               label="申請状況"
               variant="outlined"
               density="comfortable"
+              style="width: 140px"
             />
           </v-col>
-          <v-col cols="12" md="2">
+
+          <!-- Labor Insurance Work Content -->
+          <v-col cols="auto">
             <v-select
               v-model="filters.workContentType"
               :items="workContentTypeOptions"
@@ -61,9 +74,12 @@
               label="労災作業内容"
               variant="outlined"
               density="comfortable"
+              style="width: 160px"
             />
           </v-col>
-          <v-col cols="12" md="2">
+
+          <!-- Completion Status -->
+          <v-col cols="auto">
             <v-select
               v-model="filters.completionStatus"
               :items="completionStatusOptions"
@@ -72,44 +88,40 @@
               label="完了登録"
               variant="outlined"
               density="comfortable"
+              style="width: 140px"
             />
           </v-col>
-          <v-col cols="12" md="12" class="d-flex justify-end">
+
+          <!-- Search Button -->
+          <v-col cols="auto">
             <v-btn color="black" prepend-icon="mdi-magnify" @click="handleSearch"> 検索 </v-btn>
           </v-col>
         </v-row>
       </v-card-text>
     </v-card>
 
+    <!-- Select All Checkbox -->
+    <div class="mb-3 d-flex align-center">
+      <v-checkbox
+        density="compact"
+        hide-details
+        :model-value="allVisibleSelected"
+        :indeterminate="someVisibleSelected && !allVisibleSelected"
+        label="全選択"
+        @update:modelValue="toggleAllVisible"
+        class="ma-0 pa-0"
+      />
+    </div>
+
     <!-- Project List -->
     <v-card elevation="2" class="mb-4">
-      <v-card-title
-        class="text-subtitle-1 font-weight-bold d-flex align-center justify-space-between"
-      >
-        <div class="d-flex align-center ga-2">
-          <v-checkbox
-            density="compact"
-            hide-details
-            :model-value="allVisibleSelected"
-            :indeterminate="someVisibleSelected && !allVisibleSelected"
-            label="全選択"
-            @update:modelValue="toggleAllVisible"
-            class="ma-0 pa-0"
-          />
-        </div>
-        <v-chip size="small" variant="tonal" color="black">
-          選択: {{ selectedCodes.length }}件
-        </v-chip>
-      </v-card-title>
-      <v-divider />
-      <v-card-text>
+      <v-card-text class="pa-0">
         <v-data-table
           :headers="headers"
           :items="filtered"
           density="comfortable"
           class="elevation-0"
           :items-per-page="25"
-          @click:row="handleRowClick"
           hover
         >
           <template v-slot:[`item.select`]="{ item }">
@@ -119,6 +131,18 @@
               @update:modelValue="toggle(rowOf(item).code)"
               @click.stop
             />
+          </template>
+
+          <template v-slot:[`item.code`]="{ item }">
+            <span class="font-weight-medium">{{ rowOf(item).code }}</span>
+          </template>
+
+          <template v-slot:[`item.name`]="{ item }">
+            <span>{{ rowOf(item).name }}</span>
+          </template>
+
+          <template v-slot:[`item.client`]="{ item }">
+            <span>{{ rowOf(item).client }}</span>
           </template>
 
           <template v-slot:[`item.contractAmount`]="{ item }">
@@ -146,7 +170,10 @@
 
     <!-- Batch Action -->
     <v-card elevation="2">
-      <v-card-text class="d-flex justify-end">
+      <v-card-text class="d-flex align-center justify-space-between pa-4">
+        <v-chip size="small" variant="tonal" color="black">
+          選択: {{ selectedCodes.length }}件
+        </v-chip>
         <v-btn
           color="black"
           prepend-icon="mdi-file-document-multiple"

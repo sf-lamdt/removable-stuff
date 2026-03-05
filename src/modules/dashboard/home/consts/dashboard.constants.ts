@@ -270,19 +270,23 @@ export const LABOR_INSURANCE_SUMMARY_CARDS: SummaryCard[] = [
     text: '未申請',
     count: 0,
     color: 'warning',
-    to: { name: ROUTE_NAMES.UI_051, query: { status: 'NOT_APPLIED' } }
+    // UI-051 REMOVED: Now navigates to UI-050 (Labor Insurance Dashboard)
+    to: { name: ROUTE_NAMES.UI_050, query: { status: 'NOT_APPLIED' } }
   },
   {
     text: '申請済',
     count: 0,
     color: 'info',
-    to: { name: ROUTE_NAMES.UI_051, query: { status: 'APPLIED' } }
+    // UI-051 REMOVED: Now navigates to UI-050 (Labor Insurance Dashboard)
+    to: { name: ROUTE_NAMES.UI_050, query: { status: 'APPLIED' } }
   },
   {
-    text: '提出完了',
+    text: '対象外',
     count: 0,
     color: 'success',
-    to: { name: ROUTE_NAMES.UI_051, query: { status: 'SUBMITTED' } }
+    // UI-051 REMOVED: Now navigates to UI-050 (Labor Insurance Dashboard)
+    // Note: 提出完了 is NOT a valid status - replaced with 対象者
+    to: { name: ROUTE_NAMES.UI_050, query: { status: 'NOT_APPLICABLE' } }
   }
 ]
 // v6.0: Safety Officer Dashboard - Added 未完了 and RAミーティング実施未実施
@@ -447,7 +451,7 @@ export const SYSTEM_DATA_SUMMARY: SummaryCard[] = [
 export const SYSTEM_ACTIVITIES_DATA: SystemActivitiesItem[] = [
   { time: '14:35', user: '山田太郎', action: '工事作成 (K2025-030)', status: true },
   { time: '14:28', user: '佐藤次郎', action: 'RA登録 (K2025-029)', status: true },
-  { time: '14:15', user: '田中部長', action: '工事承認 (K2025-028)', status: true },
+  { time: '14:15', user: '田中（承認者）', action: '工事承認 (K2025-028)', status: true },
   { time: '14:10', user: '鈴木花子', action: 'ログイン試行', status: false },
   { time: '14:05', user: 'システム', action: 'バックアップ', status: true }
 ]

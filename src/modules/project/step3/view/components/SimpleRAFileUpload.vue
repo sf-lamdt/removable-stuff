@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * PAT-015: Simple RA File Upload Component
- * File upload area for SIMPLE_RA mode
+ * P-03-03: Simple RA File Upload Component (formerly PAT-015)
+ * File upload area for CUSTOMER_FILE mode
  */
 import { ref, computed } from 'vue'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-017: Submit Confirmation (v6.2)
+ * SC-03-07: Submit Confirmation (formerly UI-017)
  * Full page view with expandable step sections
  */
 import { ref, onMounted, computed } from 'vue'
@@ -547,10 +547,10 @@ const formatFileSize = (bytes: number): string => {
                 {{ submitData.projectSummary.raMode === 'FULL_RA' ? '自社実施' : '簡易RA' }}
               </p>
             </div>
-            <!-- Uploaded file info (if SIMPLE_RA) -->
+            <!-- Uploaded file info (if CUSTOMER_FILE) -->
             <div
               v-if="
-                submitData.projectSummary.raMode === 'SIMPLE_RA' &&
+                submitData.projectSummary.raMode === 'CUSTOMER_FILE' &&
                 submitData.projectSummary.uploadedFileName
               "
               class="mt-4"
@@ -739,7 +739,7 @@ const formatFileSize = (bytes: number): string => {
       </v-card>
     </div>
 
-    <!-- Confirm Modal (PAT-010) -->
+    <!-- Confirm Modal (P-08-02: Modal Dialog) -->
     <v-dialog v-model="showConfirmModal" max-width="500px" persistent>
       <v-card>
         <v-card-title class="d-flex justify-space-between align-center pa-4 bg-grey-lighten-4">

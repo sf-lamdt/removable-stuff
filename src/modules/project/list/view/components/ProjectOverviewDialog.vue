@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-DLG-010: Project Overview Modal (v6.2)
+ * DL-03-01: Project Overview Modal (formerly UI-DLG-010)
  * Quick overview when clicking project row in list or dashboard
  */
 import { computed, ref } from 'vue'

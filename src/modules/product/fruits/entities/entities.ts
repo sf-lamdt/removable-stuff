@@ -1,6 +1,6 @@
 /**
- * UI-004: CRUD Fruits
- * Entity definitions
+ * [DEMO SAMPLE] CRUD Fruits
+ * Entity definitions - Demo module for learning purposes
  */
 
 export interface FruitAudit {

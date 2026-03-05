@@ -55,7 +55,7 @@
       <v-card-text>
         <v-row>
           <v-col cols="12" md="3">
-            <v-select
+            <v-autocomplete
               v-model="filters.department"
               :items="deptOptions"
               item-title="title"
@@ -63,6 +63,8 @@
               label="部署"
               variant="outlined"
               density="comfortable"
+              clearable
+              no-data-text="部署が見つかりません"
             />
           </v-col>
           <v-col cols="12" md="3">
@@ -183,7 +185,7 @@
     </v-card>
 
     <!-- Batch Actions -->
-    <v-card elevation="2">
+    <v-card elevation="2" class="mb-4">
       <v-card-text>
         <div class="d-flex ga-2">
           <v-btn
@@ -210,14 +212,6 @@
           >
             対象外に設定
           </v-btn>
-          <v-btn
-            color="black"
-            prepend-icon="mdi-file-document-multiple"
-            :disabled="selectedCodes.length === 0"
-            @click="handleGenerateBatch"
-          >
-            一括報告生成
-          </v-btn>
         </div>
       </v-card-text>
     </v-card>
@@ -238,7 +232,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/common/entities/user.entities'
+import type { User } from '@/stores/user'
 import { useDashboardController } from '../controller/dashBoard.controller'
 import ProjectOverviewDialog from '@/modules/project/list/view/components/ProjectOverviewDialog.vue'
 import { canCreateProject, isGA } from '@/common/utils/rolePermissions'
@@ -289,9 +283,6 @@ const {
   handleSetApplied,
   handleUnsetApplied,
   handleSetExcluded,
-  handleGenerateBatch,
-  goSearch,
-  goExport,
   snackbar,
   snackText,
   showOverviewDialog,

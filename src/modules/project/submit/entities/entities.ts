@@ -98,9 +98,9 @@ export interface ProjectSummary {
   scheduleDaysCount: number
 
   // Step 3
-  raMode: 'FULL_RA' | 'SIMPLE_RA'
+  raMode: 'FULL_RA' | 'CUSTOMER_FILE'
 
-  // Step 3 - Uploaded File (for SIMPLE_RA)
+  // Step 3 - Uploaded File (for CUSTOMER_FILE)
   uploadedFileName?: string
   uploadedFileSize?: number
   uploadedFileType?: string

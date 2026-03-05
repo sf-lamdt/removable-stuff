@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * SC-03-01: Project Search & List (formerly UI-010)
+ * Uses P-06-01: Labor Insurance Search Pattern (merged from UI-051)
+ */
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'

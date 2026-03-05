@@ -1,8 +1,7 @@
 <template>
   <div class="ui-054">
-    <div class="d-flex align-center justify-space-between mb-4">
+    <div class="mb-4">
       <h1 class="text-h5 font-weight-bold">日付別工事人員一覧</h1>
-      <v-btn variant="outlined" prepend-icon="mdi-arrow-left" @click="goBack"> 戻る </v-btn>
     </div>
 
     <!-- Filter -->
@@ -29,7 +28,7 @@
             />
           </v-col>
           <v-col cols="12" md="2">
-            <v-select
+            <v-autocomplete
               v-model="filters.department"
               :items="deptOptions"
               item-title="title"
@@ -37,6 +36,9 @@
               label="部署"
               variant="outlined"
               density="comfortable"
+              clearable
+              auto-select-first
+              :menu-props="{ maxHeight: 200 }"
             />
           </v-col>
           <v-col cols="12" md="2" class="d-flex align-end">

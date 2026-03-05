@@ -1,8 +1,7 @@
 <template>
   <div class="ui-080">
-    <div class="d-flex align-center justify-space-between mb-6">
+    <div class="mb-6">
       <h1 class="text-h4 font-weight-bold">工事看板テンプレート管理</h1>
-      <v-btn variant="tonal" prepend-icon="mdi-arrow-left" @click="goBack"> 戻る </v-btn>
     </div>
 
     <!-- Section 1: Current File -->

@@ -46,10 +46,6 @@ onMounted(() => {
     <!-- Header -->
     <div class="d-flex justify-space-between align-center mb-6">
       <h1 class="text-h4 font-weight-bold">安全レポート</h1>
-      <v-btn color="default" variant="outlined" @click="handleBack" class="text-none">
-        <v-icon start>mdi-arrow-left</v-icon>
-        ダッシュボードに戻る
-      </v-btn>
     </div>
 
     <!-- Section 1: Report Type -->

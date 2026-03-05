@@ -1,16 +1,10 @@
 <template>
-  <div class="ui-051">
-    <div class="d-flex align-center justify-space-between mb-4">
-      <div>
-        <h1 class="text-h5 font-weight-bold mb-1">労災保険検索・一覧（UI-051）</h1>
-        <div class="text-body-2 text-grey-darken-1">
-          フィルタ → 全選択 → 申請済設定/解除 → 一括報告（UI-053）
-        </div>
+  <div class="sc-03-01">
+    <div class="mb-4">
+      <h1 class="text-h5 font-weight-bold mb-1">労働保険検索・一覧（UI-051 REMOVED）</h1>
+      <div class="text-body-2 text-grey-darken-1">
+        フィルタ → 全選択 → 申請済設定/解除 → 一括報告（SC-06-02）
       </div>
-
-      <v-btn variant="outlined" prepend-icon="mdi-arrow-left" @click="goBack">
-        戻る（UI-050）
-      </v-btn>
     </div>
 
     <v-card elevation="2" class="mb-4">
@@ -26,13 +20,16 @@
           </v-col>
 
           <v-col cols="12" md="2">
-            <v-select
+            <v-autocomplete
               v-model="filters.department"
               :items="deptOptions"
               item-title="title"
               item-value="value"
               label="部署"
               variant="outlined"
+              clearable
+              auto-select-first
+              :menu-props="{ maxHeight: 200 }"
             />
           </v-col>
 
@@ -183,7 +180,7 @@
               :disabled="selectedCodes.length === 0"
               @click="goBatch"
             >
-              一括報告（UI-053）
+              一括報告（SC-06-02）
             </v-btn>
           </div>
         </div>
@@ -240,15 +237,15 @@
 
         <div class="text-caption text-grey-darken-1 mt-2">
           ※ v5.7: 編集機能なし（GAは工事情報を編集不可）<br />
-          ※ 行をクリックすると工事概要ダイアログが表示されます（UI-DLG-010）<br />
-          ※ Excel出力はUI-050（一括報告）で対応
+          ※ 行をクリックすると工事概要ダイアログが表示されます（DL-03-01）<br />
+          ※ Excel出力はSC-02-03（一括報告）で対応
         </div>
       </v-card-text>
     </v-card>
 
     <v-snackbar v-model="snackbar" :timeout="2500">{{ snackText }}</v-snackbar>
 
-    <!-- UI-DLG-010: Project Overview Dialog -->
+    <!-- DL-03-01: Project Overview Dialog (formerly UI-DLG-010) -->
     <ProjectOverviewDialog v-model="showProjectOverview" :project="selectedProjectForOverview" />
   </div>
 </template>

@@ -7,8 +7,11 @@ import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import type { HttpError } from '@/common/network/types'
 import type { LoginRepository } from '../repository/repository.interface'
-import { ROLES, STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/common/entities/user.entities'
+import { ROLES, STORAGE_KEYS, ROLE_CODES } from '@/common/const/constants'
+import type { User } from '@/stores/user'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 interface LoginController {
   form: Ref<LoginPayload>
@@ -42,15 +45,21 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
     const validationMessage = ref<string | null>(null)
 
     const roles = ref<RoleOption[]>([
+      // 工事担当者 (CPIC) → SC-02-01 (Dashboard)
       {
         text: '工事担当者 (Construction Person in Charge)',
         route: ROUTE_NAMES.DASHBOARD,
         color: 'primary'
       },
+      // 工事責任者 (CM) → SC-02-01 (Dashboard)
       { text: '工事責任者 (Construction Manager)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
+      // 承認者 (Approver) → SC-02-01 (Dashboard)
       { text: '承認者 (Approver)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
-      { text: '工事安全 (Safety Officer)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
-      { text: '総務 (General Affairs)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
+      // 工事安全 (SO) → SC-02-02 (Safety Dashboard)
+      { text: '工事安全 (Safety Officer)', route: ROUTE_NAMES.SC_02_02, color: 'primary' },
+      // 総務 (GA) → SC-02-03 (GA Dashboard)
+      { text: '総務 (General Affairs)', route: ROUTE_NAMES.SC_02_03, color: 'primary' },
+      // 管理者 (Admin) → Dashboard (RoleDashboard.vue with AdminDashboardView)
       { text: '管理者 (Administrator)', route: ROUTE_NAMES.DASHBOARD, color: 'secondary' }
     ])
 
@@ -103,11 +112,31 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
     }
 
     const loginAsRole = (routeName: string, roleText: string) => {
-      // toDo remove later: Handle role-based mock login for demo environment only
+      // Mock login for demo environment - set user and role based on selection
 
-      const roleUserConfigs: Array<{ keyword: string; user: User }> = [
+      // Get the role code for the selected role
+      const roleCodeMap: Record<string, string> = {
+        工事担当者: ROLE_CODES.INPUT_USER,
+        工事責任者: ROLE_CODES.CONSTRUCTION_MANAGER,
+        承認者: ROLE_CODES.APPROVER,
+        工事安全: ROLE_CODES.OFFICER,
+        総務: ROLE_CODES.AFFAIRS,
+        管理者: ROLE_CODES.ADMINISTRATOR
+      }
+
+      // Find matching role code
+      let selectedRoleCode = ''
+      for (const [key, code] of Object.entries(roleCodeMap)) {
+        if (roleText.includes(key)) {
+          selectedRoleCode = code
+          break
+        }
+      }
+
+      const roleUserConfigs: Array<{ keyword: string; user: User; roleCode: string }> = [
         {
           keyword: ROLES.INPUT_USER,
+          roleCode: ROLE_CODES.INPUT_USER,
           user: {
             id: 1,
             email: 'yamada@example.com',
@@ -118,6 +147,7 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
         },
         {
           keyword: ROLES.CONSTRUCTION_MANAGER,
+          roleCode: ROLE_CODES.CONSTRUCTION_MANAGER,
           user: {
             id: 2,
             email: 'sato@example.com',
@@ -128,16 +158,18 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
         },
         {
           keyword: ROLES.APPROVER,
+          roleCode: ROLE_CODES.APPROVER,
           user: {
             id: 3,
             email: 'tanaka@example.com',
-            fullName: '田中部長',
+            fullName: '田中承認者',
             roles: ['APPROVER'],
             phone: '03-1234-5697'
           }
         },
         {
           keyword: ROLES.OFFICER,
+          roleCode: ROLE_CODES.OFFICER,
           user: {
             id: 4,
             email: 'safety@example.com',
@@ -148,6 +180,7 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
         },
         {
           keyword: ROLES.AFFAIRS,
+          roleCode: ROLE_CODES.AFFAIRS,
           user: {
             id: 5,
             email: 'affairs@example.com',
@@ -158,6 +191,7 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
         },
         {
           keyword: ROLES.ADMINISTRATOR,
+          roleCode: ROLE_CODES.ADMINISTRATOR,
           user: {
             id: 6,
             email: 'administrator@example.com',
@@ -171,13 +205,17 @@ const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
       const matchedConfig = roleUserConfigs.find((config) => roleText.includes(config.keyword))
 
       if (matchedConfig) {
+        // Save user and token to localStorage
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(matchedConfig.user))
         localStorage.setItem(STORAGE_KEYS.TOKEN, 'mock-token')
+        localStorage.setItem(STORAGE_KEYS.SELECTED_ROLE_VIEW, selectedRoleCode)
+
+        // Initialize user store with the new user data
+        userStore.initUserData()
       }
 
-      // All roles redirect to DASHBOARD route
-      // DashboardView.vue will render the appropriate dashboard based on role
-      router.push({ name: ROUTE_NAMES.DASHBOARD })
+      // Navigate to the specified route (already set in role configuration)
+      router.push({ name: routeName })
     }
 
     return {

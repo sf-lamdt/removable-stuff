@@ -60,15 +60,9 @@ onMounted(() => {
     <!-- View A: Project-Specific History -->
     <div v-if="isProjectView">
       <!-- Header -->
-      <div class="d-flex justify-space-between align-center mb-6">
-        <div>
-          <h1 class="text-h4 font-weight-bold">承認履歴</h1>
-          <p class="text-body-2 text-grey-darken-1 mt-1">工事別承認履歴</p>
-        </div>
-        <v-btn color="default" variant="outlined" @click="handleBack" class="text-none">
-          <v-icon start>mdi-arrow-left</v-icon>
-          戻る
-        </v-btn>
+      <div class="mb-6">
+        <h1 class="text-h4 font-weight-bold">承認履歴</h1>
+        <p class="text-body-2 text-grey-darken-1 mt-1">工事別承認履歴</p>
       </div>
 
       <!-- Loading State -->

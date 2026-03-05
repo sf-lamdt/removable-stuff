@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Calendar View Component - Work List + Gantt Chart Layout
- * UI-013: Step 2 - Work Schedule (FR6)
- * PAT-012: Calendar/Schedule Pattern with Work List
+ * SC-03-03: Step 2 - Work Schedule (formerly UI-013)
+ * P-08-04: Calendar/Schedule Pattern (formerly PAT-012)
  */
 import { ref, computed, onMounted, onUnmounted, nextTick, watch, onUpdated } from 'vue'
 import {

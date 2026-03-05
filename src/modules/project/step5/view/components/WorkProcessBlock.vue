@@ -10,7 +10,8 @@ import {
   PROBABILITY_SCALE,
   MEASURE_FEASIBILITY_SCALE,
   calculateRiskScore,
-  calculateRiskRank
+  calculateRiskRank,
+  calculateResidualProbability
 } from '../../consts/step5.constants'
 
 interface Props {
@@ -32,10 +33,10 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-// Ensure at least 4 rows are displayed
+// Ensure at least 3 rows are displayed
 const displayRows = computed(() => {
   const rows = [...props.workProcess.hazardRows]
-  while (rows.length < 4) {
+  while (rows.length < 3) {
     rows.push(createEmptyRow())
   }
   return rows
@@ -63,6 +64,7 @@ const createEmptyRow = (): HazardRow => {
       severityAfter: 0,
       estimate: 0,
       measureFeasibility: 0,
+      probabilityAfter: 0,
       scoreAfter: 0,
       rankAfter: ''
     }
@@ -81,43 +83,85 @@ const handleDeleteProcess = () => {
   }
 }
 
-const updateRiskBefore = (rowId: string, field: 'severity' | 'probability', value: number) => {
+// Update riskBefore fields and auto-calculate
+const updateRiskBefore = (rowId: string, field: string, value: number) => {
   const row = props.workProcess.hazardRows.find((r) => r.id === rowId)
-  if (row) {
-    const severity = field === 'severity' ? value : row.riskBefore.severity
-    const probability = field === 'probability' ? value : row.riskBefore.probability
-    const score = calculateRiskScore(severity, probability)
-    const rank = calculateRiskRank(score)
+  if (!row) return
 
-    emit('update-hazard-row', rowId, 'riskBefore', {
-      ...row.riskBefore,
-      [field]: value,
-      score,
-      rank
-    })
+  // For 低減対策 (measureFeasibility is actually 低減値 now)
+  const measureFeasibility = row.riskAfter.measureFeasibility
+  const estimate = row.riskBefore.probability // auto-copy from 可能性 (Before)
+
+  // Update the field
+  if (field === 'severity') {
+    row.riskBefore.severity = value
+    // Auto-calculate score and rank
+    row.riskBefore.score = calculateRiskScore(value, row.riskBefore.probability)
+    row.riskBefore.rank = calculateRiskRank(row.riskBefore.score)
+    // Auto-copy severity to severityAfter (read-only, linked - changes when Before changes)
+    row.riskAfter.severityAfter = value
+    // Recalculate riskAfter
+    row.riskAfter.scoreAfter = row.riskAfter.severityAfter + row.riskAfter.probabilityAfter
+    row.riskAfter.rankAfter = calculateRiskRank(row.riskAfter.scoreAfter)
+  } else if (field === 'probability') {
+    row.riskBefore.probability = value
+    row.riskBefore.score = calculateRiskScore(row.riskBefore.severity, value)
+    row.riskBefore.rank = calculateRiskRank(row.riskBefore.score)
+    // Auto-copy to riskAfter.estimate (read-only, linked - changes when Before changes)
+    row.riskAfter.estimate = value
+    // Recalculate riskAfter
+    row.riskAfter.probabilityAfter = calculateResidualProbability(value, measureFeasibility)
+    row.riskAfter.scoreAfter = row.riskAfter.severityAfter + row.riskAfter.probabilityAfter
+    row.riskAfter.rankAfter = calculateRiskRank(row.riskAfter.scoreAfter)
   }
+
+  // Emit update
+  emit('update-hazard-row', rowId, `riskBefore.${field}`, value)
 }
 
+// Update riskAfter fields and auto-calculate
+// Note: severityAfter is now read-only, auto-copied from riskBefore.severity
 const updateRiskAfter = (rowId: string, field: string, value: number) => {
   const row = props.workProcess.hazardRows.find((r) => r.id === rowId)
-  if (row) {
-    const severityAfter = field === 'severityAfter' ? value : row.riskAfter.severityAfter
-    const measureFeasibility =
-      field === 'measureFeasibility' ? value : row.riskAfter.measureFeasibility
+  if (!row) return
 
-    // Score calculation: severityAfter × measureFeasibility
-    // Estimate is optional and not used in score calculation
-    const scoreAfter =
-      severityAfter > 0 && measureFeasibility > 0 ? severityAfter * measureFeasibility : 0
+  // Get current values (severityAfter is auto-copied from riskBefore.severity, not editable)
+  const severityAfter = row.riskAfter.severityAfter
+  let estimate = field === 'estimate' ? value : row.riskAfter.estimate
+  let measureFeasibility = field === 'measureFeasibility' ? value : row.riskAfter.measureFeasibility
 
-    const rankAfter = scoreAfter > 0 ? calculateRiskRank(scoreAfter) : ''
+  // Calculate probabilityAfter: MAX(1, 見積 + 低減値)
+  const probabilityAfter = calculateResidualProbability(estimate, measureFeasibility)
 
-    emit('update-hazard-row', rowId, 'riskAfter', {
-      ...row.riskAfter,
-      [field]: value,
-      scoreAfter,
-      rankAfter
-    })
+  // Update fields (only estimate and measureFeasibility are editable)
+  if (field === 'estimate') {
+    row.riskAfter.estimate = value
+  } else if (field === 'measureFeasibility') {
+    row.riskAfter.measureFeasibility = value
+  }
+
+  // Auto-calculate scoreAfter and rankAfter
+  row.riskAfter.probabilityAfter = probabilityAfter
+  row.riskAfter.scoreAfter = severityAfter + probabilityAfter
+  row.riskAfter.rankAfter = calculateRiskRank(row.riskAfter.scoreAfter)
+
+  // Emit update
+  emit('update-hazard-row', rowId, `riskAfter.${field}`, value)
+}
+
+// Get rank chip color
+const getRankColor = (rank: string): string => {
+  switch (rank) {
+    case 'A':
+      return 'red'
+    case 'B':
+      return 'orange'
+    case 'C':
+      return 'yellow'
+    case 'D':
+      return 'green'
+    default:
+      return 'grey'
   }
 }
 </script>
@@ -174,29 +218,30 @@ const updateRiskAfter = (rowId: string, field: string, value: number) => {
               <th colspan="5" class="section-header">危険源</th>
               <th colspan="4" class="section-header">リスク評価</th>
               <th colspan="2" class="section-header">低減対策</th>
-              <th colspan="5" class="section-header">リスク再評価</th>
+              <th colspan="6" class="section-header">リスク再評価</th>
             </tr>
             <tr>
               <th class="col-input">入力</th>
               <th class="col-major">大項目</th>
               <th class="col-medium">中項目</th>
               <th class="col-minor">小項目</th>
-              <th class="col-hazard">危険要因</th>
-              <th class="col-severity">災害<br />程度</th>
-              <th class="col-prob">可能<br />性</th>
-              <th class="col-score">評価<br />点</th>
+              <th class="col-hazard">どんな危険・有害要因があるか</th>
+              <th class="col-severity">災害程度</th>
+              <th class="col-prob">可能性</th>
+              <th class="col-score">評価点</th>
               <th class="col-rank">ランク</th>
               <th class="col-input">入力</th>
-              <th class="col-mitigation">対策</th>
-              <th class="col-severity">災害<br />程度</th>
+              <th class="col-mitigation">どのようにリスクを低減するか</th>
+              <th class="col-severity">災害程度</th>
               <th class="col-estimate">見積</th>
-              <th class="col-feasibility">対策<br />可能性</th>
-              <th class="col-score">評価<br />点</th>
+              <th class="col-feasibility">低減値</th>
+              <th class="col-prob">可能性</th>
+              <th class="col-score">評価点</th>
               <th class="col-rank">ランク</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, index) in displayRows" :key="row.id" class="hazard-row">
+            <tr v-for="(row) in displayRows" :key="row.id" class="hazard-row">
               <!-- 危険源 Section -->
               <td class="td-input">
                 <v-btn
@@ -210,33 +255,42 @@ const updateRiskAfter = (rowId: string, field: string, value: number) => {
                 </v-btn>
               </td>
               <td class="td-major">
+                <!-- 大項目: Required→Optional, Read-only→Editable (popup or manual input) -->
                 <v-text-field
                   :model-value="row.hazardSource.majorCategory"
                   variant="outlined"
                   density="compact"
                   hide-details
-                  readonly
                   placeholder="-"
+                  @update:model-value="
+                    (v) => emit('update-hazard-row', row.id, 'hazardSource.majorCategory', v)
+                  "
                 ></v-text-field>
               </td>
               <td class="td-medium">
+                <!-- 中項目: Required→Optional, Read-only→Editable (popup or manual input) -->
                 <v-text-field
                   :model-value="row.hazardSource.mediumCategory"
                   variant="outlined"
                   density="compact"
                   hide-details
-                  readonly
                   placeholder="-"
+                  @update:model-value="
+                    (v) => emit('update-hazard-row', row.id, 'hazardSource.mediumCategory', v)
+                  "
                 ></v-text-field>
               </td>
               <td class="td-minor">
+                <!-- 小項目: Required→Optional, Read-only→Editable (popup or manual input) -->
                 <v-text-field
                   :model-value="row.hazardSource.minorCategory"
                   variant="outlined"
                   density="compact"
                   hide-details
-                  readonly
                   placeholder="-"
+                  @update:model-value="
+                    (v) => emit('update-hazard-row', row.id, 'hazardSource.minorCategory', v)
+                  "
                 ></v-text-field>
               </td>
               <td class="td-hazard">
@@ -278,7 +332,14 @@ const updateRiskAfter = (rowId: string, field: string, value: number) => {
                 <div class="text-center font-weight-bold">{{ row.riskBefore.score }}</div>
               </td>
               <td class="td-rank">
-                <div class="text-center">{{ row.riskBefore.rank }}</div>
+                <v-chip
+                  :color="getRankColor(row.riskBefore.rank)"
+                  size="x-small"
+                  variant="flat"
+                  class="font-weight-bold"
+                >
+                  {{ row.riskBefore.rank }}
+                </v-chip>
               </td>
 
               <!-- 低減対策 Section -->
@@ -307,28 +368,32 @@ const updateRiskAfter = (rowId: string, field: string, value: number) => {
                 ></v-textarea>
               </td>
 
-              <!-- リスク再評価 Section -->
+              <!-- リスク再評価 Section (6 fields - per DD v3.0) -->
+              <!-- 災害程度 (After): Read-only, auto-copy from 災害程度 (Before) -->
               <td class="td-severity">
-                <v-select
+                <v-text-field
                   :model-value="row.riskAfter.severityAfter"
-                  :items="SEVERITY_SCALE"
                   variant="outlined"
                   density="compact"
                   hide-details
-                  @update:model-value="(v) => updateRiskAfter(row.id, 'severityAfter', Number(v))"
-                ></v-select>
+                  readonly
+                  class="bg-grey-lighten-4"
+                ></v-text-field>
               </td>
               <td class="td-estimate">
+                <!-- 見積: auto-copy from 可能性 (Before), read-only -->
                 <v-text-field
                   :model-value="row.riskAfter.estimate"
                   type="number"
                   variant="outlined"
                   density="compact"
                   hide-details
-                  @update:model-value="(v) => updateRiskAfter(row.id, 'estimate', Number(v))"
+                  readonly
+                  class="bg-grey-lighten-4"
                 ></v-text-field>
               </td>
               <td class="td-feasibility">
+                <!-- 低減値: negative values -->
                 <v-select
                   :model-value="row.riskAfter.measureFeasibility"
                   :items="MEASURE_FEASIBILITY_SCALE"
@@ -340,17 +405,51 @@ const updateRiskAfter = (rowId: string, field: string, value: number) => {
                   "
                 ></v-select>
               </td>
+              <!-- 可能性 (残存): calculated from MAX(1, 見積 + 低減値) -->
+              <td class="td-prob">
+                <div class="text-center font-weight-bold">{{ row.riskAfter.probabilityAfter || 0 }}</div>
+              </td>
               <td class="td-score">
                 <div class="text-center font-weight-bold">{{ row.riskAfter.scoreAfter }}</div>
               </td>
               <td class="td-rank">
-                <div class="text-center">{{ row.riskAfter.rankAfter }}</div>
+                <v-chip
+                  :color="getRankColor(row.riskAfter.rankAfter)"
+                  size="x-small"
+                  variant="flat"
+                  class="font-weight-bold"
+                >
+                  {{ row.riskAfter.rankAfter }}
+                </v-chip>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
     </v-card-text>
+
+    <!-- Actions -->
+    <v-card-actions class="pa-4">
+      <v-btn color="error" variant="text" @click="emit('delete-process')" class="text-none">
+        <v-icon left>mdi-delete</v-icon>
+        削除
+      </v-btn>
+      <v-spacer></v-spacer>
+      <v-btn
+        v-if="processIndex === 0"
+        color="primary"
+        variant="outlined"
+        @click="emit('clear-process')"
+        class="text-none"
+      >
+        <v-icon left>mdi-refresh</v-icon>
+        初期化
+      </v-btn>
+      <v-btn color="primary" variant="outlined" @click="emit('add-hazard-row')" class="text-none">
+        <v-icon left>mdi-plus</v-icon>
+        行追加
+      </v-btn>
+    </v-card-actions>
   </v-card>
 </template>
 

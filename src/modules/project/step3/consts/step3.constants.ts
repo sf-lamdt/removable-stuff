@@ -49,17 +49,17 @@ export const STEP3_INDICATORS: StepIndicator[] = [
 export const RA_MODE_OPTIONS: RAModeOption[] = [
   {
     value: 'FULL_RA',
-    label: '本格RA (Full RA)',
-    description: 'システム標準RA入力 (System Standard RA Entry)',
+    label: 'システム標準RA入力 - Step 4,5で詳細入力 ',
+    description: '',
     icon: 'mdi-shield-check',
     color: 'primary',
     nextStep: '→ Proceed to Steps 4-5'
   },
 
   {
-    value: 'SIMPLE_RA',
-    label: '簡易RA (Simple RA)',
-    description: '客先指定RA帳票アップロード (Client RA Form Upload)',
+    value: 'CUSTOMER_FILE',
+    label: '客先指定RA帳票アップロード - Step 4,5スキップ',
+    description: '',
     icon: 'mdi-file-upload',
     color: 'secondary',
     nextStep: '→ Skip Steps 4-5'

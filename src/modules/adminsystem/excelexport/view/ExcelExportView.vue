@@ -1,248 +1,177 @@
 <template>
-  <div class="ui-070">
+  <div class="ui-060">
     <div class="d-flex align-center justify-space-between mb-4">
       <div>
-        <h1 class="text-h5 font-weight-bold mb-1">Excelエクスポート</h1>
-        <div class="text-body-2 text-grey-darken-1">
-          種別選択 → フィルター設定 → （看板はテンプレート選択）→ Excel出力
-        </div>
-      </div>
-
-      <div class="d-flex ga-2">
-        <v-btn variant="tonal" prepend-icon="mdi-arrow-left" @click="goBack">戻る</v-btn>
-        <v-btn
-          color="black"
-          size="large"
-          prepend-icon="mdi-download"
-          :disabled="!canExport"
-          @click="doExport"
-        >
-          Excel出力
-        </v-btn>
+        <h1 class="text-h5 font-weight-bold mb-1">Excel Export テンプレート管理</h1>
       </div>
     </div>
 
-    <v-row>
-      <v-col cols="12" md="4">
-        <v-card elevation="2" class="mb-4">
-          <v-card-title class="text-subtitle-1 font-weight-bold"
-            >① 出力種別（{{ exportTypeOptions.length }} types）</v-card-title
-          >
-          <v-card-text>
-            <v-select
-              v-model="exportType"
-              :items="exportTypeOptions"
-              item-title="title"
-              item-value="value"
-              label="出力種別"
+    <v-card elevation="2">
+      <v-card-title class="text-subtitle-1 font-weight-bold"
+        >【テンプレートファイル一覧】</v-card-title
+      >
+      <v-divider />
+      <v-data-table
+        :headers="tableHeaders"
+        :items="templateList"
+        density="comfortable"
+        class="template-table"
+      >
+        <template #[`item.type`]="{ item }">
+          <span class="font-weight-medium">{{ item.type }}</span>
+        </template>
+
+        <template #[`item.currentFile`]="{ item }">
+          <span class="text-mono">{{ item.currentFile }}</span>
+        </template>
+
+        <template #[`item.updatedDate`]="{ item }">
+          {{ item.updatedDate }}
+        </template>
+
+        <template #[`item.actions`]="{ item }">
+          <div class="d-flex ga-2">
+            <v-btn
+              size="small"
               variant="outlined"
-              density="comfortable"
-              clearable
-              @update:modelValue="onChangeType"
-            />
-            <div class="text-caption text-grey-darken-1 mt-2">
-              ※ Typeを選ぶとフィルターが自動で切り替わります。
-            </div>
-          </v-card-text>
-        </v-card>
-
-        <v-card elevation="2" class="mb-4">
-          <v-card-title class="text-subtitle-1 font-weight-bold">② フィルター</v-card-title>
-          <v-card-text>
-            <v-alert
-              v-if="!exportType"
-              type="info"
-              variant="tonal"
-              density="comfortable"
-              title="まずは種別を選択してください"
+              prepend-icon="mdi-upload"
+              @click="openUploadDialog(item.key)"
             >
-              出力種別を選択すると、必要なフィルターが表示されます。
-            </v-alert>
-
-            <template v-else>
-              <div v-for="field in activeFilters" :key="field.key" class="mb-3">
-                <v-text-field
-                  v-if="field.type === 'TEXT'"
-                  v-model="filters[field.key]"
-                  :label="labelWithRequired(field.label, field.required)"
-                  :placeholder="field.placeholder"
-                  variant="outlined"
-                  density="comfortable"
-                  clearable
-                />
-
-                <v-select
-                  v-else-if="field.type === 'SELECT'"
-                  v-model="filters[field.key]"
-                  :label="labelWithRequired(field.label, field.required)"
-                  :items="field.options || []"
-                  item-title="title"
-                  item-value="value"
-                  variant="outlined"
-                  density="comfortable"
-                  clearable
-                />
-
-                <!-- DATE -->
-                <v-text-field
-                  v-else-if="field.type === 'DATE'"
-                  v-model="filters[field.key]"
-                  type="date"
-                  :label="labelWithRequired(field.label, field.required)"
-                  variant="outlined"
-                  density="comfortable"
-                  clearable
-                />
-              </div>
-
-              <v-alert
-                v-if="validationError"
-                class="mt-2"
-                type="error"
-                variant="tonal"
-                density="comfortable"
-              >
-                {{ validationError }}
-              </v-alert>
-
-              <div class="d-flex ga-2 mt-3">
-                <v-btn variant="outlined" prepend-icon="mdi-refresh" @click="resetFilters"
-                  >リセット</v-btn
-                >
-                <v-btn variant="outlined" prepend-icon="mdi-check" @click="validate"
-                  >チェック</v-btn
-                >
-              </div>
-            </template>
-          </v-card-text>
-        </v-card>
-
-        <v-card v-if="exportType === 'SIGNBOARD'" elevation="2">
-          <v-card-title class="text-subtitle-1 font-weight-bold"
-            >③ 看板テンプレート（FR16）</v-card-title
-          >
-          <v-card-text>
-            <v-select
-              v-model="signboardTemplate"
-              :items="signboardTemplateOptions"
-              item-title="title"
-              item-value="value"
-              label="テンプレート"
+              アップロード
+            </v-btn>
+            <v-btn
+              size="small"
               variant="outlined"
-              density="comfortable"
-              clearable
-            />
-            <div class="d-flex ga-2 mt-3">
-              <v-btn
-                variant="outlined"
-                prepend-icon="mdi-file-download"
-                @click="downloadTemplateMock"
-              >
-                テンプレートDL（仮）
-              </v-btn>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="8">
-        <v-card elevation="2">
-          <v-card-title
-            class="text-subtitle-1 font-weight-bold d-flex align-center justify-space-between"
-          >
-            設定内容プレビュー
-            <v-chip size="small" variant="tonal">Preview</v-chip>
-          </v-card-title>
-          <v-divider />
-          <v-card-text>
-            <v-alert
-              v-if="!exportType"
-              type="info"
-              variant="tonal"
-              density="comfortable"
-              class="mb-3"
+              prepend-icon="mdi-download"
+              @click="downloadTestOutput(item.key)"
             >
-              左側で出力種別とフィルターを設定してください。
-            </v-alert>
+              テスト出力
+            </v-btn>
+          </div>
+        </template>
+      </v-data-table>
+    </v-card>
 
-            <div v-else>
-              <div class="text-body-2 mb-2"><b>Type:</b> {{ exportType }}</div>
-              <div v-if="exportType === 'SIGNBOARD'" class="text-body-2 mb-2">
-                <b>Template:</b> {{ signboardTemplate ?? '未選択' }}
-              </div>
+    <v-alert type="info" variant="tonal" density="comfortable" class="mt-4">
+      ※ 工事看板は UI-080 (看板テンプレート管理) で管理されます
+    </v-alert>
 
-              <v-card variant="outlined">
-                <v-card-text>
-                  <div class="text-subtitle-2 font-weight-bold mb-2">Filters</div>
-                  <pre class="preview-pre">{{ prettyFilters }}</pre>
-                </v-card-text>
-              </v-card>
-
-              <div class="d-flex justify-end ga-2 mt-4">
-                <v-btn variant="outlined" prepend-icon="mdi-refresh" @click="resetAll"
-                  >全部リセット</v-btn
-                >
-                <v-btn
-                  color="black"
-                  size="large"
-                  prepend-icon="mdi-download"
-                  :disabled="!canExport"
-                  @click="doExport"
-                >
-                  Excel出力
-                </v-btn>
-              </div>
-
-              <v-alert
-                v-if="exportResult"
-                class="mt-4"
-                type="success"
-                variant="tonal"
-                density="comfortable"
-                title="出力結果"
-              >
-                {{ exportResult }}
-              </v-alert>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+    <!-- Upload Dialog -->
+    <v-dialog v-model="uploadDialogOpen" max-width="500">
+      <v-card>
+        <v-card-title>テンプレートファイルをアップロード</v-card-title>
+        <v-divider />
+        <v-card-text class="pt-4">
+          <div class="text-body-2 mb-3"><b>Export Type:</b> {{ selectedTemplateType }}</div>
+          <v-file-input
+            v-model="uploadFile"
+            label="Excelファイルを選択"
+            accept=".xlsx,.xls"
+            variant="outlined"
+            density="comfortable"
+            prepend-icon="mdi-file-excel"
+          />
+        </v-card-text>
+        <v-divider />
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="uploadDialogOpen = false">キャンセル</v-btn>
+          <v-btn color="primary" @click="uploadTemplate">アップロード</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useExcelExportController } from '../controller/excelExport.controller'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 
-const {
-  // State
-  exportType,
-  filters,
-  signboardTemplate,
-  validationError,
-  exportResult,
+const router = useRouter()
 
-  // Options
-  exportTypeOptions,
-  signboardTemplateOptions,
+// State
+const uploadDialogOpen = ref(false)
+const selectedTemplateType = ref('')
+const uploadFile = ref<File[]>([])
 
-  // Computed
-  activeFilters,
-  prettyFilters,
-  canExport,
+// Template data
+const templateList = ref([
+  {
+    key: 'RA_SUBMIT',
+    type: 'RA記録提出用',
+    currentFile: 'ra_submit_v2.xlsx',
+    updatedDate: '2025/12/01'
+  },
+  {
+    key: 'RA_DISPLAY',
+    type: 'RA記録表示用',
+    currentFile: 'ra_display_v1.xlsx',
+    updatedDate: '2025/11/15'
+  },
+  {
+    key: 'DAILY_WORKERS',
+    type: '日別工事人員',
+    currentFile: 'daily_workers.xlsx',
+    updatedDate: '2025/10/20'
+  },
+  {
+    key: 'RA_DETAIL',
+    type: 'RA詳細データ',
+    currentFile: 'ra_detail_v1.xlsx',
+    updatedDate: '2025/09/10'
+  },
+  {
+    key: 'INSURANCE',
+    type: '労働保険報告',
+    currentFile: 'insurance_v3.xlsx',
+    updatedDate: '2025/11/30'
+  }
+])
 
-  // Methods
-  onChangeType,
-  labelWithRequired,
-  validate,
-  resetFilters,
-  resetAll,
-  downloadTemplateMock,
-  goBack,
-  doExport
-} = useExcelExportController()
+// Table headers
+const tableHeaders = computed(() => [
+  { title: 'タイプ', key: 'type', width: '20%' },
+  { title: '現在のファイル', key: 'currentFile', width: '30%' },
+  { title: '更新日', key: 'updatedDate', width: '20%' },
+  { title: '操作', key: 'actions', width: '30%', sortable: false }
+])
+
+// Methods
+const openUploadDialog = (templateKey: string) => {
+  const template = templateList.value.find((t) => t.key === templateKey)
+  if (template) {
+    selectedTemplateType.value = template.type
+    uploadFile.value = []
+    uploadDialogOpen.value = true
+  }
+}
+
+const uploadTemplate = async () => {
+  if (uploadFile.value.length === 0) {
+    alert('ファイルを選択してください')
+    return
+  }
+  // TODO: Implement file upload logic
+  console.log('Uploading:', uploadFile.value[0])
+  uploadDialogOpen.value = false
+}
+
+const downloadTestOutput = (templateKey: string) => {
+  // TODO: Implement test output download logic
+  console.log('Downloading test output for:', templateKey)
+}
+
+const goBack = () => {
+  router.back()
+}
 </script>
 
 <style scoped lang="scss">
-@use '@/assets/adminsystem/excel-export.scss';
+.ui-060 {
+  .template-table {
+    :deep(.v-table__wrapper) {
+      border-radius: 4px;
+    }
+  }
+}
 </style>

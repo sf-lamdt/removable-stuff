@@ -1,6 +1,7 @@
 const STORAGE_KEYS = {
   TOKEN: 'token',
-  USER: 'user'
+  USER: 'user',
+  SELECTED_ROLE_VIEW: 'selected_role_view'
 }
 const ROLES = {
   INPUT_USER: 'Construction Person in Charge',
@@ -22,3 +23,6 @@ const ROLE_CODES = {
 }
 
 export { STORAGE_KEYS, ROLES, ROLE_CODES }
+
+// Type alias for role codes
+export type RoleCode = (typeof ROLE_CODES)[keyof typeof ROLE_CODES]

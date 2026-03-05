@@ -181,10 +181,11 @@ const createEditProjectControllerStore = (deps: EditProjectControllerDeps = {}) 
       currentVersion.value = statusInfo.version
 
       // Map status to EditProjectData format (only editable statuses)
-      // Map 'AWAITING' to 'AWAITING_SUBMISSION', only set if in allowed set
-      if (statusInfo.status === 'AWAITING') {
-        editData.value.status = 'AWAITING_SUBMISSION'
-      } else if (statusInfo.status === 'DRAFT' || statusInfo.status === 'REJECTED') {
+      if (
+        statusInfo.status === 'DRAFT' ||
+        statusInfo.status === 'AWAITING_SUBMISSION' ||
+        statusInfo.status === 'REJECTED'
+      ) {
         editData.value.status = statusInfo.status
       } else {
         // For other statuses (SUBMITTED, APPROVED, COMPLETED), default to DRAFT

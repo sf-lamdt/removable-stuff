@@ -1,6 +1,6 @@
 /**
- * UI-001: Product Management
- * Module exports
+ * [DEMO SAMPLE] Product Management
+ * Module exports - Demo module for learning purposes
  */
 
 export { useProductListController } from './controller/controller'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * UI-004: CRUD Fruits
- * Main view component
+ * [DEMO SAMPLE] CRUD Fruits
+ * Main view component - Demo module for learning purposes
  */
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'

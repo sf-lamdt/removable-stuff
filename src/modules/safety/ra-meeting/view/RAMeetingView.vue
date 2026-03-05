@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-041: RA Meeting Management
+ * SC-05-01: RA Meeting Management (formerly UI-041)
  * Main view component
  */
 import { onMounted, computed, ref } from 'vue'
@@ -131,15 +131,18 @@ onMounted(() => {
               persistent-hint
             ></v-text-field>
           </v-col>
-          <!-- 部署 -->
+          <!-- 部署 (P-05-01: RA Meeting Search) -->
           <v-col cols="12" md="3">
-            <v-select
+            <v-autocomplete
               v-model="filters.department"
               :items="DEPARTMENT_OPTIONS"
               label="部署"
               variant="outlined"
               density="comfortable"
-            ></v-select>
+              clearable
+              auto-select-first
+              :menu-props="{ maxHeight: 200 }"
+            ></v-autocomplete>
           </v-col>
           <!-- 日付 (Date range: FROM ~ TO) -->
           <v-col cols="12" md="4">

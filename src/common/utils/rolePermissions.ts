@@ -4,7 +4,7 @@
  */
 
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/common/entities/user.entities'
+import type { User } from '@/stores/user'
 
 export const ROLES = {
   INPUT_USER: 'INPUT_USER',

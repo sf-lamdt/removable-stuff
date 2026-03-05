@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * UI-DLG-006: Delete Request Dialog
+ * DL-08-02: Delete Request Dialog (formerly UI-DLG-006)
  * Request deletion for APPROVED projects
- * Patterns: PAT-010 (Modal Dialog), PAT-009 (Form Entry)
+ * Patterns: P-08-02 (Modal Dialog), P-08-01 (Form Entry)
  */
 import { ref, computed } from 'vue'
 import type { ProjectDetail } from '../../entities/entities'
@@ -24,7 +24,7 @@ const emit = defineEmits<Emits>()
 const deleteReason = ref('')
 const isSubmitting = ref(false)
 
-const MIN_REASON_LENGTH = 10
+const MIN_REASON_LENGTH = 1
 
 const localDialog = computed({
   get: () => props.modelValue,
@@ -117,7 +117,7 @@ const handleClose = () => {
                 <span class="text-body-1 font-weight-medium">承認者</span>
               </div>
               <div class="ml-8 text-body-2 text-grey-darken-1">
-                課長 / 部長 / 本部長 - いずれか1名
+                承認者 / 代理承認者 / 代理承認者 - いずれか1名
               </div>
             </div>
 

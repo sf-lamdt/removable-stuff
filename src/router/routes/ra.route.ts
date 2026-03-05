@@ -10,20 +10,6 @@ const RAMAsterEditView = () =>
   import('@/modules/safety/ra-master/view/components/edit/RaMasterEditView.vue')
 export const raRoutes: RouteRecordRaw[] = [
   {
-    path: 'ra/list',
-    name: ROUTE_NAMES.UI_027,
-    component: PlaceholderView,
-    meta: {
-      requiresAuth: true,
-      title: 'RA一覧',
-      allowedRoles: [ROLE_CODES.CONSTRUCTION_MANAGER, ROLE_CODES.OFFICER, ROLE_CODES.ADMINISTRATOR],
-      breadcrumbs: [
-        { segment: 'ra', title: 'RA管理' },
-        { segment: 'list', title: 'RA一覧' }
-      ]
-    }
-  },
-  {
     path: 'ra/master',
     name: ROUTE_NAMES.UI_043_RA,
     component: RAMasterView,

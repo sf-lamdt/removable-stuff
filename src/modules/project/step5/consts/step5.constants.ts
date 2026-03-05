@@ -45,24 +45,88 @@ export const STEP5_INDICATORS: StepIndicator[] = [
   }
 ]
 
-// Severity and Probability scales (1-10)
-export const SEVERITY_SCALE = Array.from({ length: 10 }, (_, i) => i + 1)
-export const PROBABILITY_SCALE = Array.from({ length: 10 }, (_, i) => i + 1)
+// Severity and Probability scales (per DD v3.0 / Section 3 v5.66)
+// 災害程度: 1=軽微, 5=中程度, 10=重大
+// 可能性: 1=低い, 5=中程度, 10=高い
+export const SEVERITY_SCALE = [
+  { title: '1: 軽微', value: 1 },
+  { title: '5: 中程度', value: 5 },
+  { title: '10: 重大', value: 10 }
+]
 
-// Measure Feasibility scale (対策可能性)
-export const MEASURE_FEASIBILITY_SCALE = [1, 2, 3, 5, 10]
+// 可能性: 1=低い, 5=中程度, 10=高い
+export const PROBABILITY_SCALE = [
+  { title: '1: 低い', value: 1 },
+  { title: '5: 中程度', value: 5 },
+  { title: '10: 高い', value: 10 }
+]
 
-// Helper: Calculate risk score (severity × probability)
-export const calculateRiskScore = (severity: number, probability: number): number => {
-  return severity * probability
+// Measure Feasibility scale (低減値) - negative values
+export const MEASURE_FEASIBILITY_SCALE = [
+  { title: '-20', value: -20 },
+  { title: '-10', value: -10 },
+  { title: '-5', value: -5 },
+  { title: '-3', value: -3 }
+]
+
+// RA Rank Scale (v6.9 — per DD v3.0 / Section 3 v5.66)
+export const RANK_CONFIG = {
+  A: { min: 26, color: 'red', label: 'A', jpDescription: '高度の危険' },
+  B: { min: 23, max: 25, color: 'orange', label: 'B', jpDescription: '中度の危険' },
+  C: { min: 20, max: 22, color: 'yellow', label: 'C', jpDescription: '低度の危険' },
+  D: { max: 19, color: 'green', label: 'D', jpDescription: '軽度の危険' }
 }
 
-// Helper: Calculate risk rank based on score (v5.7: A/B/C/D scale)
+// Helper: Calculate risk score (severity + probability) - per DD v3.0
+export const calculateRiskScore = (severity: number, probability: number): number => {
+  return severity + probability
+}
+
+// Helper: Calculate residual probability - per DD v3.0 / Section 3 v5.66
+// 可能性(残存) = MAX(1, 見積 + 低減値)
+export const calculateResidualProbability = (estimate: number, mitigationValue: number): number => {
+  return Math.max(1, estimate + mitigationValue)
+}
+
+// Helper: Calculate risk rank based on score (v6.9 - per DD v3.0)
+// A: ≥26, B: 23-25, C: 20-22, D: ≤19
 export const calculateRiskRank = (score: number): string => {
-  if (score >= 70) return 'A' // 高 (High) - Highest risk - immediate action required
-  if (score >= 20) return 'B' // 中 (Medium) - Moderate risk - action needed
-  if (score >= 5) return 'C' // 低 (Low) - Low risk - monitor
-  return 'D' // 極低 (Very Low) - Minimal risk - acceptable
+  if (score >= RANK_CONFIG.A.min) return 'A'
+  if (score >= RANK_CONFIG.B.min && score <= RANK_CONFIG.B.max!) return 'B'
+  if (score >= RANK_CONFIG.C.min && score <= RANK_CONFIG.C.max!) return 'C'
+  return 'D'
+}
+
+// Helper: Get rank color
+export const getRankColor = (rank: string): string => {
+  switch (rank) {
+    case 'A':
+      return 'red'
+    case 'B':
+      return 'orange'
+    case 'C':
+      return 'yellow'
+    case 'D':
+      return 'green'
+    default:
+      return 'grey'
+  }
+}
+
+// Helper: Get rank description (JP)
+export const getRankDescription = (rank: string): string => {
+  switch (rank) {
+    case 'A':
+      return RANK_CONFIG.A.jpDescription
+    case 'B':
+      return RANK_CONFIG.B.jpDescription
+    case 'C':
+      return RANK_CONFIG.C.jpDescription
+    case 'D':
+      return RANK_CONFIG.D.jpDescription
+    default:
+      return ''
+  }
 }
 
 // Helper: Generate ID
@@ -92,7 +156,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '絶縁手袋着用、停止確認、監視員配置',
     severityAfter: 5,
     estimate: 10,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
   {
     id: 'md-002',
@@ -105,7 +169,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '保護カバー設置、非常停止装置設置',
     severityAfter: 10,
     estimate: 2,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 機械的 > 交通事故
@@ -120,7 +184,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '安全ブロック設置、誘導員配置',
     severityAfter: 3,
     estimate: 5,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
   {
     id: 'md-004',
@@ -133,7 +197,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '作業区域明示、立入禁止区域設定',
     severityAfter: 10,
     estimate: 2,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 機械的 > 飛来・落下
@@ -148,7 +212,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '防護ネット設置、立入禁止区域設定、資材固定',
     severityAfter: 10,
     estimate: 3,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 電気的 > 感電
@@ -163,7 +227,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '絶縁手袋着用、停電作業、検電確認',
     severityAfter: 10,
     estimate: 1,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
   {
     id: 'md-007',
@@ -176,7 +240,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '漏電遮断器設置、定期点検実施',
     severityAfter: 10,
     estimate: 2,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 電気的 > アーク
@@ -191,7 +255,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '保護具着用、絶縁工具使用、作業手順遵守',
     severityAfter: 3,
     estimate: 3,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 化学的 > 有害物質
@@ -206,7 +270,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '換気実施、防毒マスク着用、局所排気装置設置',
     severityAfter: 3,
     estimate: 3,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 化学的 > 酸欠
@@ -221,7 +285,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '酸素濃度測定、換気実施、監視員配置',
     severityAfter: 10,
     estimate: 2,
-    measureFeasibility: 1
+    measureFeasibility: -10
   },
 
   // 物理的 > 高温・低温
@@ -236,7 +300,7 @@ export const MASTER_DATA_ITEMS: MasterDataItem[] = [
     mitigationDescription: '保護具着用、作業環境整備',
     severityAfter: 3,
     estimate: 2,
-    measureFeasibility: 1
+    measureFeasibility: -10
   }
 ]
 
@@ -266,9 +330,10 @@ export const MOCK_WORK_PROCESSES: WorkProcess[] = [
         riskAfter: {
           severityAfter: 5,
           estimate: 10,
-          measureFeasibility: 1,
-          scoreAfter: 5,
-          rankAfter: 'C'
+          measureFeasibility: -10,
+          probabilityAfter: 1, // MAX(1, 10 + (-10)) = 1
+          scoreAfter: 6, // 5 + 1 = 6
+          rankAfter: 'D'
         },
         createdAt: new Date()
       },
@@ -291,9 +356,37 @@ export const MOCK_WORK_PROCESSES: WorkProcess[] = [
         },
         riskAfter: {
           severityAfter: 3,
+          estimate: 10,
+          measureFeasibility: -10,
+          probabilityAfter: 1,
+          scoreAfter: 4,
+          rankAfter: 'D'
+        },
+        createdAt: new Date()
+      },
+      {
+        id: 'r5',
+        hazardSource: {
+          majorCategory: '機械的',
+          mediumCategory: '飛来・落下',
+          minorCategory: '上から',
+          hazardDescription: '荷物の落下による打撲'
+        },
+        riskBefore: {
+          severity: 10,
+          probability: 5,
+          score: 50,
+          rank: 'B'
+        },
+        mitigation: {
+          description: 'ヘルメット着用、安全ネット設置'
+        },
+        riskAfter: {
+          severityAfter: 10,
           estimate: 5,
-          measureFeasibility: 1,
-          scoreAfter: 3,
+          measureFeasibility: -3,
+          probabilityAfter: 2,
+          scoreAfter: 12,
           rankAfter: 'D'
         },
         createdAt: new Date()
@@ -324,10 +417,65 @@ export const MOCK_WORK_PROCESSES: WorkProcess[] = [
         },
         riskAfter: {
           severityAfter: 10,
-          estimate: 1,
-          measureFeasibility: 1,
-          scoreAfter: 10,
-          rankAfter: 'C'
+          estimate: 10,
+          measureFeasibility: -10,
+          probabilityAfter: 1, // MAX(1, 10 + (-10)) = 1
+          scoreAfter: 11, // 10 + 1 = 11
+          rankAfter: 'D'
+        },
+        createdAt: new Date()
+      },
+      {
+        id: 'r4',
+        hazardSource: {
+          majorCategory: '物理的',
+          mediumCategory: '高温・低温',
+          minorCategory: '熱傷',
+          hazardDescription: '夏場の高い気温による熱中暑'
+        },
+        riskBefore: {
+          severity: 5,
+          probability: 5,
+          score: 25,
+          rank: 'B'
+        },
+        mitigation: {
+          description: '日よけ設置、水分補給の励行、休憩の徹底'
+        },
+        riskAfter: {
+          severityAfter: 5,
+          estimate: 5,
+          measureFeasibility: -3,
+          probabilityAfter: 2, // MAX(1, 5 + (-3)) = 2
+          scoreAfter: 7, // 5 + 2 = 7
+          rankAfter: 'D'
+        },
+        createdAt: new Date()
+      },
+      {
+        id: 'r6',
+        hazardSource: {
+          majorCategory: '化学的',
+          mediumCategory: '有害物質',
+          minorCategory: '粉塵',
+          hazardDescription: '電気工事での粉塵吸入'
+        },
+        riskBefore: {
+          severity: 5,
+          probability: 3,
+          score: 15,
+          rank: 'D'
+        },
+        mitigation: {
+          description: '防塵マスク着用、粉塵発生抑制'
+        },
+        riskAfter: {
+          severityAfter: 5,
+          estimate: 3,
+          measureFeasibility: -1,
+          probabilityAfter: 2,
+          scoreAfter: 7,
+          rankAfter: 'D'
         },
         createdAt: new Date()
       }

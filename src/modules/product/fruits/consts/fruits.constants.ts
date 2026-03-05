@@ -1,6 +1,6 @@
 /**
- * UI-004: CRUD Fruits
- * Constants and table headers
+ * [DEMO SAMPLE] CRUD Fruits
+ * Constants and table headers - Demo module for learning purposes
  */
 
 export const FRUIT_TABLE_HEADERS = [

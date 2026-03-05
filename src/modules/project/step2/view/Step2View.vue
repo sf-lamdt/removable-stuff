@@ -13,7 +13,7 @@ import CalendarView from './components/CalendarView.vue'
 import ConfirmationDialog from '@/common/components/ConfirmationDialog.vue'
 import { ROLES } from '@/common/utils/rolePermissions'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/common/entities/user.entities'
+import type { User } from '@/stores/user'
 
 const route = useRoute()
 const step2Controller = useStep2Controller()
@@ -184,7 +184,7 @@ onMounted(() => {
             </v-btn>
 
             <!-- Next (PIC - disabled with tooltip) -->
-            <!-- <v-tooltip v-else-if="isPIC" text="工事責任者のみ次のステップに進めます" location="top">
+            <v-tooltip v-else-if="isPIC" text="工事責任者のみ次のステップに進めます" location="top">
               <template #activator="{ props: tooltipProps }">
                 <div v-bind="tooltipProps" style="display: inline-block; cursor: not-allowed">
                   <v-btn color="black" variant="elevated" size="large" disabled class="text-none">
@@ -193,7 +193,7 @@ onMounted(() => {
                   </v-btn>
                 </div>
               </template>
-            </v-tooltip> -->
+            </v-tooltip>
           </div>
         </div>
 

@@ -3,11 +3,10 @@
  * UI-043: RA Master Data (FR20) - v6.2/v6.4
  * Main view component: view-only master data + hazard⇔mitigation relationship popup
  */
-import { onMounted, computed, ref } from 'vue'
+import { onMounted, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRAMasterDataController } from '../controller/controller'
 import { HAZARD_TABLE_HEADERS, MITIGATION_TABLE_HEADERS } from '../consts/ra-master.constants'
-import type { HazardItem } from '../entities/entities'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { useGoBack } from '@/common/composables/useGoBack'
 
@@ -30,32 +29,6 @@ const currentTitle = computed(() => {
   return activeTab.value === 'HAZARDS' ? '危険源マスタ' : '低減対策マスタ'
 })
 
-// Hazard → Mitigation popup state
-const isMitigationDialogOpen = ref(false)
-const selectedHazard = ref<HazardItem | null>(null)
-
-const linkedMitigationsForHazard = computed(() => {
-  if (!selectedHazard.value) return []
-  return safetyMeasures.value.filter((mitigation) =>
-    mitigation.relatedHazards?.includes(selectedHazard.value?.code ?? '')
-  )
-})
-
-const getLinkedMitigationCount = (hazardCode: string): number => {
-  return safetyMeasures.value.filter((mitigation) =>
-    mitigation.relatedHazards?.includes(hazardCode)
-  ).length
-}
-
-const openMitigationDialog = (hazard: HazardItem) => {
-  selectedHazard.value = hazard
-  isMitigationDialogOpen.value = true
-}
-
-const closeMitigationDialog = () => {
-  isMitigationDialogOpen.value = false
-}
-
 const { goBack: handleBack } = useGoBack(ROUTE_NAMES.UI_040)
 
 onMounted(() => {
@@ -73,10 +46,6 @@ onMounted(() => {
           危険源と低減対策のマスタデータを管理します
         </p>
       </div>
-      <v-btn color="default" variant="outlined" @click="handleBack" class="text-none">
-        <v-icon start>mdi-arrow-left</v-icon>
-        戻る
-      </v-btn>
     </div>
 
     <!-- Section 1: Tabs -->
@@ -145,7 +114,7 @@ onMounted(() => {
               </tr>
             </thead>
             <tbody>
-              <!-- Tab 1: Hazards (危険源マスタ) -->
+              <!-- Tab 1: Hazards (危険源マスタ) - per D.15 (v6.9) -->
               <template v-if="activeTab === 'HAZARDS'">
                 <tr v-for="item in hazards" :key="item.id">
                   <td class="font-weight-bold">{{ item.code }}</td>
@@ -157,41 +126,25 @@ onMounted(() => {
                   <td>{{ item.mediumCategory }}</td>
                   <td>{{ item.minorCategory }}</td>
                   <td>{{ item.hazardDescription }}</td>
-                  <td class="text-center">
-                    {{ getLinkedMitigationCount(item.code) }}
-                  </td>
-                  <td class="text-center">
-                    <v-btn
-                      size="small"
-                      color="black"
-                      variant="outlined"
-                      class="text-none"
-                      @click="openMitigationDialog(item)"
-                    >
-                      対策表示
-                    </v-btn>
-                  </td>
+                  <td class="text-center">{{ item.severity }}</td>
+                  <td class="text-center">{{ item.probability }}</td>
                 </tr>
               </template>
 
-              <!-- Tab 2: Mitigations (低減対策マスタ) -->
+              <!-- Tab 2: Mitigations (低減対策マスタ) - per D.16 (v6.9) -->
               <template v-else>
                 <tr v-for="item in safetyMeasures" :key="item.id">
                   <td class="font-weight-bold">{{ item.code }}</td>
                   <td>
                     <v-chip color="success" size="small" variant="outlined">
-                      {{ item.category }}
+                      {{ item.majorCategory }}
                     </v-chip>
                   </td>
+                  <td>{{ item.mediumCategory }}</td>
+                  <td>{{ item.minorCategory }}</td>
                   <td>{{ item.mitigationText }}</td>
-                  <td class="text-right">
-                    {{ item.riskReduction }}
-                  </td>
-                  <td>
-                    <span v-if="item.relatedHazards?.length">
-                      {{ item.relatedHazards.join(', ') }}
-                    </span>
-                    <span v-else>-</span>
+                  <td class="text-center">
+                    {{ item.measureFeasibility }}
                   </td>
                 </tr>
               </template>
@@ -222,55 +175,6 @@ onMounted(() => {
       </v-alert>
     </div>
   </div>
-
-  <!-- Hazard → Mitigation Popup (v6.4) -->
-  <v-dialog v-model="isMitigationDialogOpen" max-width="900px">
-    <v-card>
-      <v-card-title class="d-flex align-center">
-        <v-icon start>mdi-link-variant</v-icon>
-        危険源に紐付く低減対策一覧
-      </v-card-title>
-      <v-card-subtitle v-if="selectedHazard" class="px-4">
-        コード: <strong>{{ selectedHazard.code }}</strong> /
-        {{ selectedHazard.hazardDescription }}
-      </v-card-subtitle>
-      <v-card-text>
-        <v-table>
-          <thead>
-            <tr>
-              <th style="width: 120px">コード</th>
-              <th style="width: 260px">対策内容</th>
-              <th style="width: 120px">削減ポイント</th>
-              <th>カテゴリ</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="mitigation in linkedMitigationsForHazard" :key="mitigation.id">
-              <td class="font-weight-bold">{{ mitigation.code }}</td>
-              <td>{{ mitigation.mitigationText }}</td>
-              <td class="text-right">{{ mitigation.riskReduction }}</td>
-              <td>
-                <v-chip size="small" color="success" variant="outlined">
-                  {{ mitigation.category }}
-                </v-chip>
-              </td>
-            </tr>
-            <tr v-if="linkedMitigationsForHazard.length === 0">
-              <td colspan="4" class="text-center py-6 text-grey">
-                この危険源に紐付く低減対策は登録されていません
-              </td>
-            </tr>
-          </tbody>
-        </v-table>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn color="black" variant="text" class="text-none" @click="closeMitigationDialog">
-          閉じる
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
 </template>
 
 <style scoped lang="scss">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-042: Completion Reminders (FR21) - v5.6
+ * UI-042: Completion Reminders (FR21) - v6.7
  * Main view component with filters
  */
 import { onMounted, computed } from 'vue'
@@ -96,38 +96,21 @@ onMounted(() => {
               ></v-text-field>
             </v-col>
 
-            <!-- 担当事業所 (Branch Office) -->
-            <!-- <v-col cols="12" md="3">
-              <v-select
+            <!-- 担当事業所 (Branch Office) - v6.7: textbox + autocomplete -->
+            <v-col cols="12" md="3">
+              <v-autocomplete
                 v-model="filters.branchOffice"
                 label="担当事業所"
                 :items="[
-                  { title: '全て', value: 'ALL' },
-                  { title: '東京本社', value: 'TOKYO' },
-                  { title: '大阪支社', value: 'OSAKA' },
-                  { title: '名古屋支社', value: 'NAGOYA' }
+                  { title: '東京本社', value: '東京本社' },
+                  { title: '大阪支社', value: '大阪支社' },
+                  { title: '名古屋支社', value: '名古屋支社' }
                 ]"
                 variant="outlined"
                 density="compact"
                 hide-details
-              ></v-select>
-            </v-col> -->
-
-            <!-- 部署 (Department) -->
-            <v-col cols="12" md="3">
-              <v-select
-                v-model="filters.department"
-                label="部署"
-                :items="[
-                  { title: '全て', value: 'ALL' },
-                  { title: '電気部', value: 'ELECTRIC' },
-                  { title: '設備部', value: 'FACILITY' },
-                  { title: '保守部', value: 'MAINTENANCE' }
-                ]"
-                variant="outlined"
-                density="compact"
-                hide-details
-              ></v-select>
+                clearable
+              ></v-autocomplete>
             </v-col>
 
             <!-- Action Buttons -->

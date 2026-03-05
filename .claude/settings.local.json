@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(head:*)",
+      "Bash(cd D:/SanAn/frontend && npm run type-check 2>&1)",
+      "Bash(sed:*)",
+      "Bash(tail:*)",
+      "Bash(cd:*)",
+      "Bash(cd D:/SanAn/frontend && npx eslint src/modules/auth/login/view/LoginView.vue 2>&1)",
+      "Bash(grep:*)",
+      "mcp__meiji-denki-context__list_pending_for_frontend",
+      "mcp__meiji-denki-context__list_pending_screen",
+      "mcp__meiji-denki-context__get_screen_text",
+      "mcp__meiji-denki-context__list_features",
+      "mcp__meiji-denki-context__get_entity_mapping"
+    ]
+  }
+}

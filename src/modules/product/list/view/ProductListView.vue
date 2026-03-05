@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * UI-001: Product Management
- * Main view component
+ * [DEMO SAMPLE] Product Management
+ * Main view component - Demo module for learning purposes
  */
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'

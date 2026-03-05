@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-030: Approval Queue
+ * SC-04-01: Pending Approval List (formerly UI-030)
  * Main view component
  */
 import { onMounted, ref, computed, watch } from 'vue'
@@ -180,10 +180,6 @@ onMounted(() => {
       <h1 class="text-h4 font-weight-bold">
         {{ userIsSO ? '削除承認待ち一覧' : '承認待工事一覧' }}
       </h1>
-      <v-btn color="default" variant="outlined" @click="handleBack" class="text-none">
-        <v-icon start>mdi-arrow-left</v-icon>
-        戻る
-      </v-btn>
     </div>
 
     <!-- Section 1: Tabs (hidden if only 1 tab available) -->
@@ -194,7 +190,7 @@ onMounted(() => {
       </v-tabs>
     </v-card>
 
-    <!-- Section 2: Filters (PAT-002) -->
+    <!-- Section 2: Filters (P-04-01: Approval Search) -->
     <v-card elevation="2" class="mb-4">
       <v-card-title class="bg-grey-lighten-2">
         <v-icon start>mdi-filter</v-icon>
@@ -229,22 +225,28 @@ onMounted(() => {
             ></v-text-field>
           </v-col>
           <v-col cols="12" md="3">
-            <v-select
+            <v-autocomplete
               v-model="filters.department"
               :items="DEPARTMENT_OPTIONS"
               label="部署"
               variant="outlined"
               density="comfortable"
-            ></v-select>
+              clearable
+              auto-select-first
+              :menu-props="{ maxHeight: 200 }"
+            ></v-autocomplete>
           </v-col>
           <v-col cols="12" md="3">
-            <v-select
+            <v-autocomplete
               v-model="filters.constructionManager"
               :items="CONSTRUCTION_MANAGER_OPTIONS"
               label="工事責任者"
               variant="outlined"
               density="comfortable"
-            ></v-select>
+              clearable
+              auto-select-first
+              :menu-props="{ maxHeight: 200 }"
+            ></v-autocomplete>
           </v-col>
         </v-row>
         <div class="d-flex justify-end gap-2 mt-2">
@@ -271,7 +273,7 @@ onMounted(() => {
         承認待ちプロジェクト ({{ filteredProjectItems.length }} 件)
       </v-card-title>
       <v-card-text class="pa-0">
-        <!-- Data Table (PAT-014) -->
+        <!-- Data Table (P-08-06: Data Table) -->
         <v-data-table
           :headers="PROJECT_APPROVAL_HEADERS"
           :items="paginatedProjectItems"
@@ -358,7 +360,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <!-- Data Table (PAT-014) -->
+        <!-- Data Table (P-08-06: Data Table) -->
         <v-data-table
           :headers="DELETE_APPROVAL_HEADERS"
           :items="paginatedDeleteItems"

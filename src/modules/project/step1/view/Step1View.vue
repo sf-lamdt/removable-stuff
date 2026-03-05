@@ -1,15 +1,18 @@
 <script setup lang="ts">
 /**
- * UI-012: Step 1 - Project Basic Info
+ * SC-03-02: Step 1 - Project Basic Info (formerly UI-012)
  * Main view component
  */
-import { onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useStep1Controller } from '../controller/controller'
 import { useStepNavigation } from '../../helpers/step-navigation'
 import StepIndicator from './components/StepIndicator.vue'
 import ProjectBasicForm from './components/ProjectBasicForm.vue'
 import ConfirmationDialog from '@/common/components/ConfirmationDialog.vue'
+import { ROLES } from '@/common/utils/rolePermissions'
+import { STORAGE_KEYS } from '@/common/const/constants'
+import type { User } from '@/stores/user'
 
 const step1Controller = useStep1Controller()
 const { handleStepClick } = useStepNavigation(1)
@@ -42,12 +45,29 @@ const {
 const {
   initialize,
   handleSaveDraft,
+  handleHandoff,
   handleNext,
   handleCancel,
   confirmCancel,
   cancelCancelAction,
   updateField
 } = step1Controller
+
+// Get current user role
+const getCurrentUser = (): User | null => {
+  const userStr = localStorage.getItem(STORAGE_KEYS.USER)
+  if (!userStr) return null
+  try {
+    return JSON.parse(userStr) as User
+  } catch {
+    return null
+  }
+}
+
+const isPIC = computed(() => {
+  const user = getCurrentUser()
+  return user?.roles.includes(ROLES.INPUT_USER)
+})
 
 // Handler for save-draft from unsaved changes dialog
 const handleSaveDraftAndNavigate = async () => {
@@ -137,7 +157,7 @@ onMounted(() => {
         </p>
       </v-alert>
 
-      <!-- Section 2: Form Fields (PAT-009) -->
+      <!-- Section 2: Form Fields (P-08-01: Form Entry) -->
       <ProjectBasicForm
         :form-data="formData"
         :errors="errors"
@@ -171,7 +191,7 @@ onMounted(() => {
             戻る
           </v-btn>
 
-          <!-- Right: Save Draft + Next -->
+          <!-- Right: Save Draft + Next (+ Handoff for CPIC) -->
           <div class="d-flex gap-3">
             <!-- Save Draft -->
             <v-btn
@@ -185,6 +205,20 @@ onMounted(() => {
             >
               <v-icon start>mdi-content-save</v-icon>
               一時保存
+            </v-btn>
+
+            <!-- Handoff (CPIC only) -->
+            <v-btn
+              v-if="isPIC"
+              color="primary"
+              variant="elevated"
+              size="large"
+              :disabled="!isValid || isSaving"
+              @click="handleHandoff"
+              class="text-none"
+            >
+              <v-icon start>mdi-account-arrow-right</v-icon>
+              工事責任者へ引継ぐ
             </v-btn>
 
             <!-- Next -->

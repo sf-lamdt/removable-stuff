@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import { canCreateProject, isGA } from '@/common/utils/rolePermissions'
-import type { User } from '@/common/entities/user.entities'
+import type { User } from '@/stores/user'
 import type {
   AffairsProjectItem,
   ApproverProjectItem,
@@ -530,10 +530,11 @@ onMounted(() => {
 
     <!-- Other roles use standard role dashboard -->
     <div v-else class="dashboard-container">
-      <!-- Header -->
-      <div class="d-flex justify-space-between align-center mb-4">
-        <h1 class="text-h4 font-weight-bold">{{ config.headerTitle }}</h1>
-        <div class="d-flex gap-2">
+      <div class="dashboard-content">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-space-between align-center mb-4">
+          <h1 class="text-h4 font-weight-bold">{{ config.headerTitle }}</h1>
+          <div class="d-flex gap-2 flex-wrap">
           <!-- Create New Project Button -->
           <v-btn
             v-if="userCanCreate && !userIsGA"
@@ -566,9 +567,9 @@ onMounted(() => {
 
       <!-- 処理中の工事一覧 (v6.3 - Summary cards removed) -->
       <section v-for="table in config.tables" :key="table.title" class="mb-8">
-        <div class="d-flex justify-space-between align-center mb-4">
+        <div class="d-flex flex-wrap justify-space-between align-center mb-4">
           <h2 class="text-h5 font-weight-bold">処理中の工事</h2>
-          <div class="d-flex gap-2 align-center">
+          <div class="d-flex gap-2 align-center flex-wrap">
             <!-- New Project Button (v6.0: Moved from Quick Actions to header) -->
 
             <!-- Customization Toolbar (for INPUT_USER and CM tables showing Recent Projects) -->
@@ -1013,26 +1014,9 @@ onMounted(() => {
                       申請
                     </v-btn>
                   </template>
-                  <!-- APPROVED: 編集 (new version), 削除申請 -->
+                  <!-- APPROVED: View only per RBAC Y.4.2.5 (編集, 削除申請 disabled) -->
                   <template v-else-if="(item as SafetyProjectItem).status === '承認済'">
-                    <v-btn
-                      size="small"
-                      color="primary"
-                      variant="text"
-                      class="text-none px-2"
-                      @click.stop="emit('action', 'EDIT_PROJECT' as DashboardActionKey, item)"
-                    >
-                      編集
-                    </v-btn>
-                    <v-btn
-                      size="small"
-                      color="warning"
-                      variant="text"
-                      class="text-none px-2"
-                      @click.stop="emit('action', 'DELETE_REQUEST' as DashboardActionKey, item)"
-                    >
-                      削除申請
-                    </v-btn>
+                    <span class="text-body-2 text-grey">-</span>
                   </template>
                   <!-- DELETE_WAITING: 承認/却下 (Stage 2) -->
                   <template v-else-if="(item as SafetyProjectItem).status === '削除申請中'">
@@ -1178,6 +1162,7 @@ onMounted(() => {
         :project="selectedProjectForOverview"
         @view-detail="handleViewDetailFromDialog"
       />
+      </div>
     </div>
   </div>
 </template>
