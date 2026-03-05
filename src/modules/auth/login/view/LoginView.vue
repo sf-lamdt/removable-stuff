@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import { useLoginController } from '../controller/controller'
+import { useMockLogin } from '../controller/login.mock'
 
-const loginController = useLoginController()
+const { doLogin } = useLoginController()
+const { loginAsRole } = useMockLogin()
 
-const { roles } = storeToRefs(loginController)
-const { loginAsRole } = loginController
+const roles = [
+  { text: '工事担当者 (Construction Person in Charge)', color: 'primary' },
+  { text: '工事責任者 (Construction Manager)', color: 'primary' },
+  { text: '承認者 (Approver)', color: 'primary' },
+  { text: '工事安全 (Safety Officer)', color: 'primary' },
+  { text: '総務 (General Affairs)', color: 'primary' },
+  { text: '管理者 (Administrator)', color: 'secondary' }
+]
 </script>
 
 <template>
@@ -28,7 +35,7 @@ const { loginAsRole } = loginController
                   :color="role.color"
                   variant="elevated"
                   class="mb-3 text-none"
-                  @click="loginAsRole(role.route, role.text)"
+                  @click="loginAsRole(role.text)"
                 >
                   {{ role.text }}
                 </v-btn>
