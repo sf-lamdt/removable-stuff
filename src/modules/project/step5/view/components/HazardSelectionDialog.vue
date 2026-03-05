@@ -225,9 +225,11 @@ const currentValueLabel = ref(props.currentValue || '')
           <v-text-field
             v-model="currentValueLabel"
             label="現在値"
-            variant="outlined"
+            variant="plain"
             density="compact"
             hide-details
+            readonly
+            class="current-value-label"
           ></v-text-field>
         </div>
 

@@ -147,7 +147,7 @@ const createVersionEditControllerStore = (deps: VersionEditControllerDeps = {}) 
           break
         case 5:
           router.push({
-            name: ROUTE_NAMES.UI_016_STEP5,
+            name: ROUTE_NAMES.UI_016,
             query: { projectCode, mode: 'version' }
           })
           break

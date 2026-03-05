@@ -294,7 +294,7 @@ const createSubmitControllerStore = () =>
       if (raMode === 'FULL_RA') {
         // Return to Step 5 (Hazard Analysis)
         router.push({
-          name: ROUTE_NAMES.UI_016_STEP5,
+          name: ROUTE_NAMES.UI_016,
           query: {
             projectCode: submitData.value.projectCode,
             raMode
@@ -377,7 +377,7 @@ const createSubmitControllerStore = () =>
           break
         case 5:
           if (raMode === 'FULL_RA') {
-            router.push({ name: ROUTE_NAMES.UI_016_STEP5, query: { projectCode, raMode } })
+            router.push({ name: ROUTE_NAMES.UI_016, query: { projectCode, raMode } })
           }
           break
         case 6:

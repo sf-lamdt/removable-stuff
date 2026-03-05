@@ -16,7 +16,7 @@ export const useStepNavigation = (currentStep: number) => {
     2: ROUTE_NAMES.UI_013,
     3: ROUTE_NAMES.UI_014,
     4: ROUTE_NAMES.UI_015,
-    5: ROUTE_NAMES.UI_016_STEP5
+    5: ROUTE_NAMES.UI_016
   }
 
   const handleStepClick = (step: number) => {

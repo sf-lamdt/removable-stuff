@@ -39,7 +39,7 @@ import { useUserStore } from '@/stores/user'
 import { isHttpError } from '@/common/network/base-http-client'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import createLoginRepository from '../repository/repository'
-import createLoginUseCase from '../usecase/login.usecase'
+import createLoginUseCase from '../usecases/login.usecase'
 import { validateLoginForm } from '../validation/login.validation'
 import type { LoginPayload } from '../entities/entities'
 

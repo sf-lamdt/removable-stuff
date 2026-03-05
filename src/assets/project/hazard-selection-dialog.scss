@@ -1,5 +1,15 @@
 // AUTO-GENERATED from modules/project/step5/view/components/HazardSelectionDialog.vue - moved from <style scoped lang="scss">
 .hazard-selection-dialog {
+  .current-value-label {
+    background-color: #f5f5f5;
+    border-radius: 4px;
+    padding: 0 8px;
+
+    .v-field__input {
+      font-weight: 500;
+    }
+  }
+
   .master-data-table-wrapper {
     border: 1px solid #e0e0e0;
     border-radius: 4px;
