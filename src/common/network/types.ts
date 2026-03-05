@@ -11,6 +11,7 @@ export interface HttpRequest<TBody = unknown, TParams = unknown> {
   method: HttpMethod
   params?: TParams
   data?: TBody
+  headers?: Record<string, string>
 }
 
 export interface HttpResponse<TData = unknown> {
@@ -22,4 +23,5 @@ export interface HttpError {
   message: string
   status?: number
   raw: unknown
+  __isHttpError: true
 }
