@@ -74,7 +74,10 @@ function mapToProjectListResponse(dto: ProjectListResponseDTO): ProjectListRespo
 const createProjectListUseCase = (
   repository: ProjectListRepository
 ): UseCase<ProjectListUseCaseInput, ProjectListResponse> => {
-  const execute = async (params: ProjectListUseCaseInput): Promise<ProjectListResponse> => {
+  const execute = async (
+    params: ProjectListUseCaseInput,
+    signal?: AbortSignal
+  ): Promise<ProjectListResponse> => {
     const fetchParams: FetchProjectsParams = {
       page: params.page,
       limit: params.limit,
@@ -85,7 +88,7 @@ const createProjectListUseCase = (
       conditions: params.conditions
     }
 
-    const dto = await repository.fetchProjects(fetchParams)
+    const dto = await repository.fetchProjects(fetchParams, signal)
     return mapToProjectListResponse(dto)
   }
 

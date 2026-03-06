@@ -32,6 +32,9 @@ export const ErrorCode = {
   TIMEOUT: 'TIMEOUT_ERROR',
   OFFLINE: 'OFFLINE_ERROR',
 
+  // Cancellation
+  CANCELLED: 'CANCELLED_ERROR',
+
   // Runtime errors
   RUNTIME: 'RUNTIME_ERROR',
   UNKNOWN: 'UNKNOWN_ERROR'
@@ -199,6 +202,20 @@ export class NetworkError extends AppError {
   }
 }
 
+// ─── Cancellation Error ─────────────────────────────────
+
+export class CancelledError extends AppError {
+  constructor(params?: { message?: string; cause?: unknown }) {
+    super({
+      message: params?.message ?? 'Request was cancelled',
+      code: ErrorCode.CANCELLED,
+      severity: ErrorSeverity.LOW,
+      cause: params?.cause
+    })
+    this.name = 'CancelledError'
+  }
+}
+
 // ─── Runtime Errors ─────────────────────────────────────
 
 export class RuntimeError extends AppError {
@@ -224,6 +241,10 @@ export function isAuthError(error: unknown): error is AuthError {
 
 export function isValidationError(error: unknown): error is ValidationError {
   return error instanceof ValidationError
+}
+
+export function isCancelledError(error: unknown): error is CancelledError {
+  return error instanceof CancelledError
 }
 
 export function isNetworkError(error: unknown): error is NetworkError {

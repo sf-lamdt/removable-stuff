@@ -33,7 +33,7 @@
  * 8. For dev/demo mock login, import useMockLogin from ./login.mock.ts
  */
 
-import { ref } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useErrorHandler } from '@/common/composables/useErrorHandler'
@@ -42,6 +42,7 @@ import createLoginRepository from '@/api/auth/login/repository'
 import createLoginUseCase from '../usecases/login.usecase'
 import { validateLoginForm } from '../validation/login.validation'
 import type { LoginParams } from '@/api/auth/login/types'
+import { isCancelledError } from '@/common/errors/error.types'
 
 export const useLoginController = () => {
   const router = useRouter()
@@ -52,6 +53,9 @@ export const useLoginController = () => {
   // Wire dependencies inside composable — ensures correct Vue context
   const loginRepository = createLoginRepository()
   const loginUseCase = createLoginUseCase(loginRepository)
+
+  // AbortController — cancel in-flight request on component unmount
+  let abortController: AbortController | null = null
 
   // --- Reactive state ---
   const form = ref<LoginParams>({ email: '', password: '' })
@@ -72,9 +76,11 @@ export const useLoginController = () => {
     validationMessage.value = null
 
     isLoading.value = true
+    abortController?.abort()
+    abortController = new AbortController()
 
     try {
-      const { user, auth } = await loginUseCase.execute(form.value)
+      const { user, auth } = await loginUseCase.execute(form.value, abortController.signal)
 
       // 1. Update Pinia store with user identity
       userStore.setUserData(user)
@@ -86,12 +92,18 @@ export const useLoginController = () => {
       // 3. Navigate using API-driven redirect — do not hardcode route here
       router.push(user.redirectTo)
     } catch (err) {
+      if (isCancelledError(err)) return
       const appError = handleError(err, { silent: true })
       errorMessage.value = appError.message
     } finally {
       isLoading.value = false
     }
   }
+
+  onBeforeUnmount(() => {
+    abortController?.abort()
+    abortController = null
+  })
 
   return {
     form,

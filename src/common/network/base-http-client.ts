@@ -24,7 +24,8 @@ export class BaseHttpClient {
         method: request.method,
         params: isGet ? request.params : undefined,
         data: !isGet ? request.data : undefined,
-        headers: request.headers
+        headers: request.headers,
+        signal: request.signal
       })
 
       const { data, status } = this.unwrapEnvelope<TResponse>(axiosResponse)
