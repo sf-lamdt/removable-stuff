@@ -31,10 +31,6 @@ import {
   AFFAIRS_PROJECTS,
   SYSTEM_ACTIVITIES_DATA
 } from '../consts/dashboard.constants'
-import createDashboardRepository from '../repository/repository'
-import createFetchDashboardUseCase from '../usecases/fetch-dashboard.usecase'
-import createFetchDashboardSummaryUseCase from '../usecases/fetch-summary.usecase'
-import type { DashboardRepository } from '../repository/repository.interface'
 
 interface DashboardController {
   serverTime: Ref<string>
@@ -98,16 +94,8 @@ interface DashboardController {
   goToSignboardTemplate: () => void
 }
 
-interface DashboardControllerDeps {
-  dashboardRepository?: DashboardRepository
-}
-
-const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
+const createDashboardControllerStore = () =>
   defineStore('dashboardController', (): DashboardController => {
-    const dashboardRepository = deps.dashboardRepository ?? createDashboardRepository()
-    const fetchDashboardUseCase = createFetchDashboardUseCase(dashboardRepository)
-    const fetchDashboardSummaryUseCase = createFetchDashboardSummaryUseCase(dashboardRepository)
-
     const router = useRouter()
 
     const serverTime = ref<string>('')
@@ -187,19 +175,6 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
       errorMessage.value = null
 
       loadUserFromStorage()
-
-      try {
-        const timeData = await fetchDashboardUseCase.execute()
-        serverTime.value = timeData.serverTime
-
-        const summaryData = await fetchDashboardSummaryUseCase.execute()
-        summary.value = `Users: ${summaryData.totalUsers} - Active sessions: ${summaryData.activeSessions}`
-      } catch (e) {
-        errorMessage.value = 'Unable to load dashboard data'
-        console.error('Dashboard load error', e)
-      } finally {
-        isLoading.value = false
-      }
     }
 
     const goToNewProject = () => {

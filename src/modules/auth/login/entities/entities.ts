@@ -1,31 +1,13 @@
 /**
- * LoginPayload — input submitted by the user from the view layer.
- * LoginDTO     — mirrors the exact API response shape from POST /auth/login.
- *
- * RULE: LoginDTO is internal to the login module only.
- * Never import LoginDTO outside of repository/repository.ts.
- * If the API contract changes, update LoginDTO here first —
- * compile errors in repository.ts will guide the required mapping updates.
+ * Module domain types - owned by this feature module
  */
 
-export interface LoginPayload {
-  email: string
-  password: string
-}
+import type { User } from '@/common/entities/user.entities'
+import type { AuthToken } from '@/common/entities/auth.entities'
 
-// Must mirror the exact response shape from POST /auth/login → data field
-export interface LoginDTO {
-  accessToken: string
-  refreshToken: string
-  expiresIn: number
-  user: {
-    userId: string
-    fullName: string
-    email: string
-    role: string
-    roleDisplay: string
-    departmentCode: string
-    departmentName: string
-    redirectTo: string
-  }
+// ==================== Results ====================
+
+export interface LoginResult {
+  user: User
+  auth: AuthToken
 }

@@ -49,9 +49,6 @@ router.beforeEach((to, from, next) => {
   const isAuthenticated = !!localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
 
-  // Skip role view selection check for auth routes
-  const isAuthRoute = [ROUTE_NAMES.AUTH_LOGIN, ROUTE_NAMES.AUTH_FORGOT_PASSWORD].includes(to.name as string)
-
   if (isAuthenticated && to.name === ROUTE_NAMES.AUTH_LOGIN) {
     next({ name: ROUTE_NAMES.DASHBOARD })
     return

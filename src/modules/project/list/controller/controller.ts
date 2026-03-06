@@ -5,8 +5,8 @@ import { ROUTE_NAMES } from '@/common/const/routes'
 import type { ProjectItem, SearchFilters, TableHeader, StatusColor } from '../entities/entities'
 import type { SearchCondition } from '../entities/search.entities'
 import { createSearchCondition } from '../entities/search.entities'
-import type { ProjectListRepository } from '../repository/repository.interface'
-import createProjectListRepository from '../repository/repository'
+import type { ProjectListRepository } from '@/api/project/list/repository'
+import createProjectListRepository from '@/api/project/list/repository'
 import createProjectListUseCase from '../usecases/project-list.usecase'
 import {
   TABLE_HEADERS,
