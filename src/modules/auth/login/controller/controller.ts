@@ -36,7 +36,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { isHttpError } from '@/common/network/base-http-client'
+import { useErrorHandler } from '@/common/composables/useErrorHandler'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import createLoginRepository from '@/api/auth/login/repository'
 import createLoginUseCase from '../usecases/login.usecase'
@@ -46,6 +46,8 @@ import type { LoginParams } from '@/api/auth/login/types'
 export const useLoginController = () => {
   const router = useRouter()
   const userStore = useUserStore()
+
+  const { handleError } = useErrorHandler()
 
   // Wire dependencies inside composable — ensures correct Vue context
   const loginRepository = createLoginRepository()
@@ -84,10 +86,8 @@ export const useLoginController = () => {
       // 3. Navigate using API-driven redirect — do not hardcode route here
       router.push(user.redirectTo)
     } catch (err) {
-      errorMessage.value = isHttpError(err)
-        ? err.message
-        : 'Login failed. Please check your credentials and try again.'
-      console.error('Login error:', err)
+      const appError = handleError(err, { silent: true })
+      errorMessage.value = appError.message
     } finally {
       isLoading.value = false
     }
