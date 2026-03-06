@@ -12,7 +12,14 @@
       "mcp__meiji-denki-context__list_pending_screen",
       "mcp__meiji-denki-context__get_screen_text",
       "mcp__meiji-denki-context__list_features",
-      "mcp__meiji-denki-context__get_entity_mapping"
+      "mcp__meiji-denki-context__get_entity_mapping",
+      "mcp__mjdk__get_mock_api_common",
+      "mcp__mjdk__list_features",
+      "mcp__mjdk__get_feature_context",
+      "mcp__mjdk__get_api_doc",
+      "mcp__mjdk__get_mock_api_document",
+      "mcp__mjdk__get_entity_mapping",
+      "Bash(npx tsc --noEmit --pretty)"
     ]
   }
 }
