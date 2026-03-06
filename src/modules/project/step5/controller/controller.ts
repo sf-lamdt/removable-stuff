@@ -55,6 +55,8 @@ interface Step5Controller {
   confirmHazardSelection: (item: MasterDataItem) => void
   confirmMitigationSelection: (item: MasterDataItem) => void
   updateHazardRow: (processId: string, rowId: string, field: string, value: any) => void
+  copyHazardRow: (processId: string, targetRowId: string, sourceRowId: string) => void
+  copyMitigationRow: (processId: string, targetRowId: string, sourceRowId: string) => void
   validate: () => boolean
   handleSaveDraft: () => Promise<void>
   handleBack: () => void
@@ -393,6 +395,67 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
       isDirty.value = true
     }
 
+    // Copy hazard data from source row to target row
+    const copyHazardRow = (processId: string, targetRowId: string, sourceRowId: string) => {
+      const process = hazardData.value.workProcesses.find((p) => p.id === processId)
+      if (!process) return
+
+      const sourceRow = process.hazardRows.find((r) => r.id === sourceRowId)
+      const targetRow = process.hazardRows.find((r) => r.id === targetRowId)
+      if (!sourceRow || !targetRow) return
+
+      // Copy hazard source fields
+      targetRow.hazardSource = {
+        ...sourceRow.hazardSource
+      }
+
+      // Copy risk before fields
+      targetRow.riskBefore = {
+        ...sourceRow.riskBefore
+      }
+
+      // Auto-calculate score and rank
+      targetRow.riskBefore.score = calculateRiskScore(
+        targetRow.riskBefore.severity,
+        targetRow.riskBefore.probability
+      )
+      targetRow.riskBefore.rank = calculateRiskRank(targetRow.riskBefore.score)
+
+      targetRow.updatedAt = new Date()
+      isDirty.value = true
+    }
+
+    // Copy mitigation data from source row to target row
+    const copyMitigationRow = (processId: string, targetRowId: string, sourceRowId: string) => {
+      const process = hazardData.value.workProcesses.find((p) => p.id === processId)
+      if (!process) return
+
+      const sourceRow = process.hazardRows.find((r) => r.id === sourceRowId)
+      const targetRow = process.hazardRows.find((r) => r.id === targetRowId)
+      if (!sourceRow || !targetRow) return
+
+      // Copy mitigation description
+      targetRow.mitigation = {
+        ...sourceRow.mitigation
+      }
+
+      // Copy risk after fields
+      targetRow.riskAfter = {
+        ...sourceRow.riskAfter
+      }
+
+      // Auto-calculate probability after and rank after
+      targetRow.riskAfter.probabilityAfter = calculateResidualProbability(
+        targetRow.riskAfter.estimate,
+        targetRow.riskAfter.measureFeasibility
+      )
+      targetRow.riskAfter.scoreAfter = targetRow.riskAfter.severityAfter + targetRow.riskAfter.probabilityAfter
+      targetRow.riskAfter.rankAfter = calculateRiskRank(targetRow.riskAfter.scoreAfter)
+
+      targetRow.updatedAt = new Date()
+      isDirty.value = true
+    }
+
     const validate = (): boolean => {
       errors.value = {}
 
@@ -566,6 +629,8 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
       confirmHazardSelection,
       confirmMitigationSelection,
       updateHazardRow,
+      copyHazardRow,
+      copyMitigationRow,
       validate,
       handleSaveDraft,
       handleBack,

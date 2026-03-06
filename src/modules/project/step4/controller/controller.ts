@@ -416,7 +416,7 @@ const createStep4ControllerStore = (deps: Step4ControllerDeps = {}) =>
     const handleNext = () => {
       // Navigate to Step 5
       router.push({
-        name: ROUTE_NAMES.UI_016_STEP5,
+        name: ROUTE_NAMES.SC_03_06,
         query: {
           projectCode: preconditionData.value.projectCode,
           raMode: preconditionData.value.raMode

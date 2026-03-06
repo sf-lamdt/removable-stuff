@@ -50,6 +50,8 @@ const {
   confirmHazardSelection,
   confirmMitigationSelection,
   updateHazardRow,
+  copyHazardRow,
+  copyMitigationRow,
   validate,
   handleSaveDraft,
   handleBack,
@@ -133,6 +135,8 @@ const handleCheck = () => {
           @update-hazard-row="
             (rowId, field, value) => updateHazardRow(process.id, rowId, field, value)
           "
+          @copy-hazard-row="(targetRowId, sourceRowId) => copyHazardRow(process.id, targetRowId, sourceRowId)"
+          @copy-mitigation-row="(targetRowId, sourceRowId) => copyMitigationRow(process.id, targetRowId, sourceRowId)"
         />
       </div>
 

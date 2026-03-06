@@ -28,6 +28,8 @@ interface Emits {
   (e: 'update-hazard-row', rowId: string, field: string, value: any): void
   (e: 'delete-hazard-row', rowId: string): void
   (e: 'add-hazard-row'): void
+  (e: 'copy-hazard-row', targetRowId: string, sourceRowId: string): void
+  (e: 'copy-mitigation-row', targetRowId: string, sourceRowId: string): void
 }
 
 const props = defineProps<Props>()
@@ -164,6 +166,32 @@ const getRankColor = (rank: string): string => {
       return 'grey'
   }
 }
+
+// Check if row has hazard data (for hazard copy button disable)
+const hasHazardData = (row: HazardRow): boolean => {
+  return !!(
+    row.hazardSource.majorCategory ||
+    row.hazardSource.mediumCategory ||
+    row.hazardSource.hazardDescription ||
+    row.riskBefore.severity ||
+    row.riskBefore.probability
+  )
+}
+
+// Check if row has mitigation data (for mitigation copy button disable)
+const hasMitigationData = (row: HazardRow): boolean => {
+  return !!(
+    row.mitigation.description ||
+    row.riskAfter.measureFeasibility
+  )
+}
+
+// Get source row (row above) for copy
+const getSourceRowId = (currentIndex: number): string | null => {
+  if (currentIndex === 0) return null
+  const row = displayRows.value[currentIndex - 1]
+  return row?.id || null
+}
 </script>
 
 <template>
@@ -241,18 +269,31 @@ const getRankColor = (rank: string): string => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row) in displayRows" :key="row.id" class="hazard-row">
+            <tr v-for="(row, rowIndex) in displayRows" :key="row.id" class="hazard-row">
               <!-- 危険源 Section -->
               <td class="td-input">
-                <v-btn
-                  size="x-small"
-                  variant="outlined"
-                  color="black"
-                  @click="emit('open-hazard-selection', row.id)"
-                  class="text-none"
-                >
-                  選択
-                </v-btn>
+                <div class="d-flex flex-column ga-1">
+                  <v-btn
+                    size="x-small"
+                    variant="outlined"
+                    color="black"
+                    @click="emit('open-hazard-selection', row.id)"
+                    class="text-none"
+                  >
+                    選択
+                  </v-btn>
+                  <v-btn
+                    v-if="rowIndex > 0"
+                    size="x-small"
+                    variant="outlined"
+                    color="grey"
+                    :disabled="hasHazardData(row)"
+                    @click="emit('copy-hazard-row', row.id, getSourceRowId(rowIndex) || '')"
+                    class="text-none"
+                  >
+                    複製
+                  </v-btn>
+                </div>
               </td>
               <td class="td-major">
                 <!-- 大項目: Required→Optional, Read-only→Editable (popup or manual input) -->
@@ -344,15 +385,28 @@ const getRankColor = (rank: string): string => {
 
               <!-- 低減対策 Section -->
               <td class="td-input">
-                <v-btn
-                  size="x-small"
-                  variant="outlined"
-                  color="black"
-                  @click="emit('open-mitigation-selection', row.id)"
-                  class="text-none"
-                >
-                  選択
-                </v-btn>
+                <div class="d-flex flex-column ga-1">
+                  <v-btn
+                    size="x-small"
+                    variant="outlined"
+                    color="black"
+                    @click="emit('open-mitigation-selection', row.id)"
+                    class="text-none"
+                  >
+                    選択
+                  </v-btn>
+                  <v-btn
+                    v-if="rowIndex > 0"
+                    size="x-small"
+                    variant="outlined"
+                    color="grey"
+                    :disabled="hasMitigationData(row)"
+                    @click="emit('copy-mitigation-row', row.id, getSourceRowId(rowIndex) || '')"
+                    class="text-none"
+                  >
+                    複製
+                  </v-btn>
+                </div>
               </td>
               <td class="td-mitigation">
                 <v-textarea
