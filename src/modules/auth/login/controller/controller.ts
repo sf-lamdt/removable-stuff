@@ -38,10 +38,10 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { isHttpError } from '@/common/network/base-http-client'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import createLoginRepository from '../repository/repository'
+import createLoginRepository from '@/api/auth/login/repository'
 import createLoginUseCase from '../usecases/login.usecase'
 import { validateLoginForm } from '../validation/login.validation'
-import type { LoginPayload } from '../entities/entities'
+import type { LoginParams } from '@/api/auth/login/types'
 
 export const useLoginController = () => {
   const router = useRouter()
@@ -52,7 +52,7 @@ export const useLoginController = () => {
   const loginUseCase = createLoginUseCase(loginRepository)
 
   // --- Reactive state ---
-  const form = ref<LoginPayload>({ email: '', password: '' })
+  const form = ref<LoginParams>({ email: '', password: '' })
   const isLoading = ref(false)
   const errorMessage = ref<string | null>(null)
   const validationMessage = ref<string | null>(null)

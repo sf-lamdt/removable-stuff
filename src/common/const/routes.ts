@@ -1,7 +1,6 @@
 const ROUTE_NAMES = {
   // Auth routes name
   AUTH_LOGIN: 'login',
-  AUTH_FORGOT_PASSWORD: 'forgot-password',
 
   // Dashboard routes name
   DASHBOARD: 'dashboard',
