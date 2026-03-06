@@ -2,7 +2,7 @@ import { ref, computed, type Ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useRouter } from 'vue-router'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 import type { ProfileFormData } from '../entities/entities'
 
 interface ProfileController {

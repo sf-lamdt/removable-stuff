@@ -46,7 +46,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = !!localStorage.getItem(STORAGE_KEYS.TOKEN)
+  const isAuthenticated = !!localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
 
   // Skip role view selection check for auth routes

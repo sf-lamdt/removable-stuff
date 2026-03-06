@@ -1,4 +1,4 @@
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 
 export interface ProfileFormData {
   email: string

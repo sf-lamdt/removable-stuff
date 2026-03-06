@@ -246,7 +246,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '../const/routes'
 import { STORAGE_KEYS } from '../const/constants'
 // import { generateBreadcrumbs } from '../helpers/breadcrumb'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 import { useUserStore } from '@/stores/user'
 import { CreateProjectView } from '@/modules/project/create'
 import { useAppDisplay } from '../composables/useDisplay'
@@ -516,7 +516,7 @@ const toggleMobileDrawer = () => {
 
 const logOut = () => {
   userStore.clearUserData()
-  localStorage.removeItem(STORAGE_KEYS.TOKEN)
+  localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN)
   router.push({ name: ROUTE_NAMES.AUTH_LOGIN })
 }
 

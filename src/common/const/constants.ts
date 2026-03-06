@@ -1,7 +1,8 @@
 const STORAGE_KEYS = {
-  TOKEN: 'token',
   USER: 'user',
-  SELECTED_ROLE_VIEW: 'selected_role_view'
+  SELECTED_ROLE_VIEW: 'selected_role_view',
+  ACCESS_TOKEN: 'access_token',
+  REFRESH_TOKEN: 'refresh_token'
 }
 const ROLES = {
   INPUT_USER: 'Construction Person in Charge',

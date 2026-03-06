@@ -22,7 +22,7 @@ const applyAuthToken = (token: string | null) => {
 }
 
 const loadTokenFromStorage = () => {
-  const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+  const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
   applyAuthToken(token)
 }
 
@@ -30,7 +30,7 @@ axiosInstance.interceptors.request.use((config) => {
   const headers: AxiosRequestHeaders = (config.headers ?? {}) as AxiosRequestHeaders
 
   // Ensure latest token is applied
-  const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+  const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
   if (token) {
     headers.Authorization = `Bearer ${token}`
   }

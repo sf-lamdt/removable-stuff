@@ -1,14 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { STORAGE_KEYS, ROLE_CODES } from '@/common/const/constants'
-
-export interface User {
-  id: number
-  email: string
-  fullName: string
-  roles: string[]
-  phone: string
-}
+import type { User } from '@/common/entities/user.entities'
 
 export type RoleViewType =
   | 'INPUT_USER'
@@ -54,9 +47,7 @@ export const useUserStore = defineStore('user', () => {
 
   const isOfficer = computed(() => userData.value?.roles.includes(ROLE_CODES.OFFICER))
   const isAdministrator = computed(() => userData.value?.roles.includes(ROLE_CODES.ADMINISTRATOR))
-  const needsRoleViewSelection = computed(
-    () => isOfficer.value || isAdministrator.value
-  )
+  const needsRoleViewSelection = computed(() => isOfficer.value || isAdministrator.value)
   const hasSelectedRoleView = computed(() => selectedRoleView.value !== null)
 
   return {

@@ -12,7 +12,7 @@ import ProjectBasicForm from './components/ProjectBasicForm.vue'
 import ConfirmationDialog from '@/common/components/ConfirmationDialog.vue'
 import { ROLES } from '@/common/utils/rolePermissions'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 
 const step1Controller = useStep1Controller()
 const { handleStepClick } = useStepNavigation(1)

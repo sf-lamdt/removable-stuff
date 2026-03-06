@@ -7,7 +7,7 @@
 
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { STORAGE_KEYS, ROLES } from '@/common/const/constants'
+import { STORAGE_KEYS, ROLES, ROLE_CODES } from '@/common/const/constants'
 import type { User } from '@/common/entities/user.entities'
 
 const MOCK_USERS: Array<{ keyword: string; user: User }> = [
@@ -17,7 +17,7 @@ const MOCK_USERS: Array<{ keyword: string; user: User }> = [
       userId: 'USR-00001',
       email: 'yamada@example.com',
       fullName: '山田太郎',
-      roles: [ROLES.INPUT_USER],
+      roles: [ROLE_CODES.INPUT_USER],
       roleDisplay: '工事担当者',
       departmentCode: 'DEPT-001',
       departmentName: '東京第一営業部',
@@ -30,7 +30,7 @@ const MOCK_USERS: Array<{ keyword: string; user: User }> = [
       userId: 'USR-00002',
       email: 'sato@example.com',
       fullName: '佐藤次郎',
-      roles: [ROLES.CONSTRUCTION_MANAGER],
+      roles: [ROLE_CODES.CONSTRUCTION_MANAGER],
       roleDisplay: '工事責任者',
       departmentCode: 'DEPT-002',
       departmentName: '東京第一営業部',
@@ -43,7 +43,7 @@ const MOCK_USERS: Array<{ keyword: string; user: User }> = [
       userId: 'USR-00003',
       email: 'tanaka@example.com',
       fullName: '田中部長',
-      roles: [ROLES.APPROVER],
+      roles: [ROLE_CODES.APPROVER],
       roleDisplay: '承認者',
       departmentCode: 'DEPT-003',
       departmentName: '東京第一営業部',
@@ -56,7 +56,7 @@ const MOCK_USERS: Array<{ keyword: string; user: User }> = [
       userId: 'USR-00004',
       email: 'safety@example.com',
       fullName: '工事安全推進課',
-      roles: [ROLES.OFFICER],
+      roles: [ROLE_CODES.OFFICER],
       roleDisplay: '工事安全',
       departmentCode: 'DEPT-004',
       departmentName: '安全管理部',
@@ -69,7 +69,7 @@ const MOCK_USERS: Array<{ keyword: string; user: User }> = [
       userId: 'USR-00005',
       email: 'affairs@example.com',
       fullName: '総務課',
-      roles: [ROLES.AFFAIRS],
+      roles: [ROLE_CODES.AFFAIRS],
       roleDisplay: '総務',
       departmentCode: 'DEPT-005',
       departmentName: '総務部',
@@ -82,7 +82,7 @@ const MOCK_USERS: Array<{ keyword: string; user: User }> = [
       userId: 'USR-00006',
       email: 'administrator@example.com',
       fullName: 'システム管理者',
-      roles: [ROLES.ADMINISTRATOR],
+      roles: [ROLE_CODES.ADMINISTRATOR],
       roleDisplay: '管理者',
       departmentCode: 'DEPT-006',
       departmentName: 'システム管理部',

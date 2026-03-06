@@ -12,7 +12,7 @@ import { ROUTE_NAMES } from '@/common/const/routes'
 import AuditLogView from '@/modules/adminsystem/auditlog/view/AuditLogView.vue'
 import { useUserManagerController } from '@/modules/adminsystem/usermanager/controller/userManager.controller'
 import UserUpsertModal from '@/modules/adminsystem/usermanager/view/components/UserUpsertModal.vue'
-import type { User as StoreUser } from '@/stores/user'
+import type { User as StoreUser } from '@/common/entities/user.entities'
 import type { UserRow } from '@/modules/adminsystem/usermanager/entities/userManager.entities'
 
 const router = useRouter()

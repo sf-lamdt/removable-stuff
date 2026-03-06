@@ -3,7 +3,7 @@ import { ref, computed, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/stores/user'
+import type { User } from '@/common/entities/user.entities'
 import { useUserStore } from '@/stores/user'
 import { useCreateProjectController } from '@/modules/project/create'
 import type {
