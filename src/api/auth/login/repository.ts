@@ -7,20 +7,20 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
-import type { LoginDTO, LoginParams } from './types'
+import type { LoginRequestDTO, LoginResponseDTO } from './types'
 
 export interface LoginRepository {
-  login: (params: LoginParams) => Promise<LoginDTO>
+  login: (requestDTO: LoginRequestDTO) => Promise<LoginResponseDTO>
 }
 
 const createLoginRepository = (): LoginRepository => {
   const client = new BaseHttpClient()
 
-  const login = async (params: LoginParams): Promise<LoginDTO> => {
-    const response = await client.request<LoginDTO>({
+  const login = async (requestDTO: LoginRequestDTO): Promise<LoginResponseDTO> => {
+    const response = await client.request<LoginResponseDTO>({
       method: HttpMethod.POST,
       path: API_URLS.AUTH_LOGIN,
-      data: params
+      data: requestDTO
     })
 
     return response.data

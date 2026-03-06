@@ -6,7 +6,7 @@
  * - DTOs: Raw API response types
  */
 
-export interface FetchProjectsParams {
+export interface ProjectListRequestDTO {
   page: number
   limit: number
   sortBy?: string

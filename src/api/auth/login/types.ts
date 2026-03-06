@@ -6,19 +6,16 @@
  * - DTOs: Raw API response types
  */
 
-import type { User } from '@/common/entities/user.entities'
-import type { AuthToken } from '@/common/entities/auth.entities'
-
 // ==================== Params ====================
 
-export interface LoginParams {
+export interface LoginRequestDTO {
   email: string
   password: string
 }
 
 // ==================== DTOs ====================
 
-export interface LoginDTO {
+export interface LoginResponseDTO {
   user: {
     userId: string
     fullName: string
