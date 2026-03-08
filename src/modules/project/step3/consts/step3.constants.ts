@@ -58,7 +58,7 @@ export const RA_MODE_OPTIONS: RAModeOption[] = [
 
   {
     value: 'CUSTOMER_FILE',
-    label: '客先指定RA帳票アップロード - Step 4,5スキップ',
+    label: '客先RA帳票アップロード - Step 4,5スキップ',
     description: '',
     icon: 'mdi-file-upload',
     color: 'secondary',

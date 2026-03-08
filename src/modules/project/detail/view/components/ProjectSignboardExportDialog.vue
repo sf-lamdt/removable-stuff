@@ -186,7 +186,7 @@ const handleClose = () => {
           class="mb-4"
         >
           <v-icon start>mdi-alert</v-icon>
-          <strong>この工事は客先指定RAを使用しています。</strong><br />
+          <strong>この工事は客先RA帳票を使用しています。</strong><br />
           工事看板とRAファイルが別々にダウンロードされます。
         </v-alert>
 
