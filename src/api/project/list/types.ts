@@ -16,6 +16,9 @@ export interface ProjectListRequestDTO {
   conditions?: SearchCondition[]
 }
 
+// Alias for backward compatibility
+export type FetchProjectsParams = ProjectListRequestDTO
+
 // ==================== Search Types ====================
 
 export type SearchProperty =

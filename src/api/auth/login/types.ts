@@ -13,6 +13,10 @@ export interface LoginRequestDTO {
   password: string
 }
 
+// Aliases for backward compatibility
+export type LoginParams = LoginRequestDTO
+export type LoginDTO = LoginResponseDTO
+
 // ==================== DTOs ====================
 
 export interface LoginResponseDTO {
