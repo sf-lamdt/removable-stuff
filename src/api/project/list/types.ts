@@ -6,7 +6,7 @@
  * - DTOs: Raw API response types
  */
 
-export interface FetchProjectsParams {
+export interface ProjectListRequestDTO {
   page: number
   limit: number
   sortBy?: string
@@ -15,6 +15,9 @@ export interface FetchProjectsParams {
   searchMode: 'simple' | 'advanced'
   conditions?: SearchCondition[]
 }
+
+// Alias for backward compatibility
+export type FetchProjectsParams = ProjectListRequestDTO
 
 // ==================== Search Types ====================
 

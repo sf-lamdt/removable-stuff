@@ -8,9 +8,9 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
-import type { FetchProjectsParams, ProjectListResponseDTO } from './types'
+import type { ProjectListRequestDTO, ProjectListResponseDTO } from './types'
 
-function buildQueryParams(params: FetchProjectsParams): Record<string, string> {
+function buildQueryParams(params: ProjectListRequestDTO): Record<string, string> {
   const queryParams: Record<string, string> = {}
 
   // Paging
@@ -61,14 +61,17 @@ function buildQueryParams(params: FetchProjectsParams): Record<string, string> {
 }
 
 export interface ProjectListRepository {
-  fetchProjects: (params: FetchProjectsParams, signal?: AbortSignal) => Promise<ProjectListResponseDTO>
+  fetchProjects: (
+    params: ProjectListRequestDTO,
+    signal?: AbortSignal
+  ) => Promise<ProjectListResponseDTO>
 }
 
 const createProjectListRepository = (): ProjectListRepository => {
   const client = new BaseHttpClient()
 
   const fetchProjects = async (
-    params: FetchProjectsParams,
+    params: ProjectListRequestDTO,
     signal?: AbortSignal
   ): Promise<ProjectListResponseDTO> => {
     const response = await client.request<ProjectListResponseDTO>({

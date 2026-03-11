@@ -859,7 +859,7 @@ const getInsuranceStatusColor = (status?: string) => {
 
             <div v-else class="mt-4">
               <p class="text-body-1">
-                簡易RAでは、客先指定のRA帳票ファイルをアップロードします。Step
+                簡易RAでは、客先RA帳票ファイルをアップロードします。Step
                 4-5はスキップされます。
               </p>
               <v-card v-if="projectDetail.uploadedFileName" variant="outlined" class="pa-4 mt-4">
@@ -1040,7 +1040,7 @@ const getInsuranceStatusColor = (status?: string) => {
               </div>
             </template>
             <template v-else>
-              <p class="text-grey mb-4">客先専用RA書式</p>
+              <p class="text-grey mb-4">客先RA帳票</p>
               <v-card v-if="projectDetail.uploadedFileName" variant="outlined" class="pa-4 mb-4">
                 <div class="d-flex align-center justify-space-between flex-wrap gap-3">
                   <div class="d-flex align-center">

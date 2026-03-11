@@ -301,10 +301,10 @@ export const MOCK_PROJECT_APPROVED_STANDARD_RA: ProjectDetail = {
   approvedAt: new Date('2025-05-15T14:30:00')
 }
 
-// Scenario B: Client RA (CUSTOMER_FILE) - 2 files output
+// Scenario B: Customer RA File (CUSTOMER_FILE) - 2 files output
 export const MOCK_PROJECT_APPROVED_CLIENT_RA: ProjectDetail = {
   projectCode: 'K2025-008',
-  projectName: '客先指定RA工事（簡易RA）',
+  projectName: '客先RA帳票工事（簡易RA）',
   customer: 'デンソー株式会社',
   location: '愛知県刈谷市',
   startDate: '2025-07-01',
