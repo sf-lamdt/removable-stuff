@@ -7,12 +7,15 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
-import type { HttpRequest, HttpResponse } from '@/common/network/types'
+import type { HttpRequest } from '@/common/network/types'
 import type { Product, CreateProductRequest, UpdateProductRequest } from '../entities/entities'
+import { useErrorHandler } from '@/common/composables/useErrorHandler'
+import { BUSINESS_ERRORS } from '@/common/const/error-messages'
 
 const createProductListControllerStore = defineStore('product-list-controller', () => {
   // ============ State ============
   const httpClient = new BaseHttpClient()
+  const { withLoading } = useErrorHandler()
   const products = ref<Product[]>([])
   const selectedProduct = ref<Product | null>(null)
   const isLoading = ref(false)
@@ -34,191 +37,148 @@ const createProductListControllerStore = defineStore('product-list-controller', 
 
   // ============ Actions ============
 
-  /**
-   * Initialize: Load products on mount
-   */
   async function initialize() {
     await loadProducts()
   }
 
-  /**
-   * Load all products
-   */
   async function loadProducts() {
-    isLoading.value = true
     errors.value = {}
 
-    try {
+    const { data, error } = await withLoading(isLoading, () => {
       const request: HttpRequest = {
         path: '/api/products',
         method: HttpMethod.GET
       }
-      const response: HttpResponse<Product[]> = await httpClient.request<Product[]>(request)
+      return httpClient.request<Product[]>(request)
+    })
 
-      if (response.data) {
-        products.value = response.data
-      }
-    } catch (error: any) {
-      console.error('Error loading products:', error)
-      errors.value.load = error.message || 'データの読み込みに失敗しました'
-    } finally {
-      isLoading.value = false
+    if (error) {
+      errors.value.load = error.message
+      return
+    }
+
+    if (data?.data) {
+      products.value = data.data
     }
   }
 
-  /**
-   * Get single product by ID
-   */
   async function getProduct(id: number): Promise<Product | null> {
-    isLoading.value = true
     errors.value = {}
 
-    try {
+    const { data, error } = await withLoading(isLoading, () => {
       const request: HttpRequest = {
         path: `/api/products/${id}`,
         method: HttpMethod.GET
       }
-      const response: HttpResponse<Product> = await httpClient.request<Product>(request)
+      return httpClient.request<Product>(request)
+    })
 
-      if (response.data) {
-        return response.data
-      }
+    if (error) {
+      errors.value.get = error.message
       return null
-    } catch (error: any) {
-      console.error('Error getting product:', error)
-      errors.value.get = error.message || 'データの取得に失敗しました'
-      return null
-    } finally {
-      isLoading.value = false
     }
+
+    return data?.data ?? null
   }
 
-  /**
-   * Create new product
-   */
-  async function createProduct(data: CreateProductRequest): Promise<boolean> {
-    isCreating.value = true
+  async function createProduct(payload: CreateProductRequest): Promise<boolean> {
     errors.value = {}
 
-    try {
+    const { data, error } = await withLoading(isCreating, () => {
       const request: HttpRequest<CreateProductRequest> = {
         path: '/api/products',
         method: HttpMethod.POST,
-        data
+        data: payload
       }
-      const response: HttpResponse<Product> = await httpClient.request<Product>(request)
+      return httpClient.request<Product>(request)
+    })
 
-      if (response.data) {
-        // Add to list
-        products.value.push(response.data)
-        showCreateDialog.value = false
-        return true
-      }
-      errors.value.create = '作成に失敗しました'
+    if (error) {
+      errors.value.create = error.message
       return false
-    } catch (error: any) {
-      console.error('Error creating product:', error)
-      errors.value.create = error.message || '作成に失敗しました'
-      return false
-    } finally {
-      isCreating.value = false
     }
+
+    if (data?.data) {
+      products.value.push(data.data)
+      showCreateDialog.value = false
+      return true
+    }
+
+    errors.value.create = BUSINESS_ERRORS.OPERATION_FAILED
+    return false
   }
 
-  /**
-   * Update existing product
-   */
-  async function updateProduct(id: number, data: UpdateProductRequest): Promise<boolean> {
-    isUpdating.value = true
+  async function updateProduct(id: number, payload: UpdateProductRequest): Promise<boolean> {
     errors.value = {}
 
-    try {
+    const { data, error } = await withLoading(isUpdating, () => {
       const request: HttpRequest<UpdateProductRequest> = {
         path: `/api/products/${id}`,
         method: HttpMethod.PUT,
-        data
+        data: payload
       }
-      const response: HttpResponse<Product> = await httpClient.request<Product>(request)
+      return httpClient.request<Product>(request)
+    })
 
-      if (response.data) {
-        // Update in list
-        const index = products.value.findIndex((p) => p.id === id)
-        if (index !== -1) {
-          products.value[index] = response.data
-        }
-        showEditDialog.value = false
-        selectedProduct.value = null
-        return true
-      }
-      errors.value.update = '更新に失敗しました'
+    if (error) {
+      errors.value.update = error.message
       return false
-    } catch (error: any) {
-      console.error('Error updating product:', error)
-      errors.value.update = error.message || '更新に失敗しました'
-      return false
-    } finally {
-      isUpdating.value = false
     }
+
+    if (data?.data) {
+      const index = products.value.findIndex((p) => p.id === id)
+      if (index !== -1) {
+        products.value[index] = data.data
+      }
+      showEditDialog.value = false
+      selectedProduct.value = null
+      return true
+    }
+
+    errors.value.update = BUSINESS_ERRORS.OPERATION_FAILED
+    return false
   }
 
-  /**
-   * Delete product
-   */
   async function deleteProduct(id: number): Promise<boolean> {
-    isDeleting.value = true
     errors.value = {}
 
-    try {
+    const { error } = await withLoading(isDeleting, () => {
       const request: HttpRequest = {
         path: `/api/products/${id}`,
         method: HttpMethod.DELETE
       }
-      await httpClient.request(request)
+      return httpClient.request(request)
+    })
 
-      // Remove from list
-      products.value = products.value.filter((p) => p.id !== id)
-      showDeleteDialog.value = false
-      selectedProduct.value = null
-      return true
-    } catch (error: any) {
-      console.error('Error deleting product:', error)
-      errors.value.delete = error.message || '削除に失敗しました'
+    if (error) {
+      errors.value.delete = error.message
       return false
-    } finally {
-      isDeleting.value = false
     }
+
+    products.value = products.value.filter((p) => p.id !== id)
+    showDeleteDialog.value = false
+    selectedProduct.value = null
+    return true
   }
 
-  /**
-   * Open create dialog
-   */
   function openCreateDialog() {
     selectedProduct.value = null
     errors.value = {}
     showCreateDialog.value = true
   }
 
-  /**
-   * Open edit dialog
-   */
   function openEditDialog(product: Product) {
     selectedProduct.value = { ...product }
     errors.value = {}
     showEditDialog.value = true
   }
 
-  /**
-   * Open delete confirmation dialog
-   */
   function openDeleteDialog(product: Product) {
     selectedProduct.value = product
     errors.value = {}
     showDeleteDialog.value = true
   }
 
-  /**
-   * Close all dialogs
-   */
   function closeDialogs() {
     showCreateDialog.value = false
     showEditDialog.value = false
@@ -227,9 +187,6 @@ const createProductListControllerStore = defineStore('product-list-controller', 
     errors.value = {}
   }
 
-  /**
-   * Format price for display
-   */
   function formatPrice(price: number): string {
     return new Intl.NumberFormat('ja-JP', {
       style: 'currency',
@@ -237,9 +194,6 @@ const createProductListControllerStore = defineStore('product-list-controller', 
     }).format(price)
   }
 
-  /**
-   * Format date for display
-   */
   function formatDate(dateString: string): string {
     const date = new Date(dateString)
     return new Intl.DateTimeFormat('ja-JP', {

@@ -11,6 +11,7 @@ import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 import '@mdi/font/css/materialdesignicons.css'
 import { useUserStore } from './stores/user'
+import { createErrorBoundary } from './plugins/errorHandler'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -59,6 +60,7 @@ const vuetify = createVuetify({
 app.use(pinia)
 app.use(router)
 app.use(vuetify)
+app.use(createErrorBoundary())
 
 app.mount('#app')
 
