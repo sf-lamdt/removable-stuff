@@ -8,6 +8,7 @@ import {
   ValidationError,
   ServerError,
   NetworkError,
+  CancelledError,
   ErrorCode,
 } from '@/common/errors/error.types'
 import type { AppError } from '@/common/errors/error.types'
@@ -78,6 +79,11 @@ axiosInstance.interceptors.request.use((config: RetryableConfig) => {
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
+    // Cancelled requests — silently reject, no toast, no redirect
+    if (axios.isCancel(error)) {
+      return Promise.reject(new CancelledError({ cause: error }))
+    }
+
     const config = error.config as RetryableConfig | undefined
     const status = error.response?.status
     const requestId = config?.__requestId

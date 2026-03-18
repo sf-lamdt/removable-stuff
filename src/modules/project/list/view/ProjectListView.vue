@@ -8,12 +8,14 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { useProjectListController } from '../controller/controller'
+import { useStoreCleanup } from '@/common/composables/useStoreCleanup'
 import ProjectListContent from './components/ProjectListContent.vue'
 import ProjectOverviewDialog from './components/ProjectOverviewDialog.vue'
 import type { ProjectItem } from '../entities/entities'
 
 const router = useRouter()
 const projectListController = useProjectListController()
+useStoreCleanup(projectListController)
 
 const {
   searchFilters,

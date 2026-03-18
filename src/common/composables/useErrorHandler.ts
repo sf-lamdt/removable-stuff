@@ -16,6 +16,7 @@ import {
   type AppError,
   type ErrorSeverityType,
   ErrorSeverity,
+  ErrorCode,
   toAppError,
   isAuthError
 } from '@/common/errors/error.types'
@@ -76,6 +77,11 @@ export function useErrorHandler() {
    */
   function handleError(error: unknown, options: HandleErrorOptions = {}): AppError {
     const appError: AppError = toAppError(error)
+
+    // Cancelled requests — silently ignore, no toast, no log
+    if (appError.code === ErrorCode.CANCELLED) {
+      return appError
+    }
 
     logError(appError)
 

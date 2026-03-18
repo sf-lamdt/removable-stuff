@@ -61,17 +61,24 @@ function buildQueryParams(params: ProjectListRequestDTO): Record<string, string>
 }
 
 export interface ProjectListRepository {
-  fetchProjects: (params: ProjectListRequestDTO) => Promise<ProjectListResponseDTO>
+  fetchProjects: (
+    params: ProjectListRequestDTO,
+    signal?: AbortSignal
+  ) => Promise<ProjectListResponseDTO>
 }
 
 const createProjectListRepository = (): ProjectListRepository => {
   const client = new BaseHttpClient()
 
-  const fetchProjects = async (params: ProjectListRequestDTO): Promise<ProjectListResponseDTO> => {
+  const fetchProjects = async (
+    params: ProjectListRequestDTO,
+    signal?: AbortSignal
+  ): Promise<ProjectListResponseDTO> => {
     const response = await client.request<ProjectListResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_LIST,
-      params: buildQueryParams(params)
+      params: buildQueryParams(params),
+      signal
     })
 
     return response.data

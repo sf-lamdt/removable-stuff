@@ -41,8 +41,8 @@ function mapToLoginResult(dto: LoginDTO): LoginResult {
 const createLoginUseCase = (
   loginRepository: LoginRepository
 ): UseCase<LoginParams, LoginResult> => {
-  const execute = async (params: LoginParams): Promise<LoginResult> => {
-    const dto = await loginRepository.login(params)
+  const execute = async (params: LoginParams, signal?: AbortSignal): Promise<LoginResult> => {
+    const dto = await loginRepository.login(params, signal)
     return mapToLoginResult(dto)
   }
 

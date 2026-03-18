@@ -12,6 +12,7 @@ export interface HttpRequest<TBody = unknown, TParams = unknown> {
   params?: TParams
   data?: TBody
   headers?: Record<string, string>
+  signal?: AbortSignal
 }
 
 export interface HttpResponse<TData = unknown> {

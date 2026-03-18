@@ -8,5 +8,5 @@
  * - T = output type (e.g. LoginResult)
  */
 export interface UseCase<S, T> {
-  execute(params: S): Promise<T>
+  execute(params: S, signal?: AbortSignal): Promise<T>
 }
