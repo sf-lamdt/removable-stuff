@@ -26,4 +26,7 @@ const createLogoutRepository = (): LogoutRepository => {
   return { logout }
 }
 
-export default createLogoutRepository
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockLogoutRepository from './mock-repository'
+
+export default isMockEnabled() ? createMockLogoutRepository : createLogoutRepository

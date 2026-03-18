@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockAdminMasterSyncRepository from './mock-repository'
 import type {
   GetSyncDashboardResponseDTO,
   UploadSyncResponseDTO,
@@ -110,4 +112,4 @@ const createAdminMasterSyncRepository = (): AdminMasterSyncRepository => {
   return { getDashboard, uploadSync, confirmSync, getHistory, downloadTemplate }
 }
 
-export default createAdminMasterSyncRepository
+export default isMockEnabled() ? createMockAdminMasterSyncRepository : createAdminMasterSyncRepository

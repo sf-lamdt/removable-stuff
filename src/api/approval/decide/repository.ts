@@ -12,6 +12,8 @@ import type {
   RejectRequestDTO,
   ApprovalDecisionResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockApprovalDecideRepository from './mock-repository'
 
 export interface ApprovalDecideRepository {
   approve: (
@@ -62,4 +64,4 @@ const createApprovalDecideRepository = (): ApprovalDecideRepository => {
   return { approve, reject }
 }
 
-export default createApprovalDecideRepository
+export default isMockEnabled() ? createMockApprovalDecideRepository : createApprovalDecideRepository

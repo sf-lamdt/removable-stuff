@@ -13,6 +13,8 @@ import type {
   SetRaModeResponseDTO,
   UploadRaFileResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockRaModeRepository from './mock-repository'
 
 export interface RaModeRepository {
   getSummary: (id: string, v: number, signal?: AbortSignal) => Promise<GetRaSummaryResponseDTO>
@@ -102,4 +104,4 @@ const createRaModeRepository = (): RaModeRepository => {
   return { getSummary, setMode, uploadFile, downloadFile }
 }
 
-export default createRaModeRepository
+export default isMockEnabled() ? createMockRaModeRepository : createRaModeRepository

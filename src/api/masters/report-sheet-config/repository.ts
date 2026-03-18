@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { GetReportSheetConfigRequestDTO, GetReportSheetConfigResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockReportSheetConfigRepository from './mock-repository'
 
 export interface ReportSheetConfigRepository {
   getReportSheetConfig: (
@@ -36,4 +38,4 @@ const createReportSheetConfigRepository = (): ReportSheetConfigRepository => {
   return { getReportSheetConfig }
 }
 
-export default createReportSheetConfigRepository
+export default isMockEnabled() ? createMockReportSheetConfigRepository : createReportSheetConfigRepository

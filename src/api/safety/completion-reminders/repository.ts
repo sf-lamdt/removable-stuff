@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockCompletionRemindersRepository from './mock-repository'
 import type {
   GetRemindersRequestDTO,
   GetRemindersResponseDTO,
@@ -57,4 +59,4 @@ const createCompletionRemindersRepository = (): CompletionRemindersRepository =>
   return { getReminders, sendReminders }
 }
 
-export default createCompletionRemindersRepository
+export default isMockEnabled() ? createMockCompletionRemindersRepository : createCompletionRemindersRepository

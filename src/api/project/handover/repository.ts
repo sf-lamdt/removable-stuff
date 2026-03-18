@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { HandoverRequestDTO, HandoverResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectHandoverRepository from './mock-repository'
 
 export interface ProjectHandoverRepository {
   handover: (
@@ -38,4 +40,4 @@ const createProjectHandoverRepository = (): ProjectHandoverRepository => {
   return { handover }
 }
 
-export default createProjectHandoverRepository
+export default isMockEnabled() ? createMockProjectHandoverRepository : createProjectHandoverRepository

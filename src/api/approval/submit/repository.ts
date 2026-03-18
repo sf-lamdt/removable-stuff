@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { SubmitApprovalRequestDTO, SubmitApprovalResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockSubmitApprovalRepository from './mock-repository'
 
 export interface SubmitApprovalRepository {
   submit: (
@@ -38,4 +40,4 @@ const createSubmitApprovalRepository = (): SubmitApprovalRepository => {
   return { submit }
 }
 
-export default createSubmitApprovalRepository
+export default isMockEnabled() ? createMockSubmitApprovalRepository : createSubmitApprovalRepository

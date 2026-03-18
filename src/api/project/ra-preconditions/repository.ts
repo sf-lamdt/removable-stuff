@@ -12,6 +12,8 @@ import type {
   SaveRaPreconditionsRequestDTO,
   SaveRaPreconditionsResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockRaPreconditionsRepository from './mock-repository'
 
 export interface RaPreconditionsRepository {
   getPreconditions: (
@@ -66,4 +68,4 @@ const createRaPreconditionsRepository = (): RaPreconditionsRepository => {
   return { getPreconditions, savePreconditions }
 }
 
-export default createRaPreconditionsRepository
+export default isMockEnabled() ? createMockRaPreconditionsRepository : createRaPreconditionsRepository

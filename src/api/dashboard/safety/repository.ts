@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { SafetyDashboardRequestDTO, SafetyDashboardResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockSafetyDashboardRepository from './mock-repository'
 
 export interface SafetyDashboardRepository {
   getSafetyDashboard: (
@@ -36,4 +38,4 @@ const createSafetyDashboardRepository = (): SafetyDashboardRepository => {
   return { getSafetyDashboard }
 }
 
-export default createSafetyDashboardRepository
+export default isMockEnabled() ? createMockSafetyDashboardRepository : createSafetyDashboardRepository

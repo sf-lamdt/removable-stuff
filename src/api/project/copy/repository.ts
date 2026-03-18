@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { CopyProjectResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectCopyRepository from './mock-repository'
 
 export interface ProjectCopyRepository {
   copyProject: (id: string, signal?: AbortSignal) => Promise<CopyProjectResponseDTO>
@@ -32,4 +34,4 @@ const createProjectCopyRepository = (): ProjectCopyRepository => {
   return { copyProject }
 }
 
-export default createProjectCopyRepository
+export default isMockEnabled() ? createMockProjectCopyRepository : createProjectCopyRepository

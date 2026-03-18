@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockAdminUsersRepository from './mock-repository'
 import type {
   GetUsersRequestDTO,
   GetUsersResponseDTO,
@@ -130,4 +132,4 @@ const createAdminUsersRepository = (): AdminUsersRepository => {
   return { getUsers, createUser, updateUser, deactivateUser, importUsersValidate, importUsersConfirm }
 }
 
-export default createAdminUsersRepository
+export default isMockEnabled() ? createMockAdminUsersRepository : createAdminUsersRepository

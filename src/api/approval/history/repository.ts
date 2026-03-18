@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { ApprovalHistoryResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockApprovalHistoryRepository from './mock-repository'
 
 export interface ApprovalHistoryRepository {
   getHistory: (id: string, signal?: AbortSignal) => Promise<ApprovalHistoryResponseDTO>
@@ -32,4 +34,4 @@ const createApprovalHistoryRepository = (): ApprovalHistoryRepository => {
   return { getHistory }
 }
 
-export default createApprovalHistoryRepository
+export default isMockEnabled() ? createMockApprovalHistoryRepository : createApprovalHistoryRepository

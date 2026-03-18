@@ -12,6 +12,8 @@ import type {
   SaveBasicInfoRequestDTO,
   SaveBasicInfoResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockBasicInfoRepository from './mock-repository'
 
 export interface BasicInfoRepository {
   getBasicInfo: (
@@ -66,4 +68,4 @@ const createBasicInfoRepository = (): BasicInfoRepository => {
   return { getBasicInfo, saveBasicInfo }
 }
 
-export default createBasicInfoRepository
+export default isMockEnabled() ? createMockBasicInfoRepository : createBasicInfoRepository

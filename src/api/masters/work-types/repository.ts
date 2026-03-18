@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { GetWorkTypesResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockWorkTypesRepository from './mock-repository'
 
 export interface WorkTypesRepository {
   getWorkTypes: (signal?: AbortSignal) => Promise<GetWorkTypesResponseDTO>
@@ -29,4 +31,4 @@ const createWorkTypesRepository = (): WorkTypesRepository => {
   return { getWorkTypes }
 }
 
-export default createWorkTypesRepository
+export default isMockEnabled() ? createMockWorkTypesRepository : createWorkTypesRepository

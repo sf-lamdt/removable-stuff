@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { CompleteProjectRequestDTO, CompleteProjectResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectCompleteRepository from './mock-repository'
 
 export interface ProjectCompleteRepository {
   completeProject: (
@@ -38,4 +40,4 @@ const createProjectCompleteRepository = (): ProjectCompleteRepository => {
   return { completeProject }
 }
 
-export default createProjectCompleteRepository
+export default isMockEnabled() ? createMockProjectCompleteRepository : createProjectCompleteRepository

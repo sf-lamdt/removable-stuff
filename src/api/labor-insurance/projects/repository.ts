@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockInsuranceProjectsRepository from './mock-repository'
 import type { GetInsuranceProjectsRequestDTO, GetInsuranceProjectsResponseDTO } from './types'
 
 export interface InsuranceProjectsRepository {
@@ -35,4 +37,4 @@ const createInsuranceProjectsRepository = (): InsuranceProjectsRepository => {
   return { getInsuranceProjects }
 }
 
-export default createInsuranceProjectsRepository
+export default isMockEnabled() ? createMockInsuranceProjectsRepository : createInsuranceProjectsRepository

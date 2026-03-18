@@ -12,6 +12,8 @@ import type {
   SaveRaAssessmentRequestDTO,
   SaveRaAssessmentResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockRaAssessmentRepository from './mock-repository'
 
 export interface RaAssessmentRepository {
   getAssessment: (
@@ -66,4 +68,4 @@ const createRaAssessmentRepository = (): RaAssessmentRepository => {
   return { getAssessment, saveAssessment }
 }
 
-export default createRaAssessmentRepository
+export default isMockEnabled() ? createMockRaAssessmentRepository : createRaAssessmentRepository

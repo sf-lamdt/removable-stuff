@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockInsuranceBatchUpdateRepository from './mock-repository'
 import type { BatchUpdateInsuranceRequestDTO, BatchUpdateInsuranceResponseDTO } from './types'
 
 export interface InsuranceBatchUpdateRepository {
@@ -35,4 +37,4 @@ const createInsuranceBatchUpdateRepository = (): InsuranceBatchUpdateRepository 
   return { batchUpdate }
 }
 
-export default createInsuranceBatchUpdateRepository
+export default isMockEnabled() ? createMockInsuranceBatchUpdateRepository : createInsuranceBatchUpdateRepository

@@ -17,6 +17,8 @@ import type {
   Stage2ApproveResponseDTO,
   Stage2RejectResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockDeleteRequestRepository from './mock-repository'
 
 export interface DeleteRequestRepository {
   requestDelete: (
@@ -122,4 +124,4 @@ const createDeleteRequestRepository = (): DeleteRequestRepository => {
   return { requestDelete, approveStage1, rejectStage1, approveStage2, rejectStage2 }
 }
 
-export default createDeleteRequestRepository
+export default isMockEnabled() ? createMockDeleteRequestRepository : createDeleteRequestRepository

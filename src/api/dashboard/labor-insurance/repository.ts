@@ -11,6 +11,8 @@ import type {
   LaborInsuranceDashboardRequestDTO,
   LaborInsuranceDashboardResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockLaborInsuranceDashboardRepository from './mock-repository'
 
 export interface LaborInsuranceDashboardRepository {
   getLaborInsuranceDashboard: (
@@ -39,4 +41,4 @@ const createLaborInsuranceDashboardRepository = (): LaborInsuranceDashboardRepos
   return { getLaborInsuranceDashboard }
 }
 
-export default createLaborInsuranceDashboardRepository
+export default isMockEnabled() ? createMockLaborInsuranceDashboardRepository : createLaborInsuranceDashboardRepository

@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { ProjectOverviewResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectOverviewRepository from './mock-repository'
 
 export interface ProjectOverviewRepository {
   getOverview: (id: string, signal?: AbortSignal) => Promise<ProjectOverviewResponseDTO>
@@ -32,4 +34,4 @@ const createProjectOverviewRepository = (): ProjectOverviewRepository => {
   return { getOverview }
 }
 
-export default createProjectOverviewRepository
+export default isMockEnabled() ? createMockProjectOverviewRepository : createProjectOverviewRepository

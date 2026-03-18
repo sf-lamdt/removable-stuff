@@ -12,6 +12,8 @@ import type {
   SaveScheduleRequestDTO,
   SaveScheduleResponseDTO
 } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockScheduleRepository from './mock-repository'
 
 export interface ScheduleRepository {
   getSchedule: (id: string, v: number, signal?: AbortSignal) => Promise<GetScheduleResponseDTO>
@@ -62,4 +64,4 @@ const createScheduleRepository = (): ScheduleRepository => {
   return { getSchedule, saveSchedule }
 }
 
-export default createScheduleRepository
+export default isMockEnabled() ? createMockScheduleRepository : createScheduleRepository

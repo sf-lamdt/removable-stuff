@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockBatchReportRepository from './mock-repository'
 import type { GetBatchReportRequestDTO, GetBatchReportResponseDTO } from './types'
 
 export interface BatchReportRepository {
@@ -35,4 +37,4 @@ const createBatchReportRepository = (): BatchReportRepository => {
   return { getBatchReport }
 }
 
-export default createBatchReportRepository
+export default isMockEnabled() ? createMockBatchReportRepository : createBatchReportRepository

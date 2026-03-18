@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { SearchUsersRequestDTO, SearchUsersResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockMasterUsersRepository from './mock-repository'
 
 export interface MasterUsersRepository {
   searchUsers: (
@@ -36,4 +38,4 @@ const createMasterUsersRepository = (): MasterUsersRepository => {
   return { searchUsers }
 }
 
-export default createMasterUsersRepository
+export default isMockEnabled() ? createMockMasterUsersRepository : createMasterUsersRepository

@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockAdminSettingsRepository from './mock-repository'
 import type {
   GetSettingsResponseDTO,
   UpdateSettingsRequestDTO,
@@ -60,4 +62,4 @@ const createAdminSettingsRepository = (): AdminSettingsRepository => {
   return { getSettings, updateSettings, testEmail }
 }
 
-export default createAdminSettingsRepository
+export default isMockEnabled() ? createMockAdminSettingsRepository : createAdminSettingsRepository

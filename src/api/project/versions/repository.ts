@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { VersionListResponseDTO, CreateVersionResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectVersionsRepository from './mock-repository'
 
 export interface ProjectVersionsRepository {
   getVersions: (id: string, signal?: AbortSignal) => Promise<VersionListResponseDTO>
@@ -46,4 +48,4 @@ const createProjectVersionsRepository = (): ProjectVersionsRepository => {
   return { getVersions, createVersion }
 }
 
-export default createProjectVersionsRepository
+export default isMockEnabled() ? createMockProjectVersionsRepository : createProjectVersionsRepository

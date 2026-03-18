@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockRaMastersRepository from './mock-repository'
 import type { GetRaMastersRequestDTO, GetRaMastersResponseDTO } from './types'
 
 export interface RaMastersRepository {
@@ -35,4 +37,4 @@ const createRaMastersRepository = (): RaMastersRepository => {
   return { getRaMasters }
 }
 
-export default createRaMastersRepository
+export default isMockEnabled() ? createMockRaMastersRepository : createRaMastersRepository

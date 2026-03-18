@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectDeleteRepository from './mock-repository'
 
 export interface ProjectDeleteRepository {
   deleteDraft: (id: string, signal?: AbortSignal) => Promise<void>
@@ -26,4 +28,4 @@ const createProjectDeleteRepository = (): ProjectDeleteRepository => {
   return { deleteDraft }
 }
 
-export default createProjectDeleteRepository
+export default isMockEnabled() ? createMockProjectDeleteRepository : createProjectDeleteRepository

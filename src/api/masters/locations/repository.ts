@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { SearchLocationsRequestDTO, SearchLocationsResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockLocationsRepository from './mock-repository'
 
 export interface LocationsRepository {
   searchLocations: (
@@ -36,4 +38,4 @@ const createLocationsRepository = (): LocationsRepository => {
   return { searchLocations }
 }
 
-export default createLocationsRepository
+export default isMockEnabled() ? createMockLocationsRepository : createLocationsRepository

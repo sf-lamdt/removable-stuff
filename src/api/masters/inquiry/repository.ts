@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { GetMasterInquiryRequestDTO, GetMasterInquiryResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockMasterInquiryRepository from './mock-repository'
 
 export interface MasterInquiryRepository {
   getMasterInquiry: (
@@ -36,4 +38,4 @@ const createMasterInquiryRepository = (): MasterInquiryRepository => {
   return { getMasterInquiry }
 }
 
-export default createMasterInquiryRepository
+export default isMockEnabled() ? createMockMasterInquiryRepository : createMasterInquiryRepository

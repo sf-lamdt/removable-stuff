@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { ProjectDashboardRequestDTO, ProjectDashboardResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectDashboardRepository from './mock-repository'
 
 export interface ProjectDashboardRepository {
   getProjectDashboard: (
@@ -36,4 +38,4 @@ const createProjectDashboardRepository = (): ProjectDashboardRepository => {
   return { getProjectDashboard }
 }
 
-export default createProjectDashboardRepository
+export default isMockEnabled() ? createMockProjectDashboardRepository : createProjectDashboardRepository

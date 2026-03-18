@@ -7,6 +7,8 @@
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockAdminTemplatesRepository from './mock-repository'
 import type { UploadTemplateResponseDTO } from './types'
 
 export interface AdminTemplatesRepository {
@@ -54,4 +56,4 @@ const createAdminTemplatesRepository = (): AdminTemplatesRepository => {
   return { uploadExportTemplate, uploadImportTemplate }
 }
 
-export default createAdminTemplatesRepository
+export default isMockEnabled() ? createMockAdminTemplatesRepository : createAdminTemplatesRepository

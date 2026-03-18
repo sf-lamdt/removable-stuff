@@ -33,4 +33,7 @@ const createSsoRepository = (): SsoRepository => {
   return { ssoLogin }
 }
 
-export default createSsoRepository
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockSsoRepository from './mock-repository'
+
+export default isMockEnabled() ? createMockSsoRepository : createSsoRepository

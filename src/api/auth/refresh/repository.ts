@@ -33,4 +33,7 @@ const createRefreshRepository = (): RefreshRepository => {
   return { refresh }
 }
 
-export default createRefreshRepository
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockRefreshRepository from './mock-repository'
+
+export default isMockEnabled() ? createMockRefreshRepository : createRefreshRepository

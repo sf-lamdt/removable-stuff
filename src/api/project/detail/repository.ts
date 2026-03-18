@@ -8,6 +8,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { GetProjectDetailRequestDTO, ProjectDetailResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectDetailRepository from './mock-repository'
 
 export interface ProjectDetailRepository {
   getDetail: (
@@ -38,4 +40,4 @@ const createProjectDetailRepository = (): ProjectDetailRepository => {
   return { getDetail }
 }
 
-export default createProjectDetailRepository
+export default isMockEnabled() ? createMockProjectDetailRepository : createProjectDetailRepository
