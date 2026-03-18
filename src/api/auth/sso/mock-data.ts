@@ -6,7 +6,7 @@ export const mockSsoLoginSO: SsoLoginResponseDTO = {
   accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.so-mock-access-token',
   refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.so-mock-refresh-token',
   tokenType: 'Bearer',
-  expiresIn: 3600,
+  expiresIn: 1800,
   user: {
     userId: 'USR-SO-001',
     email: 'tanaka@meiji-denki.co.jp',
@@ -15,14 +15,14 @@ export const mockSsoLoginSO: SsoLoginResponseDTO = {
     deptCode: 'SEC01',
     deptName: '工事安全推進課',
   },
-  redirectUrl: '/dashboard',
+  redirectUrl: '/dashboard/safety',
 }
 
 export const mockSsoLoginCPIC: SsoLoginResponseDTO = {
   accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.cpic-mock-access-token',
   refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.cpic-mock-refresh-token',
   tokenType: 'Bearer',
-  expiresIn: 3600,
+  expiresIn: 1800,
   user: {
     userId: 'USR-CPIC-001',
     email: 'suzuki@meiji-denki.co.jp',
@@ -38,7 +38,7 @@ export const mockSsoLoginCM: SsoLoginResponseDTO = {
   accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.cm-mock-access-token',
   refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.cm-mock-refresh-token',
   tokenType: 'Bearer',
-  expiresIn: 3600,
+  expiresIn: 1800,
   user: {
     userId: 'USR-CM-001',
     email: 'yamamoto@meiji-denki.co.jp',
@@ -54,7 +54,7 @@ export const mockSsoLoginADMIN: SsoLoginResponseDTO = {
   accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.admin-mock-access-token',
   refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.admin-mock-refresh-token',
   tokenType: 'Bearer',
-  expiresIn: 3600,
+  expiresIn: 1800,
   user: {
     userId: 'USR-ADMIN-001',
     email: 'sato@meiji-denki.co.jp',
@@ -63,14 +63,14 @@ export const mockSsoLoginADMIN: SsoLoginResponseDTO = {
     deptCode: 'IT01',
     deptName: '情報システム部',
   },
-  redirectUrl: '/admin/dashboard',
+  redirectUrl: '/admin',
 }
 
 export const mockSsoLoginGA: SsoLoginResponseDTO = {
   accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.ga-mock-access-token',
   refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.ga-mock-refresh-token',
   tokenType: 'Bearer',
-  expiresIn: 3600,
+  expiresIn: 1800,
   user: {
     userId: 'USR-GA-001',
     email: 'watanabe@meiji-denki.co.jp',
@@ -79,14 +79,14 @@ export const mockSsoLoginGA: SsoLoginResponseDTO = {
     deptCode: 'GA01',
     deptName: '総務課',
   },
-  redirectUrl: '/dashboard',
+  redirectUrl: '/dashboard/labor-insurance',
 }
 
 export const mockSsoLoginAPPROVER: SsoLoginResponseDTO = {
   accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.approver-mock-access-token',
   refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.approver-mock-refresh-token',
   tokenType: 'Bearer',
-  expiresIn: 3600,
+  expiresIn: 1800,
   user: {
     userId: 'USR-APR-001',
     email: 'nakamura@meiji-denki.co.jp',
