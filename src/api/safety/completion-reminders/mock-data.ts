@@ -1,0 +1,90 @@
+import type {
+  GetRemindersResponseDTO,
+  SendRemindersResponseDTO,
+} from './types'
+
+export const mockGetRemindersResponse: GetRemindersResponseDTO = {
+  items: [
+    {
+      projectId: 'PRJ-2024-0021',
+      projectCode: 'PRJ-2024-0021',
+      projectName: '横浜市庁舎電気設備改修工事',
+      cmName: '遠藤 康弘',
+      projectEndDate: '2025-01-31',
+      daysOverdue: 90,
+      cpicDeptName: '東京本部 電気工事部',
+      status: 'APPROVED',
+    },
+    {
+      projectId: 'PRJ-2024-0025',
+      projectCode: 'PRJ-2024-0025',
+      projectName: '名古屋駅前ビル受変電設備工事',
+      cmName: '高田 純一',
+      projectEndDate: '2024-12-31',
+      daysOverdue: 120,
+      cpicDeptName: '名古屋本部 設備工事部',
+      status: 'APPROVED',
+    },
+    {
+      projectId: 'PRJ-2024-0030',
+      projectCode: 'PRJ-2024-0030',
+      projectName: '大阪中央卸売市場照明更新工事',
+      cmName: '伊藤 大輔',
+      projectEndDate: '2025-02-28',
+      daysOverdue: 60,
+      cpicDeptName: '大阪本部 電気工事部',
+      status: 'APPROVED',
+    },
+    {
+      projectId: 'PRJ-2024-0033',
+      projectCode: 'PRJ-2024-0033',
+      projectName: '福岡空港ターミナル電力供給工事',
+      cmName: '清水 剛',
+      projectEndDate: '2025-03-15',
+      daysOverdue: 45,
+      cpicDeptName: '九州支部 電気工事部',
+      status: 'APPROVED',
+    },
+    {
+      projectId: 'PRJ-2024-0036',
+      projectCode: 'PRJ-2024-0036',
+      projectName: '札幌地下街配電盤更新工事',
+      cmName: '岡田 正',
+      projectEndDate: '2024-11-30',
+      daysOverdue: 150,
+      cpicDeptName: '北海道支部 設備工事部',
+      status: 'APPROVED',
+    },
+    {
+      projectId: 'PRJ-2024-0040',
+      projectCode: 'PRJ-2024-0040',
+      projectName: '仙台駅東口ビル動力設備工事',
+      cmName: '西村 誠一',
+      projectEndDate: '2025-03-31',
+      daysOverdue: 30,
+      cpicDeptName: '東北支部 電気工事部',
+      status: 'APPROVED',
+    },
+    {
+      projectId: 'PRJ-2024-0042',
+      projectCode: 'PRJ-2024-0042',
+      projectName: '広島工場非常用発電機設置工事',
+      cmName: '石田 光一',
+      projectEndDate: '2025-01-15',
+      daysOverdue: 105,
+      cpicDeptName: '中国支部 設備工事部',
+      status: 'APPROVED',
+    },
+  ],
+  meta: {
+    page: 1,
+    pageSize: 10,
+    totalItems: 7,
+    totalPages: 1,
+  },
+}
+
+export const mockSendRemindersResponse: SendRemindersResponseDTO = {
+  sentCount: 3,
+  projectIds: ['PRJ-2024-0021', 'PRJ-2024-0030', 'PRJ-2024-0040'],
+}

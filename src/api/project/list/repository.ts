@@ -9,6 +9,8 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { ProjectListRequestDTO, ProjectListResponseDTO } from './types'
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockProjectListRepository from './mock-repository'
 
 function buildQueryParams(params: ProjectListRequestDTO): Record<string, string> {
   const queryParams: Record<string, string> = {}
@@ -87,4 +89,4 @@ const createProjectListRepository = (): ProjectListRepository => {
   return { fetchProjects }
 }
 
-export default createProjectListRepository
+export default isMockEnabled() ? createMockProjectListRepository : createProjectListRepository
