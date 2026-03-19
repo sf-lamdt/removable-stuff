@@ -521,145 +521,11 @@ const getStatusColor = (_status: string): string => {
 </style>
 ```
 
-### 7. Generate the registries file
-
-Create a registries file at `view/{feature}_registries.ts` that contains the PatternRegistry for this screen:
-
-```typescript
-/**
- * PatternRegistry for {screen_code} — {screen_name}
- * Generated from Figma annotations on {date}
- *
- * Maps delegated SDD IDs → Vue component metadata
- */
-
-export interface PatternProp {
-  name: string           // Vue prop name (camelCase)
-  type: string           // TypeScript type
-  default?: string       // default value expression, or undefined if required
-}
-
-export interface PatternEmit {
-  name: string           // event name
-  payload?: string       // TypeScript type of payload, or undefined for void
-}
-
-export interface PatternSpec {
-  sddId: string          // SDD identifier (e.g., 'P-03-01')
-  sddName: string        // Human-readable name from SDD
-  componentName: string  // Vue component name — NO SDD ID prefix
-  fileName: string       // File name in src/common/components/{module}/ directory
-  props: PatternProp[]   // Props derived from child SDD interface
-  emits: PatternEmit[]   // Events emitted by this component
-  elementMappings: Record<string, string>  // parent_id -> child_id from annotation
-}
-
-export const PATTERN_REGISTRY: Record<string, PatternSpec> = {
-  // Populated per screen — example:
-  // 'P-03-01': { sddId: 'P-03-01', componentName: 'SearchPanel', ... }
-}
-```
-
-### 8. Generate placeholder component stubs
-
-For each entry in the **PatternRegistry**, generate a stub component file at `src/common/components/{module}/{componentName}.vue` using the registry's `fileName` field. Components are **always** placed in the common folder because they will be used by multiple screens (e.g., `DeleteConfirmDialog` is triggered from SC-02-01, SC-03-01, and SC-03-08; `ProjectOverviewModal` is triggered from SC-02-01 and SC-03-01).
-
-```vue
-<template>
-  <!-- Pattern: {sddId} — {sddName} -->
-  <!-- Resolved via PatternRegistry['{sddId}'] -->
-  <!-- Element mappings from parent: {list of parent_id -> child_id} -->
-  <div>
-    <!-- TODO: Implement {sddId} elements -->
-    <!-- Each element below should have screen-definition-document-id="{sddId}" -->
-    <!-- and screen-component-id="{element_id}" matching its annotation -->
-    <!-- Elements expected: -->
-    <!-- {child_element_1}: {type} — {label} -->
-    <!-- {child_element_2}: {type} — {label} -->
-  </div>
-</template>
-
-<script setup lang="ts">
-/**
- * {componentName} — placeholder for {sddId}
- * Resolved from PatternRegistry['{sddId}']
- * Parent SDD: {Parent-SDD}
- *
- * TODO: Implement all elements from {sddId} spec
- */
-
-interface Props {
-  propName: PropType
-  // ...
-}
-
-defineProps<Props>()
-
-const emit = defineEmits<{
-  eventName: [payload: PayloadType]
-  // ...
-}>()
-</script>
-```
-
-**Component name rule:** Use `componentName` from the PatternRegistry directly. Examples:
-- `SearchPanel.vue` (not `P0301SearchPanel.vue`)
-- `DataTablePagination.vue` (not `P0806Pagination.vue`)
-- `ProjectOverviewModal.vue` (not `DL0301OverviewModal.vue`)
-- `DeleteConfirmDialog.vue` (not `DL0303DeleteConfirm.vue`)
-
-### 9. Generate the component_id mapping file
-
-Create a mapping file at `view/{feature}_cid_map.ts`:
-
-```typescript
-/**
- * Component ID mapping for {screen_code}
- * Generated from Figma annotations on {date}
- *
- * Every annotated UI element in the view has two attributes:
- *   screen-definition-document-id  — the SDD that defines this element
- *   screen-component-id            — the element's ID within that SDD
- *
- * All IDs come directly from Figma annotations. No fabricated IDs.
- */
-
-export const CID_MAP = {
-  // Zone A — Page Header
-  // Annotation: "SC-03-01 page_title"
-  page_title: { sdd: 'SC-03-01', element: 'page_title', type: 'Text', label: '工事一覧' },
-  // Annotation: "SC-03-01 btn_create"
-  btn_create: { sdd: 'SC-03-01', element: 'btn_create', type: 'Button', label: '＋ 新規作成' },
-
-  // Zone B — Search Panel (delegated to P-03-01 → SearchPanel)
-  // Child annotations: "P-03-01 project_code", "P-03-01 project_name", etc.
-  // These are inside the SearchPanel component
-
-  // Zone C — Result Header
-  // Annotation: "SC-03-01 result_count"
-  result_count: { sdd: 'SC-03-01', element: 'result_count', type: 'Text', label: '検索結果: XX件' },
-
-  // Zone D — Data Table
-  // Annotation: "SC-03-01 col_project_code"
-  col_project_code: { sdd: 'SC-03-01', element: 'col_project_code', type: 'Column', label: '工事コード' },
-  // Annotation: "SC-03-01 col_project_name"
-  col_project_name: { sdd: 'SC-03-01', element: 'col_project_name', type: 'Column', label: '工事名称' },
-  // Annotation: "SC-03-01 col_customer_name"
-  col_customer_name: { sdd: 'SC-03-01', element: 'col_customer_name', type: 'Column', label: '客先' },
-  // Annotation: "SC-03-01 col_status"
-  col_status: { sdd: 'SC-03-01', element: 'col_status', type: 'Badge', label: 'ステータス' },
-  // Annotation: "SC-03-01 col_actions"
-  col_actions: { sdd: 'SC-03-01', element: 'col_actions', type: 'ActionColumn', label: '操作' },
-} as const
-
-export type ComponentId = keyof typeof CID_MAP
-```
-
-### 10. Register the route
+### 7. Register the route
 
 Add a route entry for the new screen so it is accessible in the application.
 
-#### 10a. Add ROUTE_NAMES entry (if missing)
+#### 7a. Add ROUTE_NAMES entry (if missing)
 
 Check `src/common/const/routes.ts` for an existing `ROUTE_NAMES` entry matching the SDD screen code (e.g., `SC_03_01`). If it does not exist, add one following the existing pattern:
 
@@ -667,7 +533,7 @@ Check `src/common/const/routes.ts` for an existing `ROUTE_NAMES` entry matching 
 SC_XX_YY: 'sc-xx-yy', // {Screen Name from SDD}
 ```
 
-#### 10b. Add route record
+#### 7b. Add route record
 
 Identify the correct route file under `src/router/routes/` based on the module (e.g., `project.route.ts` for project screens). If no route file exists for the module, create one at `src/router/routes/{module}.route.ts` and register it in `src/router/main.route.ts`.
 
@@ -696,7 +562,7 @@ Add a route record following the existing pattern:
 - Breadcrumbs should reflect the navigation hierarchy from the SDD
 - If the route file is new, import and spread it into `mainRoutes` children in `src/router/main.route.ts`
 
-### 11. Present summary to the user
+### 8. Present summary to the user
 
 ```
 ## Skeleton UI Generated: {screen_code} — {screen_name}
@@ -709,11 +575,8 @@ Add a route record following the existing pattern:
 
 | # | File | Description |
 |---|------|-------------|
-| 1 | `src/modules/{path}/{Feature}View.vue` | Main skeleton view |
-| 2 | `src/common/components/{module}/SearchPanel.vue` | Pattern: P-03-01 (search) |
-| 3 | `src/common/components/{module}/DataTablePagination.vue` | Pattern: P-08-06 (pagination) |
-| 4 | `src/modules/{path}/{feature}_registries.ts` | PatternRegistry |
-| 5 | `src/modules/{path}/{feature}_cid_map.ts` | Component ID mapping |
+| 1 | `src/modules/{path}/{Feature}View.vue` | Main skeleton view (with inline component IDs) |
+| 2 | `src/common/components/{module}/{ComponentName}.vue` | Placeholder stub per delegated pattern |
 
 ### Route
 
@@ -722,14 +585,12 @@ Add a route record following the existing pattern:
 | `src/common/const/routes.ts` | Added `SC_XX_YY` route name (if new) |
 | `src/router/routes/{module}.route.ts` | Added route record for `SC-XX-YY` |
 
-### Registries
+### Delegated Patterns
 
-**PatternRegistry:** {M} delegated patterns registered
-
-| # | SDD ID | Component Name | File | Props | Emits |
-|---|--------|----------------|------|-------|-------|
-| 1 | P-03-01 | `SearchPanel` | `SearchPanel.vue` | defaultState, parentScreen | search, clear |
-| 2 | P-08-06 | `DataTablePagination` | `DataTablePagination.vue` | total, page, pageSize, pageSizeOptions | update:page, update:page-size |
+| # | SDD ID | Component Name | Props | Emits |
+|---|--------|----------------|-------|-------|
+| 1 | P-03-01 | `SearchPanel` | defaultState, parentScreen | search, clear |
+| 2 | P-08-06 | `DataTablePagination` | total, page, pageSize, pageSizeOptions | update:page, update:page-size |
 
 ### Element Coverage
 
