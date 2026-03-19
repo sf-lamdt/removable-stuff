@@ -160,7 +160,7 @@ interface PatternSpec {
   sddId: string          // SDD identifier (e.g., 'P-03-01')
   sddName: string        // Human-readable name from SDD
   componentName: string  // Vue component name — NO SDD ID prefix
-  fileName: string       // File name in components/ directory
+  fileName: string       // File name in src/common/components/{module}/ directory
   props: PatternProp[]   // Props derived from child SDD interface
   emits: PatternEmit[]   // Events emitted by this component
   elementMappings: Record<string, string>  // parent_id -> child_id from annotation
@@ -423,11 +423,11 @@ The `<script setup>` block MUST follow this exact section order. **Domain state 
 
 import { ref, computed } from 'vue'
 
-// Pattern components — names from PatternRegistry (no SDD ID prefix)
-import SearchPanel from './components/SearchPanel.vue'              // P-03-01 — 工事検索パターン
-import DataTablePagination from './components/DataTablePagination.vue'  // P-08-06 — データテーブル
-import ProjectOverviewModal from './components/ProjectOverviewModal.vue' // DL-03-01 — 工事概要モーダル
-import DeleteConfirmDialog from './components/DeleteConfirmDialog.vue'   // DL-03-03 — 削除確認
+// Pattern components — from common folder (shared across multiple screens)
+import SearchPanel from '@/common/components/{module}/SearchPanel.vue'              // P-03-01 — 工事検索パターン
+import DataTablePagination from '@/common/components/{module}/DataTablePagination.vue'  // P-08-06 — データテーブル
+import ProjectOverviewModal from '@/common/components/{module}/ProjectOverviewModal.vue' // DL-03-01 — 工事概要モーダル
+import DeleteConfirmDialog from '@/common/components/{module}/DeleteConfirmDialog.vue'   // DL-03-03 — 削除確認
 
 // ==================== Domain state (from store) ====================
 // TODO: Replace these placeholder refs with storeToRefs(useProjectListStore())
@@ -548,7 +548,7 @@ export interface PatternSpec {
   sddId: string          // SDD identifier (e.g., 'P-03-01')
   sddName: string        // Human-readable name from SDD
   componentName: string  // Vue component name — NO SDD ID prefix
-  fileName: string       // File name in components/ directory
+  fileName: string       // File name in src/common/components/{module}/ directory
   props: PatternProp[]   // Props derived from child SDD interface
   emits: PatternEmit[]   // Events emitted by this component
   elementMappings: Record<string, string>  // parent_id -> child_id from annotation
@@ -562,7 +562,7 @@ export const PATTERN_REGISTRY: Record<string, PatternSpec> = {
 
 ### 8. Generate placeholder component stubs
 
-For each entry in the **PatternRegistry**, generate a stub component file at `view/components/{componentName}.vue` using the registry's `fileName` field:
+For each entry in the **PatternRegistry**, generate a stub component file at `src/common/components/{module}/{componentName}.vue` using the registry's `fileName` field. Components are **always** placed in the common folder because they will be used by multiple screens (e.g., `DeleteConfirmDialog` is triggered from SC-02-01, SC-03-01, and SC-03-08; `ProjectOverviewModal` is triggered from SC-02-01 and SC-03-01).
 
 ```vue
 <template>
@@ -710,8 +710,8 @@ Add a route record following the existing pattern:
 | # | File | Description |
 |---|------|-------------|
 | 1 | `src/modules/{path}/{Feature}View.vue` | Main skeleton view |
-| 2 | `src/modules/{path}/components/SearchPanel.vue` | Pattern: P-03-01 (search) |
-| 3 | `src/modules/{path}/components/DataTablePagination.vue` | Pattern: P-08-06 (pagination) |
+| 2 | `src/common/components/{module}/SearchPanel.vue` | Pattern: P-03-01 (search) |
+| 3 | `src/common/components/{module}/DataTablePagination.vue` | Pattern: P-08-06 (pagination) |
 | 4 | `src/modules/{path}/{feature}_registries.ts` | PatternRegistry |
 | 5 | `src/modules/{path}/{feature}_cid_map.ts` | Component ID mapping |
 
@@ -756,6 +756,7 @@ Add a route record following the existing pattern:
 - **Two attributes, always together.** When an element is annotated, it always gets BOTH `screen-definition-document-id` AND `screen-component-id`. Never one without the other.
 
 ### Component rules
+- **Always place components in `src/common/components/{module}/`.** Delegated pattern components (dialogs, search panels, pagination, modals) are always shared across multiple screens. For example, `DeleteConfirmDialog` is used by SC-02-01, SC-03-01, and SC-03-08; `ProjectOverviewModal` is used by SC-02-01 and SC-03-01. **Never** place them in `view/components/` — always use the common folder.
 - **Use the PatternRegistry** to resolve delegated SDDs to Vue components. Component names are descriptive (derived from SDD purpose), **never** prefixed with the SDD ID.
 - **Delegated patterns become placeholders.** Do NOT try to fully implement child SDD components — generate a stub with TODO comments listing the expected elements.
 - **Follow project architecture.** Use `<script setup lang="ts">`, Vuetify components, the standard folder structure.

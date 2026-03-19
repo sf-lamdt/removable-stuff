@@ -448,6 +448,7 @@ async function fetchItems() {
 - **AbortController** — every async action must use `getSignal()` from `useAbortController()`. Expose `abort()` in the return
 - **No UI state** — the store NEVER contains modal visibility, dialog props, selected items for UI interactions. Those live exclusively in the view
 - **No template concerns** — the store does not import Vue components, does not reference template refs, does not emit events
+- **No cross-store imports** — a controller store MUST NEVER import or reference another Pinia store (e.g., never `useUserStore()`, `useDashboardController()`, etc. inside the controller). If data from another domain is needed, get it through shared utilities (`src/common/composables/`, `src/common/helpers/`) or use cases — never by coupling stores together. This keeps each controller independently testable and prevents circular dependency chains
 
 ### State mirroring rules
 - **Exact name match** — every ref name in the store must exactly match the corresponding ref name in the view's domain state section
@@ -463,6 +464,7 @@ async function fetchItems() {
 
 ### Dependency injection rules
 - **Default wiring** — the store creates its own repository and usecase internally using factory functions
+- **Only shared utils & usecases** — the store may import from `src/common/composables/`, `src/common/helpers/`, `src/common/const/`, and its own module's `usecases/` and `entities/`. It MUST NOT import from other stores (`src/stores/`, other module controllers). If RBAC or user data is needed, pass it in via the view or receive it through a shared composable/utility — never by reaching into another store
 - **Test override** — export a `createXxxControllerWithDeps` factory that accepts injected dependencies for unit testing
 - **Module barrel** — the controller store and factory must be exported from the module's `index.ts`
 
