@@ -193,7 +193,37 @@ For dev/demo login bypasses, follow the existing pattern in `auth/login/controll
 - Set Pinia store + localStorage directly
 - Include all role variants for testing
 
-### 10. Field Naming
+### 10. Mock Signature Must Match Real API
+
+Mock repository methods **must have the exact same function signature** as the real repository methods (same parameters and return type). Additionally, the request payload must be logged to the console for debugging.
+
+```typescript
+// WRONG — signature mismatch, no logging
+const createMockProjectListRepository = (): ProjectListRepository => ({
+  fetchProjects: async () => {
+    await mockDelay()
+    // TODO: MOCK
+    return mockProjectListResponse
+  },
+})
+
+// RIGHT — same signature as real repository, payload logged
+const createMockProjectListRepository = (): ProjectListRepository => ({
+  fetchProjects: async (params: ProjectListRequestDTO, signal?: AbortSignal) => {
+    console.log('[MOCK] fetchProjects params:', params)
+    await mockDelay()
+    // TODO: MOCK
+    return mockProjectListResponse
+  },
+})
+```
+
+**Key points:**
+- Accept all parameters the real method accepts (request DTO, AbortSignal, etc.)
+- Log the request payload with `console.log('[MOCK] {methodName} params:', params)` so developers can verify what the UI is sending
+- This ensures switching from mock to real implementation requires no caller-side changes
+
+### 11. Field Naming
 
 - Mock data field names must match the **DTO** field names (camelCase as returned by API)
 - Entity mapping happens in the repository layer, not in mock data
@@ -212,4 +242,6 @@ For dev/demo login bypasses, follow the existing pattern in `auth/login/controll
 - [ ] File is labeled DEV ONLY
 - [ ] Mock return values have `// TODO: MOCK` comment
 - [ ] API_URLS keys match document IDs (e.g. `API_10_01`)
+- [ ] Mock method signatures match real repository signatures exactly
+- [ ] Request payload is logged with `console.log('[MOCK] ...')`
 - [ ] Field names match DTO contract
