@@ -1,9 +1,5 @@
-/**
- * REPOSITORY
- *
- * Returns DTO - usecase handles mapping to domain.
- */
-
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockScheduleRepository from './mock-repository'
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
@@ -12,52 +8,35 @@ import type {
   SaveScheduleRequestDTO,
   SaveScheduleResponseDTO
 } from './types'
-import { isMockEnabled } from '@/common/utils/mock'
-import createMockScheduleRepository from './mock-repository'
 
 export interface ScheduleRepository {
-  getSchedule: (id: string, v: number, signal?: AbortSignal) => Promise<GetScheduleResponseDTO>
-  saveSchedule: (
-    id: string,
-    v: number,
-    requestDTO: SaveScheduleRequestDTO,
-    signal?: AbortSignal
-  ) => Promise<SaveScheduleResponseDTO>
+  getSchedule: (id: string, v: number) => Promise<GetScheduleResponseDTO>
+  saveSchedule: (id: string, v: number, data: SaveScheduleRequestDTO) => Promise<SaveScheduleResponseDTO>
 }
 
 const createScheduleRepository = (): ScheduleRepository => {
   const client = new BaseHttpClient()
 
-  const buildPath = (id: string, v: number) =>
-    API_URLS.PROJECT_SCHEDULE.replace(':id', id).replace(':v', v.toString())
+  const getSchedule = async (id: string, v: number): Promise<GetScheduleResponseDTO> => {
+    // TODO: MOCK
+    return (await import('./mock-repository')).default().getSchedule(id, v)
 
-  const getSchedule = async (
-    id: string,
-    v: number,
-    signal?: AbortSignal
-  ): Promise<GetScheduleResponseDTO> => {
     const response = await client.request<GetScheduleResponseDTO>({
       method: HttpMethod.GET,
-      path: buildPath(id, v),
-      signal
+      path: API_URLS.PROJECT_SCHEDULE.replace(':id', id).replace(':v', String(v))
     })
-
     return response.data
   }
 
-  const saveSchedule = async (
-    id: string,
-    v: number,
-    requestDTO: SaveScheduleRequestDTO,
-    signal?: AbortSignal
-  ): Promise<SaveScheduleResponseDTO> => {
+  const saveSchedule = async (id: string, v: number, body: SaveScheduleRequestDTO): Promise<SaveScheduleResponseDTO> => {
+    // TODO: MOCK
+    return (await import('./mock-repository')).default().saveSchedule(id, v, body)
+
     const response = await client.request<SaveScheduleResponseDTO>({
       method: HttpMethod.PUT,
-      path: buildPath(id, v),
-      data: requestDTO,
-      signal
+      path: API_URLS.PROJECT_SCHEDULE.replace(':id', id).replace(':v', String(v)),
+      data: body
     })
-
     return response.data
   }
 

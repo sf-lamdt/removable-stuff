@@ -1,15 +1,19 @@
+/**
+ * DEV ONLY -- Mock repository for ra-assessment.
+ * REMOVE or tree-shake before production deployment.
+ */
 import { mockDelay } from '@/common/utils/mock'
 import type { RaAssessmentRepository } from './repository'
-import { mockGetRaAssessment, mockSaveRaAssessment } from './mock-data'
+import { mockGetRaAssessmentData, mockSaveRaAssessmentData } from './mock-data'
 
 const createMockRaAssessmentRepository = (): RaAssessmentRepository => ({
-  getAssessment: async () => {
+  getRaAssessment: async (_id, _v) => {
     await mockDelay()
-    return mockGetRaAssessment
+    return mockGetRaAssessmentData
   },
-  saveAssessment: async () => {
+  saveRaAssessment: async (_id, _v, _body) => {
     await mockDelay()
-    return mockSaveRaAssessment
+    return mockSaveRaAssessmentData
   },
 })
 

@@ -1,86 +1,93 @@
+/**
+ * DEV ONLY -- Mock data for contractors.
+ * REMOVE or tree-shake before production deployment.
+ */
 import type { SearchContractorsResponseDTO } from './types'
 
-export const mockSearchContractorsResponse: SearchContractorsResponseDTO = {
+export const mockContractorsData: SearchContractorsResponseDTO = { // TODO: MOCK
   items: [
     {
-      contractorId: 'cont-001',
-      contractorCode: 'K-2001',
-      companyName: '株式会社山本電気工事',
-      workLocationFactory: '本社工場',
-      workLocationAddress: '東京都大田区蒲田5-13-23',
+      contractor_id: 'uuid-cont-001',
+      contractor_code: 'YDK001',
+      company_name: '山田電気工業株式会社',
+      work_location_factory: '名古屋工場',
+      work_location_address: '愛知県名古屋市中村区太閤1-1-1',
       contacts: [
         {
-          contactId: 'kc-001',
-          contactName: '山本 正義',
-          contactTel: '03-3731-2001',
-        },
-        {
-          contactId: 'kc-002',
-          contactName: '上田 孝',
-          contactTel: '03-3731-2002',
-        },
-      ],
+          contact_id: 'CC-0055',
+          contact_name: '山田 次郎',
+          contact_tel: '052-555-0001'
+        }
+      ]
     },
     {
-      contractorId: 'cont-002',
-      contractorCode: 'K-2002',
-      companyName: '有限会社大阪電工',
-      workLocationFactory: '大阪営業所',
-      workLocationAddress: '大阪府大阪市淀川区西中島5-14-10',
+      contractor_id: 'uuid-cont-002',
+      contractor_code: 'SKD001',
+      company_name: '坂田工務店株式会社',
+      work_location_factory: '本社',
+      work_location_address: '愛知県豊田市山之手5-10',
       contacts: [
         {
-          contactId: 'kc-003',
-          contactName: '西田 博',
-          contactTel: '06-6302-3001',
+          contact_id: 'CC-0056',
+          contact_name: '坂田 三郎',
+          contact_tel: '0565-33-0001'
         },
-      ],
+        {
+          contact_id: 'CC-0057',
+          contact_name: '坂田 四郎',
+          contact_tel: '0565-33-0002'
+        }
+      ]
     },
     {
-      contractorId: 'cont-003',
-      contractorCode: 'K-2003',
-      companyName: '株式会社関東設備工業',
-      workLocationFactory: '横浜支店',
-      workLocationAddress: '神奈川県横浜市西区みなとみらい2-3-5',
+      contractor_id: 'uuid-cont-003',
+      contractor_code: 'TNK001',
+      company_name: '田中設備工業株式会社',
+      work_location_factory: '刈谷営業所',
+      work_location_address: '愛知県刈谷市東陽町1-1',
       contacts: [
         {
-          contactId: 'kc-004',
-          contactName: '石井 勝',
-          contactTel: '045-222-4001',
-        },
-        {
-          contactId: 'kc-005',
-          contactName: '前田 智子',
-          contactTel: '045-222-4002',
-        },
-      ],
+          contact_id: 'CC-0058',
+          contact_name: '田中 五郎',
+          contact_tel: '0566-22-0001'
+        }
+      ]
     },
     {
-      contractorId: 'cont-004',
-      contractorCode: 'K-2004',
-      companyName: '中央電設株式会社',
-      workLocationFactory: '名古屋事務所',
-      workLocationAddress: '愛知県名古屋市中区栄3-15-27',
-      contacts: [
-        {
-          contactId: 'kc-006',
-          contactName: '長谷川 剛',
-          contactTel: '052-251-5001',
-        },
-      ],
+      contractor_id: 'uuid-cont-004',
+      contractor_code: 'MRK001',
+      company_name: '丸紅電設株式会社',
+      work_location_factory: '東京支店',
+      work_location_address: '東京都千代田区丸の内2-7-1',
+      contacts: []
     },
     {
-      contractorId: 'cont-005',
-      contractorCode: 'K-2005',
-      companyName: '九州電設工業株式会社',
-      workLocationFactory: '福岡本社',
-      workLocationAddress: '福岡県福岡市博多区博多駅前3-2-8',
+      contractor_id: 'uuid-cont-005',
+      contractor_code: 'OHR001',
+      company_name: '大原電気工事株式会社',
+      work_location_factory: '大阪本社',
+      work_location_address: '大阪府大阪市中央区本町3-5-7',
       contacts: [
         {
-          contactId: 'kc-007',
-          contactName: '吉田 浩一',
-          contactTel: '092-431-6001',
-        },
-      ],
+          contact_id: 'CC-0060',
+          contact_name: '大原 一夫',
+          contact_tel: '06-6271-0001'
+        }
+      ]
     },
-  ],
+    {
+      contractor_id: 'uuid-cont-006',
+      contractor_code: 'FJT001',
+      company_name: '藤田機械設備株式会社',
+      work_location_factory: '名古屋支社',
+      work_location_address: '愛知県名古屋市中区栄3-15-27',
+      contacts: [
+        {
+          contact_id: 'CC-0061',
+          contact_name: '藤田 勝',
+          contact_tel: '052-242-0001'
+        }
+      ]
+    }
+  ]
 }

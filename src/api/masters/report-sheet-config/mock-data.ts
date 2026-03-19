@@ -1,73 +1,76 @@
+/**
+ * DEV ONLY -- Mock data for report-sheet-config.
+ * REMOVE or tree-shake before production deployment.
+ */
 import type { GetReportSheetConfigResponseDTO } from './types'
 
-export const mockGetReportSheetConfigResponse: GetReportSheetConfigResponseDTO = {
-  reportTypes: [
+export const mockReportSheetConfigData: GetReportSheetConfigResponseDTO = { // TODO: MOCK
+  report_types: [
     {
-      reportType: 1,
-      reportTypeLabel: '安全衛生日誌',
+      report_type: 1,
+      report_type_label: '緊急連絡表設定',
       options: [
         {
-          configId: 'rsc-001',
-          optionName: '標準フォーマット',
-          sheetNames: ['日誌表紙', '作業内容', '安全確認事項'],
-          displayOrder: 1,
-          isActive: true,
+          config_id: 'RSC-001',
+          option_name: '標準緊急連絡表',
+          sheet_names: ['Sheet1', '緊急連絡'],
+          display_order: 1,
+          is_active: true
         },
         {
-          configId: 'rsc-002',
-          optionName: '簡易フォーマット',
-          sheetNames: ['日誌（簡易）'],
-          displayOrder: 2,
-          isActive: true,
-        },
-      ],
+          config_id: 'RSC-002',
+          option_name: '簡易版緊急連絡表',
+          sheet_names: ['緊急連絡'],
+          display_order: 2,
+          is_active: true
+        }
+      ]
     },
     {
-      reportType: 2,
-      reportTypeLabel: 'リスクアセスメント報告書',
+      report_type: 2,
+      report_type_label: '作業者名簿・資格一覧表',
       options: [
         {
-          configId: 'rsc-003',
-          optionName: 'RA標準',
-          sheetNames: ['RA表紙', '危険源一覧', 'リスク評価', '対策計画'],
-          displayOrder: 1,
-          isActive: true,
-        },
-        {
-          configId: 'rsc-004',
-          optionName: 'RA簡易',
-          sheetNames: ['RA（簡易）'],
-          displayOrder: 2,
-          isActive: true,
-        },
-        {
-          configId: 'rsc-005',
-          optionName: 'RA詳細（KY活動含む）',
-          sheetNames: ['RA表紙', '危険源一覧', 'リスク評価', '対策計画', 'KY活動記録'],
-          displayOrder: 3,
-          isActive: false,
-        },
-      ],
+          config_id: 'RSC-010',
+          option_name: '標準作業者名簿',
+          sheet_names: ['名簿', '作業者一覧', '資格一覧'],
+          display_order: 1,
+          is_active: true
+        }
+      ]
     },
     {
-      reportType: 3,
-      reportTypeLabel: '作業手順書',
+      report_type: 3,
+      report_type_label: '作業指示書・KYM実施記録',
       options: [
         {
-          configId: 'rsc-006',
-          optionName: '電気工事用',
-          sheetNames: ['手順書表紙', '作業手順', '安全対策'],
-          displayOrder: 1,
-          isActive: true,
+          config_id: 'RSC-020',
+          option_name: '標準KY表',
+          sheet_names: ['KY表', '指示書'],
+          display_order: 1,
+          is_active: true
         },
         {
-          configId: 'rsc-007',
-          optionName: '機械設備用',
-          sheetNames: ['手順書表紙', '作業手順', '安全対策', '機械操作手順'],
-          displayOrder: 2,
-          isActive: true,
-        },
-      ],
+          config_id: 'RSC-021',
+          option_name: '詳細KY表',
+          sheet_names: ['KY詳細', '指示書', '確認書'],
+          display_order: 2,
+          is_active: true
+        }
+      ]
     },
-  ],
+    {
+      report_type: 4,
+      report_type_label: '各社指定帳票',
+      options: [
+        {
+          config_id: 'RSC-030',
+          option_name: '指定書式A',
+          sheet_names: ['指定書式1', '指定書式2'],
+          display_order: 1,
+          is_active: true
+        }
+      ]
+    }
+  ]
 }

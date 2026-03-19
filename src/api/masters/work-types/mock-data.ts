@@ -1,46 +1,58 @@
+/**
+ * DEV ONLY -- Mock data for work-types.
+ * REMOVE or tree-shake before production deployment.
+ */
 import type { GetWorkTypesResponseDTO } from './types'
 
-export const mockGetWorkTypesResponse: GetWorkTypesResponseDTO = {
+export const mockWorkTypesData: GetWorkTypesResponseDTO = { // TODO: MOCK
   items: [
     {
-      workTypeId: 'wt-001',
-      workTypeName: '電気工事',
-      insuranceCode: '361',
-      laborCostRatio: 0.23,
-      category: '電気設備',
-      effectiveDate: '2025-04-01',
+      work_type_id: 'WT-01',
+      work_type_name: 'とび・土工・コンクリート工事業',
+      insurance_code: '361',
+      labor_cost_ratio: 0.14,
+      category: 'CIVIL',
+      effective_date: '2024-04-01'
     },
     {
-      workTypeId: 'wt-002',
-      workTypeName: '電気通信工事',
-      insuranceCode: '362',
-      laborCostRatio: 0.19,
-      category: '電気設備',
-      effectiveDate: '2025-04-01',
+      work_type_id: 'WT-02',
+      work_type_name: '電気工事業',
+      insurance_code: '361',
+      labor_cost_ratio: 0.12,
+      category: 'ELECTRICAL',
+      effective_date: '2024-04-01'
     },
     {
-      workTypeId: 'wt-003',
-      workTypeName: '機械器具設置工事',
-      insuranceCode: '370',
-      laborCostRatio: 0.21,
-      category: '機械設備',
-      effectiveDate: '2025-04-01',
+      work_type_id: 'WT-03',
+      work_type_name: '管工事業',
+      insurance_code: '362',
+      labor_cost_ratio: 0.11,
+      category: 'PLUMBING',
+      effective_date: '2024-04-01'
     },
     {
-      workTypeId: 'wt-004',
-      workTypeName: '管工事',
-      insuranceCode: '371',
-      laborCostRatio: 0.24,
-      category: '機械設備',
-      effectiveDate: '2025-04-01',
+      work_type_id: 'WT-04',
+      work_type_name: '機械器具設置工事業',
+      insurance_code: '370',
+      labor_cost_ratio: 0.13,
+      category: 'MECHANICAL',
+      effective_date: '2024-04-01'
     },
     {
-      workTypeId: 'wt-005',
-      workTypeName: '建築工事（既設建築物設備工事業）',
-      insuranceCode: '380',
-      laborCostRatio: 0.23,
-      category: '建築',
-      effectiveDate: '2025-04-01',
+      work_type_id: 'WT-05',
+      work_type_name: '電気通信工事業',
+      insurance_code: '361',
+      labor_cost_ratio: 0.12,
+      category: 'TELECOM',
+      effective_date: '2024-04-01'
     },
-  ],
+    {
+      work_type_id: 'WT-06',
+      work_type_name: 'その他専門工事業',
+      insurance_code: '370',
+      labor_cost_ratio: 0.15,
+      category: 'OTHER',
+      effective_date: '2024-04-01'
+    }
+  ]
 }

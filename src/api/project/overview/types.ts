@@ -1,47 +1,40 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
+// Request: path param id only (no query params)
 
-// ==================== DTOs ====================
-
-export interface VersionHistoryItemDTO {
-  versionId: string
-  versionNumber: number
+// Response DTO — matches API response .data shape
+export interface GetProjectOverviewResponseDTO {
+  project_id: string
+  project_code: string
+  project_name: string
+  customer_name: string
+  cm_name: string
+  sales_name: string
+  project_start_date: string | null
+  project_end_date: string | null
+  contract_amount: number | null
+  current_version: number
+  latest_version_id: string
   status: string
-  statusDisplay: string
-  isBaseline: boolean
-  approvedBy: string
-  approvedAt: string
+  status_display: string
+  ra_meeting_status: string
+  ra_meeting_status_display: string
+  work_location_factory: string | null
+  construction_safety_manager_mobile: string | null
+  client_contact_name: string | null
+  client_contact_tel: string | null
+  ra_mode: string | null
+  cpic_name: string
+  construction_company_name: string | null
+  created_at: string
+  can_copy: boolean
+  version_history: VersionHistoryItem[]
 }
 
-export interface ProjectOverviewResponseDTO {
-  projectId: string
-  projectCode: string
-  projectName: string
-  customerName: string
-  cmName: string
-  salesName: string
-  projectStartDate: string
-  projectEndDate: string
-  contractAmount: number
-  currentVersion: number
-  latestVersionId: string
+export interface VersionHistoryItem {
+  version_id: string
+  version_number: number
   status: string
-  statusDisplay: string
-  raMeetingStatus: string
-  raMeetingStatusDisplay: string
-  workLocationFactory: string
-  constructionSafetyManagerMobile: string
-  clientContactName: string
-  clientContactTel: string
-  raMode: string
-  cpicName: string
-  constructionCompanyName: string
-  createdAt: string
-  canCopy: boolean
-  versionHistory: VersionHistoryItemDTO[]
+  status_display: string
+  is_baseline: boolean
+  approved_by: string | null
+  approved_at: string | null
 }

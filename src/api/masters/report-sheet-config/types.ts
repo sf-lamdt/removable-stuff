@@ -1,34 +1,24 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface GetReportSheetConfigRequestDTO {
-  reportType?: number
+  report_type?: number
   active?: boolean
 }
 
-// ==================== DTOs ====================
-
-export interface ReportSheetOptionDTO {
-  configId: string
-  optionName: string
-  sheetNames: string[]
-  displayOrder: number
-  isActive: boolean
-}
-
-export interface ReportTypeDTO {
-  reportType: number
-  reportTypeLabel: string
-  options: ReportSheetOptionDTO[]
-}
-
+// Response DTO — matches API response .data shape
 export interface GetReportSheetConfigResponseDTO {
-  reportTypes: ReportTypeDTO[]
+  report_types: ReportType[]
+}
+
+export interface ReportType {
+  report_type: number
+  report_type_label: string
+  options: ReportSheetOption[]
+}
+
+export interface ReportSheetOption {
+  config_id: string
+  option_name: string
+  sheet_names: string[]
+  display_order: number
+  is_active: boolean
 }

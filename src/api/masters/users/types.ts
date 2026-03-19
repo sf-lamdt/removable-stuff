@@ -1,32 +1,22 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface SearchUsersRequestDTO {
   q: string
-  userRole?: string
-  deptCode?: string
+  user_role?: 'CM' | 'CPIC' | 'APPROVER' | 'SO' | 'ADMIN'
+  dept_code?: string
   limit?: number
 }
 
-// ==================== DTOs ====================
-
-export interface MasterUserItemDTO {
-  userId: string
-  fullName: string
-  email: string
-  phone: string
-  userRole: string
-  deptCode: string
-  deptName: string
+// Response DTO — matches API response .data shape
+export interface SearchUsersResponseDTO {
+  items: UserItem[]
 }
 
-export interface SearchUsersResponseDTO {
-  items: MasterUserItemDTO[]
+export interface UserItem {
+  user_id: string
+  full_name: string
+  email: string
+  phone: string
+  user_role: string
+  dept_code: string
+  dept_name: string
 }

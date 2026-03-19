@@ -1,30 +1,20 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface SearchLocationsRequestDTO {
   q?: string
-  customerCode?: string
+  customer_code?: string
   limit?: number
 }
 
-// ==================== DTOs ====================
-
-export interface LocationItemDTO {
-  customerId: string
-  customerCode: string
-  companyName: string
-  workLocationFactory: string
-  workLocationAddress: string
-  salesId: string
+// Response DTO — matches API response .data shape
+export interface SearchLocationsResponseDTO {
+  items: LocationItem[]
 }
 
-export interface SearchLocationsResponseDTO {
-  items: LocationItemDTO[]
+export interface LocationItem {
+  customer_id: string
+  customer_code: string
+  company_name: string
+  work_location_factory: string
+  work_location_address: string
+  sales_id: string
 }

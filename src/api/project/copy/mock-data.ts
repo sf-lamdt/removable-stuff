@@ -1,21 +1,15 @@
+/**
+ * DEV ONLY -- Mock data for project copy.
+ * REMOVE or tree-shake before production deployment.
+ */
 import type { CopyProjectResponseDTO } from './types'
 
-export const mockCopyProjectResponse: CopyProjectResponseDTO = {
-  newProjectId: 'proj_copy_a1b2c3d4',
-  newProjectCode: 'PRJ-2025-0018',
-  newVersionId: 'ver_copy_e5f6g7h8',
-  newBasicInfoId: 'bi_copy_i9j0k1l2',
-  sourceProjectCode: 'PRJ-2025-0001',
+export const mockCopyProjectData: CopyProjectResponseDTO = { // TODO: MOCK
+  new_project_id: 'PRJ-2025-00189',
+  new_project_code: '25-00189',
+  new_version_id: 'VER-2025-00189-01',
+  new_basic_info_id: 'BI-2025-00189-01',
+  source_project_code: '25-00001',
   status: 'DRAFT',
-  statusDisplay: '一時保存中',
-}
-
-export const mockCopyProjectFromCompletedResponse: CopyProjectResponseDTO = {
-  newProjectId: 'proj_copy_m3n4o5p6',
-  newProjectCode: 'PRJ-2025-0019',
-  newVersionId: 'ver_copy_q7r8s9t0',
-  newBasicInfoId: 'bi_copy_u1v2w3x4',
-  sourceProjectCode: 'PRJ-2025-0005',
-  status: 'DRAFT',
-  statusDisplay: '一時保存中',
+  status_display: '一時保存中'
 }

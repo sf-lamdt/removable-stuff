@@ -1,40 +1,18 @@
-import type { HandoverResponseDTO } from './types'
+/**
+ * DEV ONLY -- Mock data for project handover.
+ * REMOVE or tree-shake before production deployment.
+ */
+import type { HandoverProjectResponseDTO } from './types'
 
-export const mockHandoverResponse: HandoverResponseDTO = {
-  projectId: 'proj_approved001',
-  projectCode: 'PRJ-2025-0001',
-  previousStatus: 'APPROVED',
-  newStatus: 'AWAITING_SUBMISSION',
-  newStatusDisplay: '申請待ち中',
-  handoverTo: {
-    userId: 'usr_k5l6m7n8',
-    fullName: '新任 太郎',
+export const mockHandoverProjectData: HandoverProjectResponseDTO = { // TODO: MOCK
+  project_id: 'PRJ-2025-00188',
+  project_code: '25-00188',
+  previous_status: 'DRAFT',
+  new_status: 'AWAITING_SUBMISSION',
+  new_status_display: '申請待ち中',
+  handover_to: {
+    user_id: 'USR-00042',
+    full_name: '田中 太郎'
   },
-  emailSent: true,
-}
-
-export const mockHandoverFromDraftResponse: HandoverResponseDTO = {
-  projectId: 'proj_draft001',
-  projectCode: 'PRJ-2025-0002',
-  previousStatus: 'DRAFT',
-  newStatus: 'DRAFT',
-  newStatusDisplay: '一時保存中',
-  handoverTo: {
-    userId: 'usr_o9p0q1r2',
-    fullName: '引継 次郎',
-  },
-  emailSent: true,
-}
-
-export const mockHandoverFromSubmittedResponse: HandoverResponseDTO = {
-  projectId: 'proj_submitted001',
-  projectCode: 'PRJ-2025-0003',
-  previousStatus: 'SUBMITTED',
-  newStatus: 'AWAITING_SUBMISSION',
-  newStatusDisplay: '申請待ち中',
-  handoverTo: {
-    userId: 'usr_s3t4u5v6',
-    fullName: '後任 三郎',
-  },
-  emailSent: true,
+  email_sent: true
 }

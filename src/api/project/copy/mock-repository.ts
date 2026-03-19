@@ -1,12 +1,20 @@
+/**
+ * DEV ONLY -- Mock repository for project copy.
+ * REMOVE or tree-shake before production deployment.
+ */
 import { mockDelay } from '@/common/utils/mock'
-import type { ProjectCopyRepository } from './repository'
-import { mockCopyProjectResponse } from './mock-data'
+import type { CopyProjectRepository } from './repository'
+import { mockCopyProjectData } from './mock-data'
 
-const createMockProjectCopyRepository = (): ProjectCopyRepository => ({
-  copyProject: async () => {
+const createMockCopyProjectRepository = (): CopyProjectRepository => ({
+  copyProject: async (id) => {
     await mockDelay()
-    return mockCopyProjectResponse
-  },
+    // TODO: MOCK
+    return {
+      ...mockCopyProjectData,
+      source_project_code: id.replace('PRJ-2025-', '25-')
+    }
+  }
 })
 
-export default createMockProjectCopyRepository
+export default createMockCopyProjectRepository

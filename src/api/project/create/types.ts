@@ -1,33 +1,23 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (POST body for POST /projects)
 export interface CreateProjectRequestDTO {
-  saveMode: string
-  cpicId?: string
-  cpicName?: string
-  cpicTel?: string
-  cpicDeptCode?: string
-  cpicDeptName?: string
-  cmId?: string | null
-  projectName?: string
+  save_mode: string // "DRAFT"
+  cpic_id?: string
+  cpic_name?: string
+  cpic_tel?: string
+  cpic_dept_code?: string
+  cpic_dept_name?: string
+  cm_id?: string | null
+  project_name?: string
 }
 
-// ==================== DTOs ====================
-
+// Response DTO — matches API response .data shape (201 Created)
 export interface CreateProjectResponseDTO {
-  projectId: string
-  projectCode: string
-  basicInfoId: string
-  versionId: string
-  versionNumber: number
+  project_id: string
+  project_code: string
+  basic_info_id: string
+  version_id: string
+  version_number: number
   status: string
-  statusDisplay: string
-  createdAt: string
+  status_display: string
+  created_at: string
 }
