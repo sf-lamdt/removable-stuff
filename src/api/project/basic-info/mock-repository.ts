@@ -1,15 +1,19 @@
+/**
+ * DEV ONLY -- Mock repository for basic-info.
+ * REMOVE or tree-shake before production deployment.
+ */
 import { mockDelay } from '@/common/utils/mock'
 import type { BasicInfoRepository } from './repository'
-import { mockGetBasicInfo, mockSaveBasicInfo } from './mock-data'
+import { mockGetBasicInfoData, mockSaveBasicInfoData } from './mock-data'
 
 const createMockBasicInfoRepository = (): BasicInfoRepository => ({
-  getBasicInfo: async () => {
+  getBasicInfo: async (_id, _v) => {
     await mockDelay()
-    return mockGetBasicInfo
+    return mockGetBasicInfoData
   },
-  saveBasicInfo: async () => {
+  saveBasicInfo: async (_id, _v, _body) => {
     await mockDelay()
-    return mockSaveBasicInfo
+    return mockSaveBasicInfoData
   },
 })
 

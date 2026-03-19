@@ -1,43 +1,33 @@
-/**
- * REPOSITORY
- *
- * Returns DTO - usecase handles mapping to domain.
- */
-
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockHandoverProjectRepository from './mock-repository'
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
-import type { HandoverRequestDTO, HandoverResponseDTO } from './types'
-import { isMockEnabled } from '@/common/utils/mock'
-import createMockProjectHandoverRepository from './mock-repository'
+import type { HandoverProjectRequestDTO, HandoverProjectResponseDTO } from './types'
 
-export interface ProjectHandoverRepository {
-  handover: (
-    id: string,
-    requestDTO: HandoverRequestDTO,
-    signal?: AbortSignal
-  ) => Promise<HandoverResponseDTO>
+export interface HandoverProjectRepository {
+  handoverProject: (id: string, params: HandoverProjectRequestDTO) => Promise<HandoverProjectResponseDTO>
 }
 
-const createProjectHandoverRepository = (): ProjectHandoverRepository => {
+const createHandoverProjectRepository = (): HandoverProjectRepository => {
   const client = new BaseHttpClient()
 
-  const handover = async (
+  const handoverProject = async (
     id: string,
-    requestDTO: HandoverRequestDTO,
-    signal?: AbortSignal
-  ): Promise<HandoverResponseDTO> => {
-    const response = await client.request<HandoverResponseDTO>({
+    params: HandoverProjectRequestDTO
+  ): Promise<HandoverProjectResponseDTO> => {
+    // TODO: MOCK
+    return (await import('./mock-repository')).default().handoverProject(id, params)
+
+    const response = await client.request<HandoverProjectResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_HANDOVER.replace(':id', id),
-      data: requestDTO,
-      signal
+      data: params
     })
-
     return response.data
   }
 
-  return { handover }
+  return { handoverProject }
 }
 
-export default isMockEnabled() ? createMockProjectHandoverRepository : createProjectHandoverRepository
+export default isMockEnabled() ? createMockHandoverProjectRepository : createHandoverProjectRepository

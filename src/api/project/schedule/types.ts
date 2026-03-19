@@ -1,74 +1,66 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
+// ─── Nested DTOs ────────────────────────────────────────
 
-// ==================== Params ====================
-
-export interface DateOverrideInputDTO {
-  workDate: string
-  dailyPersonnelCount: number
+export interface DateOverride {
+  work_date: string
+  daily_personnel_count: number
 }
 
-export interface TaskInputDTO {
-  taskSequence: number
-  taskName: string
-  startDate: string
-  endDate: string
-  workdateCount: number
-  personnelCount: number
-  dateOverrides?: DateOverrideInputDTO[]
+export interface ScheduleTask {
+  schedule_detail_id: string
+  task_name: string
+  start_date: string
+  end_date: string
+  workdate_count: number
+  personnel_count: number
+  task_sequence: number
+  date_overrides: DateOverride[]
 }
 
-export interface SaveScheduleRequestDTO {
-  saveMode: string
-  tasks: TaskInputDTO[]
-}
-
-// ==================== DTOs ====================
-
-export interface DateOverrideDTO {
-  workDate: string
-  dailyPersonnelCount: number
-}
-
-export interface ScheduleTaskDTO {
-  scheduleDetailId: string
-  taskName: string
-  startDate: string
-  endDate: string
-  workdateCount: number
-  personnelCount: number
-  taskSequence: number
-  dateOverrides: DateOverrideDTO[]
-}
-
-export interface DailyTotalDTO {
+export interface DailyTotal {
   date: string
-  totalPersonnel: number
+  total_personnel: number
+}
+
+// ─── Request / Response DTOs ────────────────────────────
+
+export interface GetScheduleRequestDTO {
+  id: string
+  v: number
 }
 
 export interface GetScheduleResponseDTO {
-  projectId: string
-  projectCode: string
-  projectStatus: string
-  versionId: string
-  versionNumber: number
-  isEditable: boolean
-  scheduleId: string | null
-  projectStartDate: string
-  projectEndDate: string
-  tasks: ScheduleTaskDTO[]
-  dailyTotals: DailyTotalDTO[]
+  project_id: string
+  project_code: string
+  project_status: string
+  version_id: string
+  version_number: number
+  is_editable: boolean
+  schedule_id: string
+  project_start_date: string
+  project_end_date: string
+  tasks: ScheduleTask[]
+  daily_totals: DailyTotal[]
+}
+
+export interface SaveScheduleTaskDTO {
+  task_sequence: number
+  task_name: string
+  start_date: string
+  end_date: string
+  workdate_count: number
+  personnel_count: number
+  date_overrides: DateOverride[]
+}
+
+export interface SaveScheduleRequestDTO {
+  save_mode: 'DRAFT' | 'SUBMIT'
+  tasks: SaveScheduleTaskDTO[]
 }
 
 export interface SaveScheduleResponseDTO {
-  scheduleId: string
-  projectId: string
-  versionId: string
-  taskCount: number
-  savedAt: string
+  schedule_id: string
+  project_id: string
+  version_id: string
+  task_count: number
+  saved_at: string
 }

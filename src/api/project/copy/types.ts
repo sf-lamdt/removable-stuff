@@ -1,19 +1,12 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
+// Request: path param id only (no body)
 
-// ==================== DTOs ====================
-
+// Response DTO — matches API response .data shape (201 Created)
 export interface CopyProjectResponseDTO {
-  newProjectId: string
-  newProjectCode: string
-  newVersionId: string
-  newBasicInfoId: string
-  sourceProjectCode: string
+  new_project_id: string
+  new_project_code: string
+  new_version_id: string
+  new_basic_info_id: string
+  source_project_code: string
   status: string
-  statusDisplay: string
+  status_display: string
 }

@@ -1,22 +1,18 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== DTOs ====================
-
-export interface WorkTypeItemDTO {
-  workTypeId: string
-  workTypeName: string
-  insuranceCode: string
-  laborCostRatio: number
-  category: string
-  effectiveDate: string
+// Request DTO (no params for this API)
+export interface GetWorkTypesRequestDTO {
+  // No params required
 }
 
+// Response DTO — matches API response .data shape
 export interface GetWorkTypesResponseDTO {
-  items: WorkTypeItemDTO[]
+  items: WorkTypeItem[]
+}
+
+export interface WorkTypeItem {
+  work_type_id: string
+  work_type_name: string
+  insurance_code: string
+  labor_cost_ratio: number
+  category: string
+  effective_date: string
 }

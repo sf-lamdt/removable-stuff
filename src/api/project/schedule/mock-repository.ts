@@ -1,15 +1,19 @@
+/**
+ * DEV ONLY -- Mock repository for schedule.
+ * REMOVE or tree-shake before production deployment.
+ */
 import { mockDelay } from '@/common/utils/mock'
 import type { ScheduleRepository } from './repository'
-import { mockGetSchedule, mockSaveSchedule } from './mock-data'
+import { mockGetScheduleData, mockSaveScheduleData } from './mock-data'
 
 const createMockScheduleRepository = (): ScheduleRepository => ({
-  getSchedule: async () => {
+  getSchedule: async (_id, _v) => {
     await mockDelay()
-    return mockGetSchedule
+    return mockGetScheduleData
   },
-  saveSchedule: async () => {
+  saveSchedule: async (_id, _v, _body) => {
     await mockDelay()
-    return mockSaveSchedule
+    return mockSaveScheduleData
   },
 })
 

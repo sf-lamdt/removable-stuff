@@ -1,35 +1,25 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface GetOrganizationsRequestDTO {
-  format?: string
+  format?: 'flat' | 'tree'
   level?: number
-  parentCode?: string
+  parent_code?: string
   active?: boolean
   q?: string
 }
 
-// ==================== DTOs ====================
-
-export interface OrganizationItemDTO {
-  orgId: string
-  deptCode: string
-  deptName: string
-  parentDeptCode: string | null
-  deptLevel: number
-  path: string
-  depth: number
-  isActive: boolean
+// Response DTO — matches API response .data shape
+export interface GetOrganizationsResponseDTO {
+  items: OrganizationItem[]
+  total: number
 }
 
-export interface GetOrganizationsResponseDTO {
-  items: OrganizationItemDTO[]
-  total: number
+export interface OrganizationItem {
+  org_id: string
+  dept_code: string
+  dept_name: string
+  parent_dept_code: string | null
+  dept_level: number
+  path: string
+  depth: number
+  is_active: boolean
 }

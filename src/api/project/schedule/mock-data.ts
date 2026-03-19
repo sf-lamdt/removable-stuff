@@ -1,98 +1,61 @@
+/**
+ * DEV ONLY -- Mock data for schedule.
+ * REMOVE or tree-shake before production deployment.
+ */
 import type { GetScheduleResponseDTO, SaveScheduleResponseDTO } from './types'
 
-// ==================== Schedule - Get ====================
-
-export const mockGetSchedule: GetScheduleResponseDTO = {
-  projectId: 'PRJ-2026-001',
-  projectCode: 'MD-2026-0042',
-  projectStatus: 'DRAFT',
-  versionId: 'VER-001',
-  versionNumber: 1,
-  isEditable: true,
-  scheduleId: 'SCH-001',
-  projectStartDate: '2026-04-01',
-  projectEndDate: '2026-06-30',
+export const mockGetScheduleData: GetScheduleResponseDTO = { // TODO: MOCK
+  project_id: 'PRJ-2025-00001',
+  project_code: '25-00001',
+  project_status: 'AWAITING_SUBMISSION',
+  version_id: 'VER-2025-00001-02',
+  version_number: 2,
+  is_editable: true,
+  schedule_id: 'SCH-2025-00001-02',
+  project_start_date: '2025-06-01',
+  project_end_date: '2025-09-30',
   tasks: [
     {
-      scheduleDetailId: 'SD-001',
-      taskName: '足場設置',
-      startDate: '2026-04-01',
-      endDate: '2026-04-05',
-      workdateCount: 4,
-      personnelCount: 5,
-      taskSequence: 1,
-      dateOverrides: [
-        { workDate: '2026-04-03', dailyPersonnelCount: 7 },
-      ],
+      schedule_detail_id: 'DET-001',
+      task_name: '仮設工事',
+      start_date: '2025-06-01',
+      end_date: '2025-06-15',
+      workdate_count: 11,
+      personnel_count: 5,
+      task_sequence: 1,
+      date_overrides: []
     },
     {
-      scheduleDetailId: 'SD-002',
-      taskName: '配線工事',
-      startDate: '2026-04-07',
-      endDate: '2026-05-15',
-      workdateCount: 28,
-      personnelCount: 8,
-      taskSequence: 2,
-      dateOverrides: [
-        { workDate: '2026-04-14', dailyPersonnelCount: 10 },
-        { workDate: '2026-05-01', dailyPersonnelCount: 6 },
-      ],
+      schedule_detail_id: 'DET-002',
+      task_name: '変電設備撤去',
+      start_date: '2025-06-16',
+      end_date: '2025-07-31',
+      workdate_count: 32,
+      personnel_count: 8,
+      task_sequence: 2,
+      date_overrides: []
     },
     {
-      scheduleDetailId: 'SD-003',
-      taskName: '機器取付',
-      startDate: '2026-05-01',
-      endDate: '2026-05-31',
-      workdateCount: 21,
-      personnelCount: 6,
-      taskSequence: 3,
-      dateOverrides: [],
-    },
-    {
-      scheduleDetailId: 'SD-004',
-      taskName: '試運転',
-      startDate: '2026-06-01',
-      endDate: '2026-06-20',
-      workdateCount: 14,
-      personnelCount: 4,
-      taskSequence: 4,
-      dateOverrides: [
-        { workDate: '2026-06-15', dailyPersonnelCount: 6 },
-      ],
-    },
-    {
-      scheduleDetailId: 'SD-005',
-      taskName: '片付け',
-      startDate: '2026-06-22',
-      endDate: '2026-06-30',
-      workdateCount: 6,
-      personnelCount: 3,
-      taskSequence: 5,
-      dateOverrides: [],
-    },
+      schedule_detail_id: 'DET-003',
+      task_name: '新設変電設備設置',
+      start_date: '2025-08-01',
+      end_date: '2025-09-15',
+      workdate_count: 33,
+      personnel_count: 10,
+      task_sequence: 3,
+      date_overrides: []
+    }
   ],
-  dailyTotals: [
-    { date: '2026-04-01', totalPersonnel: 5 },
-    { date: '2026-04-02', totalPersonnel: 5 },
-    { date: '2026-04-03', totalPersonnel: 7 },
-    { date: '2026-04-04', totalPersonnel: 5 },
-    { date: '2026-04-07', totalPersonnel: 8 },
-    { date: '2026-04-14', totalPersonnel: 10 },
-    { date: '2026-05-01', totalPersonnel: 12 },
-    { date: '2026-05-15', totalPersonnel: 6 },
-    { date: '2026-06-01', totalPersonnel: 4 },
-    { date: '2026-06-15', totalPersonnel: 6 },
-    { date: '2026-06-22', totalPersonnel: 3 },
-    { date: '2026-06-30', totalPersonnel: 3 },
-  ],
+  daily_totals: [
+    { date: '2025-06-01', total_personnel: 5 },
+    { date: '2025-06-02', total_personnel: 5 }
+  ]
 }
 
-// ==================== Schedule - Save ====================
-
-export const mockSaveSchedule: SaveScheduleResponseDTO = {
-  scheduleId: 'SCH-001',
-  projectId: 'PRJ-2026-001',
-  versionId: 'VER-001',
-  taskCount: 5,
-  savedAt: '2026-03-18T10:35:00+09:00',
+export const mockSaveScheduleData: SaveScheduleResponseDTO = { // TODO: MOCK
+  schedule_id: 'sch_abc123',
+  project_id: 'PRJ-2025-00001',
+  version_id: 'VER-2025-00001-02',
+  task_count: 4,
+  saved_at: '2026-03-04T10:45:00Z'
 }

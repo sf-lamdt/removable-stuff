@@ -1,43 +1,33 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface GetMitigationsRequestDTO {
-  minorCategoryId?: string
-  mediumCategoryId?: string
-  majorCategoryId?: string
-  isCustom?: boolean
+  minor_category_id?: string
+  medium_category_id?: string
+  major_category_id?: string
+  is_custom?: boolean
   q?: string
   active?: boolean
 }
 
-// ==================== DTOs ====================
-
-export interface MitigationCategoryDTO {
-  majorCategoryId: string
-  majorCategoryName: string
-  mediumCategoryId: string
-  mediumCategoryName: string
-  minorCategoryId: string
-  minorCategoryName: string
-}
-
-export interface MitigationItemDTO {
-  measureId: string
-  measureCode: string
-  measureName: string
-  mitigationMethod: string
-  effectivenessRating: number
-  isCustom: boolean
-  category: MitigationCategoryDTO | null
-}
-
+// Response DTO — matches API response .data shape
 export interface GetMitigationsResponseDTO {
-  items: MitigationItemDTO[]
+  items: MitigationItem[]
+}
+
+export interface MitigationItem {
+  measure_id: string
+  measure_code: string
+  measure_name: string
+  mitigation_method: string
+  effectiveness_rating: number
+  is_custom: boolean
+  category: MitigationCategory | null
+}
+
+export interface MitigationCategory {
+  major_category_id: string
+  major_category_name: string
+  medium_category_id: string
+  medium_category_name: string
+  minor_category_id: string
+  minor_category_name: string
 }

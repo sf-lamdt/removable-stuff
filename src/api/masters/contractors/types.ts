@@ -1,35 +1,25 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface SearchContractorsRequestDTO {
   q: string
   limit?: number
 }
 
-// ==================== DTOs ====================
-
-export interface ContractorContactDTO {
-  contactId: string
-  contactName: string
-  contactTel: string
-}
-
-export interface ContractorItemDTO {
-  contractorId: string
-  contractorCode: string
-  companyName: string
-  workLocationFactory: string
-  workLocationAddress: string
-  contacts: ContractorContactDTO[]
-}
-
+// Response DTO — matches API response .data shape
 export interface SearchContractorsResponseDTO {
-  items: ContractorItemDTO[]
+  items: ContractorItem[]
+}
+
+export interface ContractorItem {
+  contractor_id: string
+  contractor_code: string
+  company_name: string
+  work_location_factory: string
+  work_location_address: string
+  contacts: ContractorContact[]
+}
+
+export interface ContractorContact {
+  contact_id: string
+  contact_name: string
+  contact_tel: string
 }

@@ -1,53 +1,50 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
+// ─── Nested DTOs ────────────────────────────────────────
 
-// ==================== Params ====================
-
-export interface SaveRaPreconditionsRequestDTO {
-  saveMode: string
-  workContentPrep?: string
-  workContentMain?: string
-  workContentCleanup?: string
-  materialsHandled?: string
-  equipmentTools?: string
-  humanConditionsCount?: string
-  humanConditionsSkills?: string
-  humanConditionsSurrounding?: string
-  locationConstraints?: string
-  safetyRegulations?: string
+export interface PreconditionSections {
+  work_content_prep: string | null
+  work_content_main: string | null
+  work_content_cleanup: string | null
+  materials_handled: string | null
+  equipment_tools: string | null
+  human_conditions_count: string | null
+  human_conditions_skills: string | null
+  human_conditions_surrounding: string | null
+  location_constraints: string | null
+  safety_regulations: string | null
 }
 
-// ==================== DTOs ====================
+// ─── Request / Response DTOs ────────────────────────────
 
-export interface PreconditionSectionsDTO {
-  workContentPrep: string | null
-  workContentMain: string | null
-  workContentCleanup: string | null
-  materialsHandled: string | null
-  equipmentTools: string | null
-  humanConditionsCount: string | null
-  humanConditionsSkills: string | null
-  humanConditionsSurrounding: string | null
-  locationConstraints: string | null
-  safetyRegulations: string | null
+export interface GetRaPreconditionsRequestDTO {
+  id: string
+  v: number
 }
 
 export interface GetRaPreconditionsResponseDTO {
-  preconditionId: string
-  projectId: string
-  versionId: string
-  isEditable: boolean
-  sections: PreconditionSectionsDTO
+  precondition_id: string | null
+  project_id: string
+  version_id: string
+  is_editable: boolean
+  sections: PreconditionSections
+}
+
+export interface SaveRaPreconditionsRequestDTO {
+  save_mode: 'DRAFT' | 'SUBMIT'
+  work_content_prep: string | null
+  work_content_main: string | null
+  work_content_cleanup: string | null
+  materials_handled: string | null
+  equipment_tools: string | null
+  human_conditions_count: string | null
+  human_conditions_skills: string | null
+  human_conditions_surrounding: string | null
+  location_constraints: string | null
+  safety_regulations: string | null
 }
 
 export interface SaveRaPreconditionsResponseDTO {
-  preconditionId: string
-  projectId: string
-  versionId: string
-  savedAt: string
+  precondition_id: string
+  project_id: string
+  version_id: string
+  saved_at: string
 }

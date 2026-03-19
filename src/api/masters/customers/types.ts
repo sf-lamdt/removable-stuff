@@ -1,37 +1,27 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface SearchCustomersRequestDTO {
   q: string
   limit?: number
 }
 
-// ==================== DTOs ====================
-
-export interface CustomerContactDTO {
-  contactId: string
-  contactName: string
-  contactTel: string
-}
-
-export interface CustomerItemDTO {
-  customerId: string
-  customerCode: string
-  companyName: string
-  workLocationFactory: string
-  workLocationAddress: string
-  salesId: string
-  salesName: string
-  contacts: CustomerContactDTO[]
-}
-
+// Response DTO — matches API response .data shape
 export interface SearchCustomersResponseDTO {
-  items: CustomerItemDTO[]
+  items: CustomerItem[]
+}
+
+export interface CustomerItem {
+  customer_id: string
+  customer_code: string
+  company_name: string
+  work_location_factory: string
+  work_location_address: string
+  sales_id: string
+  sales_name: string
+  contacts: CustomerContact[]
+}
+
+export interface CustomerContact {
+  contact_id: string
+  contact_name: string
+  contact_tel: string
 }

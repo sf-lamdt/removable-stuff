@@ -1,96 +1,93 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
+// ─── Nested DTOs ────────────────────────────────────────
 
-// ==================== Params ====================
-
-export interface SaveHazardInputDTO {
-  majorCategoryId: string
-  mediumCategoryId: string
-  minorCategoryId: string
-  hazardFactorId: string
-  hazardSequence: number
-  hazardMajor: string
-  hazardMedium: string
-  hazardMinor: string
-  hazardFactor: string
-  mitigationMeasureId?: string | null
-  mitigationMethod?: string | null
-  initialSeverity: number
-  initialProbability: number
-  initialRiskScore: number
-  initialRiskRank: string
-  residualSeverity: number
-  residualEstimate: number
-  mitigationEffectiveness: number
-  residualProbability: number
-  residualRiskScore: number
-  residualRiskRank: string
+export interface HazardRecord {
+  hazard_id: string
+  major_category_id: string | null
+  medium_category_id: string | null
+  minor_category_id: string | null
+  hazard_factor_id: string | null
+  hazard_sequence: number
+  hazard_major: string | null
+  hazard_medium: string | null
+  hazard_minor: string | null
+  hazard_factor: string
+  mitigation_measure_id: string | null
+  mitigation_method: string
+  initial_severity: number
+  initial_probability: number
+  initial_risk_score: number
+  initial_risk_rank: 'A' | 'B' | 'C' | 'D'
+  residual_severity: number
+  residual_estimate: number
+  mitigation_effectiveness: number
+  residual_probability: number
+  residual_risk_score: number
+  residual_risk_rank: 'A' | 'B' | 'C' | 'D'
 }
 
-export interface SaveWorkProcessInputDTO {
-  processSequence: number
-  processName: string
-  hazards: SaveHazardInputDTO[]
+export interface WorkProcess {
+  work_process_id: string
+  process_sequence: number
+  process_name: string
+  hazard_count: number
+  hazards: HazardRecord[]
 }
 
-export interface SaveRaAssessmentRequestDTO {
-  saveMode: string
-  workProcesses: SaveWorkProcessInputDTO[]
-}
+// ─── Request / Response DTOs ────────────────────────────
 
-// ==================== DTOs ====================
-
-export interface HazardDTO {
-  hazardId: string
-  majorCategoryId: string
-  mediumCategoryId: string
-  minorCategoryId: string
-  hazardFactorId: string
-  hazardSequence: number
-  hazardMajor: string
-  hazardMedium: string
-  hazardMinor: string
-  hazardFactor: string
-  mitigationMeasureId: string | null
-  mitigationMethod: string | null
-  initialSeverity: number
-  initialProbability: number
-  initialRiskScore: number
-  initialRiskRank: string
-  residualSeverity: number
-  residualEstimate: number
-  mitigationEffectiveness: number
-  residualProbability: number
-  residualRiskScore: number
-  residualRiskRank: string
-}
-
-export interface WorkProcessDTO {
-  workProcessId: string
-  processSequence: number
-  processName: string
-  hazardCount: number
-  hazards: HazardDTO[]
+export interface GetRaAssessmentRequestDTO {
+  id: string
+  v: number
 }
 
 export interface GetRaAssessmentResponseDTO {
-  raAssessmentId: string
-  projectId: string
-  versionId: string
-  isEditable: boolean
-  totalWorkProcesses: number
-  workProcesses: WorkProcessDTO[]
+  ra_assessment_id: string | null
+  project_id: string
+  version_id: string
+  is_editable: boolean
+  total_work_processes: number
+  work_processes: WorkProcess[]
+}
+
+export interface SaveHazardDTO {
+  major_category_id: string | null
+  medium_category_id: string | null
+  minor_category_id: string | null
+  hazard_factor_id: string | null
+  hazard_sequence: number
+  hazard_major: string | null
+  hazard_medium: string | null
+  hazard_minor: string | null
+  hazard_factor: string
+  mitigation_measure_id: string | null
+  mitigation_method: string
+  initial_severity: number
+  initial_probability: number
+  initial_risk_score: number
+  initial_risk_rank: 'A' | 'B' | 'C' | 'D'
+  residual_severity: number
+  residual_estimate: number
+  mitigation_effectiveness: number
+  residual_probability: number
+  residual_risk_score: number
+  residual_risk_rank: 'A' | 'B' | 'C' | 'D'
+}
+
+export interface SaveWorkProcessDTO {
+  process_sequence: number
+  process_name: string
+  hazards: SaveHazardDTO[]
+}
+
+export interface SaveRaAssessmentRequestDTO {
+  save_mode: 'DRAFT' | 'SUBMIT'
+  work_processes: SaveWorkProcessDTO[]
 }
 
 export interface SaveRaAssessmentResponseDTO {
-  raAssessmentId: string
-  projectId: string
-  versionId: string
-  totalWorkProcesses: number
-  savedAt: string
+  ra_assessment_id: string
+  project_id: string
+  version_id: string
+  total_work_processes: number
+  saved_at: string
 }

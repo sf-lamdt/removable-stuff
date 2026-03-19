@@ -1,54 +1,44 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
+// Request DTO (query params for GET)
 export interface GetHazardsRequestDTO {
-  majorCategoryId?: string
-  mediumCategoryId?: string
+  major_category_id?: string
+  medium_category_id?: string
   q?: string
   active?: boolean
 }
 
-// ==================== DTOs ====================
-
-export interface HazardFactorDTO {
-  hazardFactorId: string
-  hazardFactorCode: string
-  hazardFactorName: string
-  defaultRiskPoint: number
-  defaultRiskPosition: number
-  displayOrder: number
-  isActive: boolean
-}
-
-export interface MinorCategoryDTO {
-  minorCategoryId: string
-  minorCategoryName: string
-  displayOrder: number
-  isActive: boolean
-  hazardFactors: HazardFactorDTO[]
-}
-
-export interface MediumCategoryDTO {
-  mediumCategoryId: string
-  mediumCategoryName: string
-  displayOrder: number
-  minorCategories: MinorCategoryDTO[]
-}
-
-export interface MajorCategoryDTO {
-  majorCategoryId: string
-  majorCategoryName: string
-  displayOrder: number
-  mediumCategories: MediumCategoryDTO[]
-}
-
+// Response DTO — matches API response .data shape
 export interface GetHazardsResponseDTO {
-  majorCategories: MajorCategoryDTO[]
+  major_categories: HazardMajorCategory[]
+}
+
+export interface HazardMajorCategory {
+  major_category_id: string
+  major_category_name: string
+  display_order: number
+  medium_categories: HazardMediumCategory[]
+}
+
+export interface HazardMediumCategory {
+  medium_category_id: string
+  medium_category_name: string
+  display_order: number
+  minor_categories: HazardMinorCategory[]
+}
+
+export interface HazardMinorCategory {
+  minor_category_id: string
+  minor_category_name: string
+  display_order: number
+  is_active: boolean
+  hazard_factors: HazardFactor[]
+}
+
+export interface HazardFactor {
+  hazard_factor_id: string
+  hazard_factor_code: string
+  hazard_factor_name: string
+  default_risk_point: number
+  default_risk_position: number
+  display_order: number
+  is_active: boolean
 }

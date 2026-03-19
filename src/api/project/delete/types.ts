@@ -1,11 +1,2 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== DTOs ====================
-
-// API-03-05: Hard Delete Draft returns 204 No Content - no response body
+// Request: path param id only (no body)
+// Response: 204 No Content (void)

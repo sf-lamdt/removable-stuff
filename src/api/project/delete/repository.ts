@@ -1,31 +1,27 @@
-/**
- * REPOSITORY
- *
- * Returns DTO - usecase handles mapping to domain.
- */
-
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockDeleteProjectRepository from './mock-repository'
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
-import { isMockEnabled } from '@/common/utils/mock'
-import createMockProjectDeleteRepository from './mock-repository'
 
-export interface ProjectDeleteRepository {
-  deleteDraft: (id: string, signal?: AbortSignal) => Promise<void>
+export interface DeleteProjectRepository {
+  deleteProject: (id: string) => Promise<void>
 }
 
-const createProjectDeleteRepository = (): ProjectDeleteRepository => {
+const createDeleteProjectRepository = (): DeleteProjectRepository => {
   const client = new BaseHttpClient()
 
-  const deleteDraft = async (id: string, signal?: AbortSignal): Promise<void> => {
+  const deleteProject = async (id: string): Promise<void> => {
+    // TODO: MOCK
+    return (await import('./mock-repository')).default().deleteProject(id)
+
     await client.request<void>({
       method: HttpMethod.DELETE,
-      path: API_URLS.PROJECT_DELETE.replace(':id', id),
-      signal
+      path: API_URLS.PROJECT_DELETE.replace(':id', id)
     })
   }
 
-  return { deleteDraft }
+  return { deleteProject }
 }
 
-export default isMockEnabled() ? createMockProjectDeleteRepository : createProjectDeleteRepository
+export default isMockEnabled() ? createMockDeleteProjectRepository : createDeleteProjectRepository

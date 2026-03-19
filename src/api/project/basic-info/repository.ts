@@ -1,9 +1,5 @@
-/**
- * REPOSITORY
- *
- * Returns DTO - usecase handles mapping to domain.
- */
-
+import { isMockEnabled } from '@/common/utils/mock'
+import createMockBasicInfoRepository from './mock-repository'
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
@@ -12,56 +8,35 @@ import type {
   SaveBasicInfoRequestDTO,
   SaveBasicInfoResponseDTO
 } from './types'
-import { isMockEnabled } from '@/common/utils/mock'
-import createMockBasicInfoRepository from './mock-repository'
 
 export interface BasicInfoRepository {
-  getBasicInfo: (
-    id: string,
-    v: number,
-    signal?: AbortSignal
-  ) => Promise<GetBasicInfoResponseDTO>
-  saveBasicInfo: (
-    id: string,
-    v: number,
-    requestDTO: SaveBasicInfoRequestDTO,
-    signal?: AbortSignal
-  ) => Promise<SaveBasicInfoResponseDTO>
+  getBasicInfo: (id: string, v: number) => Promise<GetBasicInfoResponseDTO>
+  saveBasicInfo: (id: string, v: number, data: SaveBasicInfoRequestDTO) => Promise<SaveBasicInfoResponseDTO>
 }
 
 const createBasicInfoRepository = (): BasicInfoRepository => {
   const client = new BaseHttpClient()
 
-  const buildPath = (id: string, v: number) =>
-    API_URLS.PROJECT_BASIC_INFO.replace(':id', id).replace(':v', v.toString())
+  const getBasicInfo = async (id: string, v: number): Promise<GetBasicInfoResponseDTO> => {
+    // TODO: MOCK
+    return (await import('./mock-repository')).default().getBasicInfo(id, v)
 
-  const getBasicInfo = async (
-    id: string,
-    v: number,
-    signal?: AbortSignal
-  ): Promise<GetBasicInfoResponseDTO> => {
     const response = await client.request<GetBasicInfoResponseDTO>({
       method: HttpMethod.GET,
-      path: buildPath(id, v),
-      signal
+      path: API_URLS.PROJECT_BASIC_INFO.replace(':id', id).replace(':v', String(v))
     })
-
     return response.data
   }
 
-  const saveBasicInfo = async (
-    id: string,
-    v: number,
-    requestDTO: SaveBasicInfoRequestDTO,
-    signal?: AbortSignal
-  ): Promise<SaveBasicInfoResponseDTO> => {
+  const saveBasicInfo = async (id: string, v: number, body: SaveBasicInfoRequestDTO): Promise<SaveBasicInfoResponseDTO> => {
+    // TODO: MOCK
+    return (await import('./mock-repository')).default().saveBasicInfo(id, v, body)
+
     const response = await client.request<SaveBasicInfoResponseDTO>({
       method: HttpMethod.PUT,
-      path: buildPath(id, v),
-      data: requestDTO,
-      signal
+      path: API_URLS.PROJECT_BASIC_INFO.replace(':id', id).replace(':v', String(v)),
+      data: body
     })
-
     return response.data
   }
 

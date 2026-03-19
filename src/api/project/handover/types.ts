@@ -1,28 +1,18 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-// ==================== Params ====================
-
-export interface HandoverRequestDTO {
-  cmId: string
+// Request DTO (PUT body for PUT /projects/{id}/handover)
+export interface HandoverProjectRequestDTO {
+  cm_id: string
 }
 
-// ==================== DTOs ====================
-
-export interface HandoverResponseDTO {
-  projectId: string
-  projectCode: string
-  previousStatus: string
-  newStatus: string
-  newStatusDisplay: string
-  handoverTo: {
-    userId: string
-    fullName: string
+// Response DTO — matches API response .data shape
+export interface HandoverProjectResponseDTO {
+  project_id: string
+  project_code: string
+  previous_status: string
+  new_status: string
+  new_status_display: string
+  handover_to: {
+    user_id: string
+    full_name: string
   }
-  emailSent: boolean
+  email_sent: boolean
 }

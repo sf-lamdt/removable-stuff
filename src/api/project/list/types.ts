@@ -1,118 +1,53 @@
-/**
- * TYPES
- *
- * API types only:
- * - Params: Input types for repository methods
- * - DTOs: Raw API response types
- */
-
-export interface ProjectListRequestDTO {
-  page: number
-  limit: number
-  sortBy?: string
-  sortOrder?: 'asc' | 'desc'
-  filters: SearchFilters
-  searchMode: 'simple' | 'advanced'
-  conditions?: SearchCondition[]
+// Request DTO (query params for GET /projects)
+export interface GetProjectListRequestDTO {
+  q?: string
+  project_name?: string
+  status?: string // comma-separated: "DRAFT,AWAITING_SUBMISSION"
+  dept_code?: string
+  cm_id?: string
+  cpic_id?: string
+  start_date_from?: string // YYYY-MM-DD
+  start_date_to?: string // YYYY-MM-DD
+  customer_name?: string
+  page?: number
+  limit?: number // 10 | 25 | 50 | 100
+  sort_by?: string // created_at | project_code | project_name | status | project_start_date | project_end_date
+  sort_order?: string // asc | desc
 }
 
-// Alias for backward compatibility
-export type FetchProjectsParams = ProjectListRequestDTO
-
-// ==================== Search Types ====================
-
-export type SearchProperty =
-  | 'projectCode'
-  | 'projectName'
-  | 'customer'
-  | 'status'
-  | 'startDate'
-  | 'endDate'
-  | 'submittedDate'
-  | 'constructionManager'
-  | 'cpic'
-  | 'division'
-  | 'department'
-  | 'section'
-
-export type SearchOperator = 'EQUALS' | 'LIKE' | 'IN' | 'BETWEEN' | 'GREATER_THAN' | 'LESS_THAN'
-
-export type SearchZone = 'and' | 'or' | 'input'
-
-export interface SearchCondition {
-  id: string
-  property: SearchProperty
-  label: string
-  value: any
-  operator: SearchOperator
-  zone: SearchZone
+// Response DTO — combines response.data.items + response.meta for frontend use
+export interface GetProjectListResponseDTO {
+  items: ProjectListItem[]
+  meta: ProjectListMeta
 }
 
-export interface SearchFilters {
-  projectCode: string
-  projectName: string
-  customer: string
-  status: string | string[]
-  workStartDateFrom: string
-  workStartDateTo: string
-  workPeriodFrom: string
-  workPeriodTo: string
-  submittedDateStart: string
-  submittedDateEnd: string
-  manager: string | undefined
-  cpic: string | undefined
-  division: string
-  department: string
-  section: string
-}
-
-// ==================== DTOs ====================
-
-export interface ProjectItemDTO {
-  code: string
-  name: string
-  customer: string
-  manager: string
-  period: string
+export interface ProjectListItem {
+  project_id: string
+  project_code: string
+  project_name: string
   status: string
-  cpic?: string
-  division?: string
-  department?: string
-  section?: string
-  cm?: string
-  salesPerson?: string
-  contractAmount?: string | number
-  version?: string
-  taskCount?: number
-  raMethod?: string
-  hazardCount?: number
-  raMeetingStatus?: string
-  factoryName?: string
-  vendorName?: string
-  supervisorPhone?: string
-  contactName?: string
-  contactPhone?: string
-  stepProgress?: {
-    step1: boolean
-    step2: boolean
-    step3: boolean
-    step4: boolean
-    step5: boolean
-  }
-  versionHistory?: Array<{
-    version: string
-    status: string
-    date: string
-    isCurrent?: boolean
-  }>
+  status_display: string
+  customer_name: string
+  cpic_id: string
+  cm_id: string
+  cm_name: string
+  cpic_name: string
+  sales_id: string
+  project_start_date: string | null
+  project_end_date: string | null
+  created_at: string
+  updated_at: string
+  can_copy: boolean
+  can_delete: boolean
+  ra_meeting_status: string
+  ra_meeting_status_display: string
+  dept_code: string
+  dept_name: string
 }
 
-export interface ProjectListResponseDTO {
-  items: ProjectItemDTO[]
-  pagination: {
-    totalItems: number
-    totalPages: number
-    currentPage: number
-    itemsPerPage: number
-  }
+export interface ProjectListMeta {
+  page: number
+  page_size: number
+  total_items: number
+  total_pages: number
 }

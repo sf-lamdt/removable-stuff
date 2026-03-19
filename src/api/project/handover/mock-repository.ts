@@ -1,12 +1,24 @@
+/**
+ * DEV ONLY -- Mock repository for project handover.
+ * REMOVE or tree-shake before production deployment.
+ */
 import { mockDelay } from '@/common/utils/mock'
-import type { ProjectHandoverRepository } from './repository'
-import { mockHandoverResponse } from './mock-data'
+import type { HandoverProjectRepository } from './repository'
+import { mockHandoverProjectData } from './mock-data'
 
-const createMockProjectHandoverRepository = (): ProjectHandoverRepository => ({
-  handover: async () => {
+const createMockHandoverProjectRepository = (): HandoverProjectRepository => ({
+  handoverProject: async (id, params) => {
     await mockDelay()
-    return mockHandoverResponse
-  },
+    // TODO: MOCK
+    return {
+      ...mockHandoverProjectData,
+      project_id: id,
+      handover_to: {
+        user_id: params.cm_id,
+        full_name: '田中 太郎'
+      }
+    }
+  }
 })
 
-export default createMockProjectHandoverRepository
+export default createMockHandoverProjectRepository
