@@ -655,7 +655,48 @@ export const CID_MAP = {
 export type ComponentId = keyof typeof CID_MAP
 ```
 
-### 10. Present summary to the user
+### 10. Register the route
+
+Add a route entry for the new screen so it is accessible in the application.
+
+#### 10a. Add ROUTE_NAMES entry (if missing)
+
+Check `src/common/const/routes.ts` for an existing `ROUTE_NAMES` entry matching the SDD screen code (e.g., `SC_03_01`). If it does not exist, add one following the existing pattern:
+
+```typescript
+SC_XX_YY: 'sc-xx-yy', // {Screen Name from SDD}
+```
+
+#### 10b. Add route record
+
+Identify the correct route file under `src/router/routes/` based on the module (e.g., `project.route.ts` for project screens). If no route file exists for the module, create one at `src/router/routes/{module}.route.ts` and register it in `src/router/main.route.ts`.
+
+Add a route record following the existing pattern:
+
+```typescript
+{
+  path: '{path from SDD}',
+  name: ROUTE_NAMES.SC_XX_YY, // SC-XX-YY: {Screen Name}
+  component: () => import('@/modules/{module}/{feature}/{verb}/view/{Feature}View.vue'),
+  meta: {
+    requiresAuth: true,
+    title: '{screen title from SDD}',
+    breadcrumbs: [
+      { segment: '{module}', title: '{module display name}' },
+      { segment: '{feature}', title: '{screen title}' }
+    ]
+  }
+}
+```
+
+**Rules:**
+- The `path` should be derived from the SDD's URL/navigation specification. If not specified in the SDD, infer from the module/feature structure (e.g., `projects/list`, `safety/ra-meetings`)
+- Use lazy imports (`() => import(...)`) for the component
+- Always set `requiresAuth: true` unless the SDD explicitly states the screen is public
+- Breadcrumbs should reflect the navigation hierarchy from the SDD
+- If the route file is new, import and spread it into `mainRoutes` children in `src/router/main.route.ts`
+
+### 11. Present summary to the user
 
 ```
 ## Skeleton UI Generated: {screen_code} — {screen_name}
@@ -673,6 +714,13 @@ export type ComponentId = keyof typeof CID_MAP
 | 3 | `src/modules/{path}/components/DataTablePagination.vue` | Pattern: P-08-06 (pagination) |
 | 4 | `src/modules/{path}/{feature}_registries.ts` | PatternRegistry |
 | 5 | `src/modules/{path}/{feature}_cid_map.ts` | Component ID mapping |
+
+### Route
+
+| File | Change |
+|------|--------|
+| `src/common/const/routes.ts` | Added `SC_XX_YY` route name (if new) |
+| `src/router/routes/{module}.route.ts` | Added route record for `SC-XX-YY` |
 
 ### Registries
 
@@ -721,7 +769,7 @@ export type ComponentId = keyof typeof CID_MAP
 - **Domain refs are placeholders for Pinia.** Generate them as `ref()` with a TODO comment showing the `storeToRefs(useXxxStore())` wiring pattern. When the store is implemented, the entire domain state section gets replaced by one destructure.
 - **UI state section** contains only view-local refs: modal/dialog visibility (`isXxxVisible`), selected items for dialog props (`selectedProjectId`, `deleteTarget*`). These are NEVER provided by the store.
 - **Handlers that touch only UI state** (opening/closing a modal, populating dialog props) are implemented inline with actual code. **Handlers that involve domain logic** (API calls, navigation, RBAC checks) use `/* TODO: controller */` and delegate to the store/controller.
-- **No business logic.** This skill generates UI skeleton only. No API calls, no real validation, no routing.
+- **No business logic.** This skill generates UI skeleton only. No API calls, no real validation. Route registration is handled in step 10.
 
 ### Comment rules
 - **Comment every import with its SDD identity.** Each component import MUST have a trailing comment with the SDD ID and name it implements. Example: `import SearchPanel from './components/SearchPanel.vue' // P-03-01 — 工事検索パターン`
