@@ -1,14 +1,14 @@
 ---
 name: generate-mock-api
 description: >
-  Generate mock API files (types, mock data, repository) from an API document spec.
-  Fetches the mock API document and common rules from MCP, then generates all required
-  files following project mock conventions. Input: API document ID (e.g., API-03-01).
+  Generate mock API files (types, mock data, repository, entities, usecase) from an API
+  document spec. Fetches the mock API document and common rules from MCP, then generates
+  all required files following project mock conventions. Input: API document ID (e.g., API-03-01).
 ---
 
 # Generate Mock API
 
-Read the **API mock document** and **common mock rules** to generate the complete mock API layer: types, mock data, and repository with mock wiring. The backend is not ready — all repositories must use the mock function, but the real implementation must be preserved for easy switching later.
+Read the **API mock document** and **common mock rules** to generate the complete mock API layer: types, mock data, repository with mock wiring, domain entities, and usecase. The backend is not ready — all repositories must use the mock function, but the real implementation must be preserved for easy switching later.
 
 ## Prerequisites
 
@@ -53,7 +53,7 @@ Scan the codebase to understand existing patterns and avoid conflicts:
 
 **b) Check existing API folder** — look for `src/api/{module}/{feature}/` to see if types or repository already exist
 
-**c) Check existing mock folder** — look for `src/modules/{module}/{feature}/{verb}/mock/` to see if mock data already exists
+**c) Check existing mock folder** — look for `src/modules/{module}/{feature}/mock/` to see if mock data already exists
 
 **d) Read common infrastructure:**
 - `src/common/utils/mock.ts` — mockDelay and isMockEnabled utilities
@@ -127,7 +127,7 @@ export interface {Feature}ResponseDTO {
 
 ### 5. Generate the mock data file
 
-Generate at `src/modules/{module}/{feature}/{verb}/mock/{feature}.mock.ts`.
+Generate at `src/modules/{module}/{feature}/mock/{feature}.mock.ts`.
 
 #### For GET list endpoints (with pagination):
 
@@ -272,7 +272,7 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { {Feature}RequestDTO, {Feature}ResponseDTO } from './types'
-import { getMock{Feature} } from '@/modules/{module}/{feature}/{verb}/mock/{feature}.mock'
+import { getMock{Feature} } from '@/modules/{module}/{feature}/mock/{feature}.mock'
 
 function buildQueryParams(params: {Feature}RequestDTO): Record<string, string> {
   const query: Record<string, string> = {}
@@ -334,7 +334,7 @@ import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
 import type { {Feature}RequestDTO, {Feature}ResponseDTO } from './types'
-import { createMock{Feature}Repository } from '@/modules/{module}/{feature}/{verb}/mock/{feature}.mock'
+import { createMock{Feature}Repository } from '@/modules/{module}/{feature}/mock/{feature}.mock'
 
 export interface {Feature}Repository {
   {methodName}: (
@@ -383,7 +383,7 @@ export default create{Feature}Repository
 import { BaseHttpClient } from '@/common/network/base-http-client'
 import { HttpMethod } from '@/common/network/types'
 import { API_URLS } from '@/common/const/urls'
-import { createMock{Feature}Repository } from '@/modules/{module}/{feature}/{verb}/mock/{feature}.mock'
+import { createMock{Feature}Repository } from '@/modules/{module}/{feature}/mock/{feature}.mock'
 
 export interface {Feature}Repository {
   {methodName}: (
@@ -425,7 +425,309 @@ export default create{Feature}Repository
 - Mock method signatures **must exactly match** real repository method signatures (same params and return type)
 - Log request payload with `console.log('[MOCK] {methodName} params:', params)` — for GET endpoints this goes in the repository, for mutation endpoints this goes in the mock repository
 
-### 7. Add API URL constant
+### 7. Generate the entities file
+
+Generate at `src/modules/{module}/{feature}/entities/entities.ts`.
+
+The entities file defines **domain interfaces** consumed by the controller store. The usecase maps DTOs to these entities. **Critical: field names must remain in snake_case — identical to the DTO field names.** The usecase does NOT change casing or rename fields. The entity is a semantic boundary, not a transformation layer.
+
+#### For list endpoints:
+
+```typescript
+/**
+ * ENTITIES — {API-ID} {API Description}
+ *
+ * Domain entities consumed by the controller store.
+ * Field names are identical to DTO (snake_case) — the usecase does NOT
+ * rename or change casing. The entity boundary is semantic, not syntactic.
+ */
+
+// ==================== Domain Entity ====================
+
+export interface {Feature}Item {
+  // Same fields as {Feature}ItemDTO — same names, same types
+  field_name: type
+}
+
+// ==================== Use Case Input / Output ====================
+
+export interface {UseCaseName}Input {
+  page: number
+  limit: number
+  sort_by: string
+  sort_order: 'asc' | 'desc'
+  // Filter fields matching request DTO
+  q?: string
+  field_name?: type
+}
+
+export interface {UseCaseName}Output {
+  items: {Feature}Item[]
+  pagination: {
+    page: number
+    page_size: number
+    total_items: number
+    total_pages: number
+  }
+}
+```
+
+#### For single-item endpoints:
+
+```typescript
+/**
+ * ENTITIES — {API-ID} {API Description}
+ *
+ * Domain entities consumed by the controller store.
+ * Field names are identical to DTO (snake_case) — the usecase does NOT
+ * rename or change casing. The entity boundary is semantic, not syntactic.
+ */
+
+// ==================== Domain Entity ====================
+
+export interface {Feature}Detail {
+  // Same fields as {Feature}ResponseDTO — same names, same types
+  field_name: type
+}
+
+// ==================== Use Case Input / Output ====================
+
+export interface {UseCaseName}Input {
+  id: string
+}
+
+export interface {UseCaseName}Output {
+  // The domain entity directly
+  data: {Feature}Detail
+}
+```
+
+#### For mutation endpoints (POST/PUT/PATCH):
+
+```typescript
+/**
+ * ENTITIES — {API-ID} {API Description}
+ *
+ * Domain entities consumed by the controller store.
+ * Field names are identical to DTO (snake_case) — the usecase does NOT
+ * rename or change casing. The entity boundary is semantic, not syntactic.
+ */
+
+// ==================== Domain Entity ====================
+
+export interface {Feature}Result {
+  // Same fields as {Feature}ResponseDTO — same names, same types
+  field_name: type
+}
+
+// ==================== Use Case Input / Output ====================
+
+export interface {UseCaseName}Input {
+  // Fields matching the request body — same names as request DTO
+  field_name: type
+}
+
+export interface {UseCaseName}Output {
+  data: {Feature}Result
+}
+```
+
+#### For DELETE endpoints:
+
+```typescript
+/**
+ * ENTITIES — {API-ID} {API Description}
+ *
+ * Domain entities consumed by the controller store.
+ * Field names are identical to DTO (snake_case) — the usecase does NOT
+ * rename or change casing. The entity boundary is semantic, not syntactic.
+ */
+
+// ==================== Use Case Input / Output ====================
+
+export interface {UseCaseName}Input {
+  id: string
+}
+```
+
+**Entity rules:**
+- **Field names are identical to the DTO** — snake_case, no renaming, no camelCase conversion
+- The entity is a semantic boundary separating the API layer from the domain layer, but does NOT transform field names
+- Use Case Input/Output interfaces define what the controller sends/receives
+- Input fields for filters/search match the request DTO field names exactly
+- Pagination output fields match the meta DTO field names exactly (`page`, `page_size`, `total_items`, `total_pages`)
+
+### 8. Generate the usecase file
+
+Generate at `src/modules/{module}/{feature}/usecases/{feature}.usecase.ts`.
+
+The usecase maps DTOs to domain entities. **Critical: the usecase must NOT change anything about the API response — no field renaming, no case conversion.** The mapping is a direct passthrough that preserves the exact same field names.
+
+#### For GET list endpoints:
+
+```typescript
+/**
+ * USE CASE — {API Description} ({API-ID} {HTTP_METHOD} {endpoint_path})
+ *
+ * Maps API DTOs to domain entities.
+ * Field names are preserved as-is (snake_case) — no case conversion.
+ * Called by controller for page load, search, sort, pagination, refresh.
+ */
+
+import type { UseCase } from '@/common/interface/usecase'
+import type { {Feature}Repository } from '@/api/{module}/{feature}/repository'
+import type {
+  {UseCaseName}Input,
+  {UseCaseName}Output,
+  {Feature}Item,
+} from '../entities/entities'
+import type { {Feature}ItemDTO, {Feature}RequestDTO } from '@/api/{module}/{feature}/types'
+
+// ==================== DTO → Entity Mapper ====================
+
+function map{Feature}Item(dto: {Feature}ItemDTO): {Feature}Item {
+  return {
+    // Direct passthrough — same field names, no case conversion
+    field_name: dto.field_name,
+    // ... all fields from DTO
+  }
+}
+
+// ==================== Input → Request DTO Mapper ====================
+
+function mapToRequestDTO(input: {UseCaseName}Input): {Feature}RequestDTO {
+  return {
+    // Direct passthrough — same field names
+    page: input.page,
+    limit: input.limit,
+    sort_by: input.sort_by,
+    sort_order: input.sort_order,
+    q: input.q,
+    field_name: input.field_name,
+    // ... all filter fields
+  }
+}
+
+// ==================== Use Case Factory ====================
+
+const create{UseCaseName}UseCase = (
+  repository: {Feature}Repository,
+): UseCase<{UseCaseName}Input, {UseCaseName}Output> => {
+  const execute = async (
+    params: {UseCaseName}Input,
+    signal?: AbortSignal,
+  ): Promise<{UseCaseName}Output> => {
+    const requestDTO = mapToRequestDTO(params)
+    const response = await repository.{repositoryMethod}(requestDTO, signal)
+
+    return {
+      items: response.items.map(map{Feature}Item),
+      pagination: {
+        page: response.meta.page,
+        page_size: response.meta.page_size,
+        total_items: response.meta.total_items,
+        total_pages: response.meta.total_pages,
+      },
+    }
+  }
+
+  return { execute }
+}
+
+export default create{UseCaseName}UseCase
+```
+
+#### For mutation endpoints (POST/PUT/PATCH):
+
+```typescript
+/**
+ * USE CASE — {API Description} ({API-ID} {HTTP_METHOD} {endpoint_path})
+ *
+ * Maps API DTOs to domain entities.
+ * Field names are preserved as-is (snake_case) — no case conversion.
+ */
+
+import type { UseCase } from '@/common/interface/usecase'
+import type { {Feature}Repository } from '@/api/{module}/{feature}/repository'
+import type {
+  {UseCaseName}Input,
+  {UseCaseName}Output,
+} from '../entities/entities'
+import type { {Feature}RequestDTO } from '@/api/{module}/{feature}/types'
+
+// ==================== Input → Request DTO Mapper ====================
+
+function mapToRequestDTO(input: {UseCaseName}Input): {Feature}RequestDTO {
+  return {
+    // Direct passthrough — same field names
+    field_name: input.field_name,
+  }
+}
+
+// ==================== Use Case Factory ====================
+
+const create{UseCaseName}UseCase = (
+  repository: {Feature}Repository,
+): UseCase<{UseCaseName}Input, {UseCaseName}Output> => {
+  const execute = async (
+    params: {UseCaseName}Input,
+    signal?: AbortSignal,
+  ): Promise<{UseCaseName}Output> => {
+    const requestDTO = mapToRequestDTO(params)
+    const response = await repository.{repositoryMethod}(requestDTO, signal)
+
+    return {
+      data: { ...response },
+    }
+  }
+
+  return { execute }
+}
+
+export default create{UseCaseName}UseCase
+```
+
+#### For DELETE endpoints:
+
+```typescript
+/**
+ * USE CASE — {API Description} ({API-ID} DELETE {endpoint_path})
+ *
+ * Calls repository to delete a resource. No response mapping needed.
+ */
+
+import type { UseCase } from '@/common/interface/usecase'
+import type { {Feature}Repository } from '@/api/{module}/{feature}/repository'
+import type { {UseCaseName}Input } from '../entities/entities'
+
+// ==================== Use Case Factory ====================
+
+const create{UseCaseName}UseCase = (
+  repository: {Feature}Repository,
+): UseCase<{UseCaseName}Input, void> => {
+  const execute = async (
+    params: {UseCaseName}Input,
+    signal?: AbortSignal,
+  ): Promise<void> => {
+    await repository.{repositoryMethod}(params.id, signal)
+  }
+
+  return { execute }
+}
+
+export default create{UseCaseName}UseCase
+```
+
+**Usecase rules:**
+- **No case conversion** — field names in the mapper are identical on both sides (`dto.field_name` → `field_name: dto.field_name`)
+- The mapper exists as a semantic boundary: the controller depends on entities, not DTOs
+- Implements the `UseCase<S, T>` interface from `@/common/interface/usecase`
+- Factory function pattern — accepts repository as dependency injection
+- Input → RequestDTO mapper: direct field passthrough
+- DTO → Entity mapper: direct field passthrough
+- Pagination meta fields are passed through as-is (`page`, `page_size`, `total_items`, `total_pages`)
+
+### 9. Add API URL constant
 
 Add the API URL constant to `src/common/const/urls.ts`:
 
@@ -439,7 +741,7 @@ API_XX_XX: '{endpoint_path}',
 - Place it in the correct phase section (Phase 0: Auth, Phase 1: Project CRUD, etc.)
 - Check for duplicates — if the key already exists, verify the path matches
 
-### 8. Present summary to the user
+### 10. Present summary to the user
 
 ```
 ## Mock API Generated: {API-ID} — {API Description}
@@ -452,9 +754,11 @@ API_XX_XX: '{endpoint_path}',
 | # | File | Description |
 |---|------|-------------|
 | 1 | `src/api/{path}/types.ts` | Request/Response DTO interfaces |
-| 2 | `src/modules/{path}/mock/{feature}.mock.ts` | Mock data + mock repository |
+| 2 | `src/modules/{module}/{feature}/mock/{feature}.mock.ts` | Mock data + mock repository |
 | 3 | `src/api/{path}/repository.ts` | Repository with mock wiring |
-| 4 | `src/common/const/urls.ts` | Added `API_XX_XX` URL constant |
+| 4 | `src/modules/{module}/{feature}/entities/entities.ts` | Domain entity interfaces (snake_case) |
+| 5 | `src/modules/{module}/{feature}/usecases/{feature}.usecase.ts` | UseCase (DTO → entity passthrough) |
+| 6 | `src/common/const/urls.ts` | Added `API_XX_XX` URL constant |
 
 ### API Contract
 
@@ -465,6 +769,15 @@ API_XX_XX: '{endpoint_path}',
 | Request | {RequestDTO name} |
 | Response | {ResponseDTO name} |
 | Paginated | Yes/No |
+
+### Entity Mapping (DTO → Entity)
+
+| DTO field (snake_case) | Entity field (snake_case) | Type |
+|------------------------|---------------------------|------|
+| field_name | field_name | type |
+| ... | ... | ... |
+
+*Note: Fields are passed through as-is — no case conversion.*
 
 ### Mock Data
 
@@ -482,9 +795,8 @@ API_XX_XX: '{endpoint_path}',
 
 ### Next Steps
 
-1. Generate entities with `get_entity_mapping`
-2. Create usecase for DTO-to-entity mapping
-3. Wire to controller store
+1. Wire to controller store
+2. Connect controller to view via `storeToRefs()`
 ```
 
 ## Rules
@@ -524,6 +836,18 @@ API_XX_XX: '{endpoint_path}',
 
 ### File location rules
 - Types: `src/api/{module}/{feature}/types.ts` or `src/api/{module}/{feature}/{verb}/types.ts`
-- Mock data: `src/modules/{module}/{feature}/{verb}/mock/{feature}.mock.ts`
+- Mock data: `src/modules/{module}/{feature}/mock/{feature}.mock.ts` — always inside the module's `mock/` folder (no verb subfolder)
 - Repository: `src/api/{module}/{feature}/repository.ts` or `src/api/{module}/{feature}/{verb}/repository.ts`
-- The verb folder (get, list, create, delete, copy, export) must match the API operation
+- Entities: `src/modules/{module}/{feature}/entities/entities.ts`
+- Usecase: `src/modules/{module}/{feature}/usecases/{feature}.usecase.ts`
+- The verb folder in `src/api/` (get, list, create, delete, copy, export) must match the API operation
+
+### Usecase mapping rules
+- **No case conversion** — the usecase does NOT convert snake_case to camelCase or vice versa
+- Entity field names are **identical** to DTO field names
+- The mapper is a semantic boundary, not a transformation layer
+- Input → RequestDTO: direct passthrough of field names
+- DTO → Entity: direct passthrough of field names
+- Pagination meta fields pass through as-is: `page`, `page_size`, `total_items`, `total_pages`
+- Implements `UseCase<S, T>` from `@/common/interface/usecase`
+- Factory function pattern — accepts repository via dependency injection
