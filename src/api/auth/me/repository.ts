@@ -13,9 +13,6 @@ const createCurrentUserRepository = (): CurrentUserRepository => {
   const client = new BaseHttpClient()
 
   const getCurrentUser = async (): Promise<GetCurrentUserResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getCurrentUser()
-
     const response = await client.request<GetCurrentUserResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.AUTH_ME

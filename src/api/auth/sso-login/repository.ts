@@ -12,12 +12,7 @@ export interface SsoLoginRepository {
 const createSsoLoginRepository = (): SsoLoginRepository => {
   const client = new BaseHttpClient()
 
-  const ssoLogin = async (
-    params: SsoLoginRequestDTO
-  ): Promise<SsoLoginResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().ssoLogin(params)
-
+  const ssoLogin = async (params: SsoLoginRequestDTO): Promise<SsoLoginResponseDTO> => {
     const response = await client.request<SsoLoginResponseDTO>({
       method: HttpMethod.POST,
       path: API_URLS.AUTH_SSO,

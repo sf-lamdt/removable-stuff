@@ -12,9 +12,6 @@ const createLogoutRepository = (): LogoutRepository => {
   const client = new BaseHttpClient()
 
   const logout = async (): Promise<void> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().logout()
-
     await client.request<void>({
       method: HttpMethod.POST,
       path: API_URLS.AUTH_LOGOUT

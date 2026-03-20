@@ -7,9 +7,10 @@ import { ApiError, toAppError } from '@/common/errors/error.types'
 // ─── Types ──────────────────────────────────────────────
 
 type ApiEnvelope<T> = {
-  success: boolean
+  status: string
+  code: number
+  message: string
   data: T
-  error?: string
 }
 
 // ─── Base Class ─────────────────────────────────────────
@@ -49,11 +50,11 @@ export class BaseHttpClient {
   private unwrapEnvelope<T>(response: AxiosResponse): { data: T; status: number } {
     const body = response.data as ApiEnvelope<T>
 
-    if (body && typeof body === 'object' && 'success' in body) {
-      if (!body.success) {
+    if (body && typeof body === 'object' && 'data' in body) {
+      if (body.status !== 'success') {
         throw new ApiError({
-          message: body.error ?? 'Request failed',
-          statusCode: response.status,
+          message: body.message ?? 'Request failed',
+          statusCode: body.code ?? response.status,
           cause: response,
         })
       }
