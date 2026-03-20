@@ -47,7 +47,8 @@
       "Bash(mkdir -p /c/Users/pc/frontend/src/modules/project/basic-info/create/view/components)",
       "Bash(mkdir -p /c/Users/pc/frontend/src/modules/project/basic-info/create/consts)",
       "Bash(ls -d /c/Users/pc/frontend/src/api/project/*/)",
-      "Bash(xargs -I {} basename {})"
+      "Bash(xargs -I {} basename {})",
+      "mcp__mjdk__list_api_docs"
     ]
   },
   "enableAllProjectMcpServers": true,
