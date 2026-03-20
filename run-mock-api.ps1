@@ -34,16 +34,16 @@ foreach ($row in $rows) {
             Write-Host "<<< $apiName failed (exit code $LASTEXITCODE)" -ForegroundColor Red
         }
 
+        # Write CSV immediately after each API so progress is saved
+        $rows | Export-Csv -Path $CsvPath -NoTypeInformation -Encoding UTF8
         $updated = $true
     } else {
         Write-Host "--- Skipping: $apiName (status: $status)" -ForegroundColor DarkGray
     }
 }
 
-# Write back to CSV
 if ($updated) {
-    $rows | Export-Csv -Path $CsvPath -NoTypeInformation -Encoding UTF8
-    Write-Host "`nCSV updated." -ForegroundColor Yellow
+    Write-Host "`nAll done. CSV updated." -ForegroundColor Yellow
 } else {
     Write-Host "`nNo rows to process." -ForegroundColor Yellow
 }

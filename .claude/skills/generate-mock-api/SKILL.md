@@ -551,6 +551,7 @@ export interface {UseCaseName}Input {
 ```
 
 **Entity rules:**
+- **⚠️ OVERRIDE: API response integrity takes priority over project coding conventions.** Entity field names, types, and structure MUST exactly match the API response DTO. If the project coding convention says camelCase but the API returns snake_case, the Entity uses snake_case. The API contract is the single source of truth — never transform, rename, or restructure fields to satisfy a coding style.
 - **Field names are identical to the DTO** — snake_case, no renaming, no camelCase conversion
 - The entity is a semantic boundary separating the API layer from the domain layer, but does NOT transform field names
 - Use Case Input/Output interfaces define what the controller sends/receives
@@ -843,6 +844,7 @@ API_XX_XX: '{endpoint_path}',
 - The verb folder in `src/api/` (get, list, create, delete, copy, export) must match the API operation
 
 ### Usecase mapping rules
+- **⚠️ OVERRIDE: API response integrity takes priority over project coding conventions.** The usecase MUST preserve the exact field names, types, and nesting from the API response when mapping DTO → Entity. No renaming, no case conversion, no restructuring — even if it conflicts with project style guides (e.g., camelCase convention). The API contract is the single source of truth.
 - **No case conversion** — the usecase does NOT convert snake_case to camelCase or vice versa
 - Entity field names are **identical** to DTO field names
 - The mapper is a semantic boundary, not a transformation layer
