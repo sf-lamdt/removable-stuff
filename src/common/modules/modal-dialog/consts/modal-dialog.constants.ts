@@ -16,7 +16,7 @@ export const DIALOG_SIZES = {
 
 export const TOAST_DURATIONS = {
   success: 3000,
-  warning: 5000,
+  warning: 0, // Manual dismiss per DL-08-04
   error: 0, // manual dismiss
   info: 3000
 } as const
