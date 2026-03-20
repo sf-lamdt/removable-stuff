@@ -19,6 +19,8 @@ interface Props {
   dangerous?: boolean // If true, uses warning/danger color
   // Variant selection
   variant?: DialogVariant // 'generic' (default) or 'unsaved-changes'
+  /** Loading state: show spinner on confirm/save-draft buttons */
+  loading?: boolean
 }
 
 interface Emits {
@@ -38,7 +40,8 @@ const props = withDefaults(defineProps<Props>(), {
   cancelText: 'キャンセル',
   okColor: 'black',
   dangerous: false,
-  variant: 'generic'
+  variant: 'generic',
+  loading: false
 })
 
 const emit = defineEmits<Emits>()
@@ -111,7 +114,7 @@ const handleCancelUnsaved = () => {
   >
     <v-card>
       <!-- Header -->
-      <v-card-title class="text-h6 pa-4 d-flex justify-space-between align-center">
+      <v-card-title class="modal-dialog-title">
         <div class="d-flex align-center">
           <v-icon :color="dangerous ? 'warning' : 'primary'" class="mr-2">
             {{ dangerous ? 'mdi-alert-circle' : 'mdi-help-circle' }}
@@ -124,7 +127,7 @@ const handleCancelUnsaved = () => {
       <v-divider></v-divider>
 
       <!-- Message -->
-      <v-card-text class="pa-6">
+      <v-card-text class="modal-dialog-content">
         <div class="text-body-1" style="white-space: pre-line">
           {{ displayMessage }}
         </div>
@@ -133,7 +136,7 @@ const handleCancelUnsaved = () => {
       <v-divider></v-divider>
 
       <!-- Actions -->
-      <v-card-actions class="pa-4">
+      <v-card-actions class="modal-dialog-actions">
         <!-- Variant A: Generic Confirmation (2 buttons) -->
         <template v-if="!isUnsavedChangesVariant">
           <v-spacer></v-spacer>
@@ -143,6 +146,7 @@ const handleCancelUnsaved = () => {
             color="default"
             variant="outlined"
             size="large"
+            :disabled="loading"
             @click="handleCancel"
             class="text-none"
           >
@@ -154,6 +158,7 @@ const handleCancelUnsaved = () => {
             :color="buttonColor"
             variant="elevated"
             size="large"
+            :loading="loading"
             @click="handleConfirm"
             class="text-none"
           >
@@ -167,6 +172,7 @@ const handleCancelUnsaved = () => {
             color="default"
             variant="outlined"
             size="large"
+            :disabled="loading"
             @click="handleCancelUnsaved"
             class="text-none"
           >
@@ -179,6 +185,7 @@ const handleCancelUnsaved = () => {
             color="grey"
             variant="outlined"
             size="large"
+            :loading="loading"
             @click="handleSaveDraft"
             class="text-none"
           >
@@ -189,6 +196,7 @@ const handleCancelUnsaved = () => {
             color="error"
             variant="elevated"
             size="large"
+            :disabled="loading"
             @click="handleDiscard"
             class="text-none"
           >
@@ -201,5 +209,5 @@ const handleCancelUnsaved = () => {
 </template>
 
 <style scoped lang="scss">
-@use '@/assets/common/confirmation-dialog.scss';
+@use '@/assets/common/modal-dialog';
 </style>

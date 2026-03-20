@@ -1,0 +1,45 @@
+@use '@/assets/common/breakpoints' as *;
+
+.modal-dialog-card {
+  overflow: hidden;
+}
+
+.modal-dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 12px 16px 20px !important;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 56px;
+}
+
+.modal-dialog-content {
+  padding: 20px !important;
+  max-height: 60vh;
+  overflow-y: auto;
+
+  @include xs-down {
+    padding: 16px !important;
+    max-height: 50vh;
+  }
+}
+
+.modal-dialog-actions {
+  padding: 12px 20px !important;
+  gap: 8px;
+
+  @include xs-down {
+    flex-direction: column;
+    padding: 12px !important;
+
+    .v-btn {
+      width: 100%;
+      margin-left: 0 !important;
+    }
+
+    .v-spacer {
+      display: none;
+    }
+  }
+}
