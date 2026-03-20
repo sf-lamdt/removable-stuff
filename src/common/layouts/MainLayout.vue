@@ -45,7 +45,8 @@
               size="small"
               color="white"
               class="logout-btn text-none"
-              @click="logOut"
+              :loading="isLogoutLoading"
+              @click="doLogout"
             >
               <v-icon start size="16">mdi-logout</v-icon>
               <span class="d-none d-sm-inline">ログアウト</span>
@@ -242,25 +243,21 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ROUTE_NAMES } from '../const/routes'
 import { STORAGE_KEYS } from '../const/constants'
 // import { generateBreadcrumbs } from '../helpers/breadcrumb'
 import type { User } from '@/common/entities/user.entities'
-import { useUserStore } from '@/stores/user'
 import { CreateProjectView } from '@/modules/project/create'
 import { useAppDisplay } from '../composables/useDisplay'
+import { useLogoutController } from '@/modules/auth/logout/controller/controller'
 
 // Responsive display
 const { mobile, smAndDown, mdAndUp } = useAppDisplay()
 
-// User store for selected role view (FR23 - session locked)
-const userStore = useUserStore()
-
 const drawer = ref(true)
 const isMenuExpanded = ref(true)
 const isMobileDrawerOpen = ref(false)
-const router = useRouter()
 
 // Responsive drawer: temporary on mobile, permanent on desktop
 const isTemporaryDrawer = computed(() => mobile.value || smAndDown.value)
@@ -514,11 +511,7 @@ const toggleMobileDrawer = () => {
   isMobileDrawerOpen.value = !isMobileDrawerOpen.value
 }
 
-const logOut = () => {
-  userStore.clearUserData()
-  localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN)
-  router.push({ name: ROUTE_NAMES.AUTH_LOGIN })
-}
+const { isLoading: isLogoutLoading, doLogout } = useLogoutController()
 
 // Note: handleNewProject and handleKanbanExport removed - handled in respective screens
 </script>

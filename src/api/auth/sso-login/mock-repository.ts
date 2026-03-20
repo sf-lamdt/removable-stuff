@@ -4,13 +4,19 @@
  */
 import { mockDelay } from '@/common/utils/mock'
 import type { SsoLoginRepository } from './repository'
-import { mockSsoLoginDefault } from './mock-data'
+import type { SsoLoginRequestDTO } from './types'
+import { mockSsoLoginByRole, mockSsoLoginDefault } from './mock-data'
 
 const createMockSsoLoginRepository = (): SsoLoginRepository => ({
-  ssoLogin: async (_params) => {
+  ssoLogin: async (params: SsoLoginRequestDTO) => {
+    console.log('[MOCK] ssoLogin params:', params)
     await mockDelay()
     // TODO: MOCK
-    return { ...mockSsoLoginDefault }
+    // Parse "mock.{ROLE}" from saml_response to select the role-specific response
+    const roleKey = params.saml_response.startsWith('mock:')
+      ? params.saml_response.slice(5).toUpperCase()
+      : ''
+    return { ...(mockSsoLoginByRole[roleKey] ?? mockSsoLoginDefault) }
   }
 })
 
