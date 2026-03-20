@@ -31,6 +31,7 @@ export const mockGetBasicInfoData: GetBasicInfoResponseDTO = { // TODO: MOCK
   },
   section1_3: {
     sales_id: 'uuid-sales-05',
+    sales_code: 'SALES-05',
     sales_name: '中部セールス',
     work_location_id: 'CUST-0010',
     work_location_company_code: 'TYT001',

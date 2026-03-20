@@ -35,9 +35,9 @@ export interface GetScheduleResponseDTO {
   version_id: string
   version_number: number
   is_editable: boolean
-  schedule_id: string
-  project_start_date: string
-  project_end_date: string
+  schedule_id: string | null
+  project_start_date: string | null
+  project_end_date: string | null
   tasks: ScheduleTask[]
   daily_totals: DailyTotal[]
 }
@@ -48,8 +48,8 @@ export interface SaveScheduleTaskDTO {
   start_date: string
   end_date: string
   workdate_count: number
-  personnel_count: number
-  date_overrides: DateOverride[]
+  personnel_count?: number
+  date_overrides?: DateOverride[]
 }
 
 export interface SaveScheduleRequestDTO {
