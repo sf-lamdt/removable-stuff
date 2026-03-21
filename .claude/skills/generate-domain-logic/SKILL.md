@@ -310,6 +310,12 @@ The store's state MUST satisfy these invariants:
 6. **RBAC checks** → reference the user store for role-based visibility/access decisions
 7. **Search reset** → `onClear` must reset all filter state to defaults and re-fetch with page=1
 8. **Pagination** → `onPageChange` updates `currentPage` then fetches; `onPageSizeChange` updates `pageSize`, resets `currentPage` to 1, then fetches
+9. **Edit-mode option seeding** — For form/detail screens that support edit mode (route has `:id` param), `onInit` MUST ensure every `v-autocomplete` / `v-select` whose options come from an API has its options array populated with **at least the pre-selected item** after loading form data. Without this, Vuetify renders a raw ID instead of the display label. Strategies:
+   - **(a) Fetch the full options list** — same fetch as new mode (e.g., search users with `user_role: 'CM'` to populate `cmOptions`). Preferred when the list is small or already needed for new mode.
+   - **(b) Construct a single-item entry from loaded detail data** — if the API response includes both the ID and display fields (e.g., `cm_id` + `cm_name`), build a one-item array: `cmOptions.value = [{ user_id: detail.cm_id, full_name: detail.cm_name, tel: detail.cm_tel }]`. Use this when the full list fetch is expensive or unnecessary.
+   - **(c) Reconstruct cascade chains** — for cascade autocompletes (e.g., sales → customer → factory), `onInit` in edit mode must replay the cascade: populate `customerOptions` filtered by the loaded `salesId`, then populate `factoryOptions` for the loaded customer. The controller already has the cascade helpers — call them after `populateFromDetail`.
+   - Every options array that has a pre-selected value after `populateFromDetail` MUST be non-empty. If it is empty, the autocomplete is broken.
+10. **Autocomplete search methods** — For `v-autocomplete` fields that support search-on-type (e.g., user search, contractor search), the search logic MUST be implemented **inside** the `onChange` handler or `onInit`, not as a separate exposed method that requires a template `@update:search` binding. The `onChange` handler already receives the selected value; for initial population, `onInit` handles it (see rule 9). If the SDD specifies real-time search-as-you-type, implement it as an internal helper called from within `onInit` or the cascade handler — do NOT expose raw search methods (e.g., `searchCpic`, `searchCm`) that depend on template wiring outside the controller's control. The controller must be self-contained: any options array it exposes must be populated by the controller's own handlers and lifecycle, not by the view calling search methods.
 
 ### 9. Rules for domain-delegated UI handlers
 
@@ -345,7 +351,84 @@ export {
 } from './controller/controller'
 ```
 
-### 11. Present summary to the user
+### 11. Review: ACT coverage validation
+
+After generating the controller, perform a **mandatory self-review** to verify that every ACT defined in the SDD is implemented. **This is a blocking gate** — the summary MUST NOT be presented until all domain ACTs reach **PASS**, **TODO**, or **N/A** status.
+
+#### 11a. Build the ACT checklist from the SDD
+
+Extract every ACT entry from the SDD's action reference table (ACT-01 through ACT-XX). For each ACT, record:
+
+| Field | Source |
+|-------|--------|
+| **ACT ID** | SDD action reference table |
+| **Trigger** | SDD action reference table |
+| **Expected handler** | Derived from trigger (e.g., button click → `onCreate`, page load → `onInit`) |
+| **API call** | SDD action reference table (if any) |
+| **Validation rules** | SDD validation section or inline ACT spec |
+
+#### 11b. Check each ACT against the generated controller
+
+For every ACT in the checklist, verify:
+
+1. **Handler exists** — a corresponding method exists in the controller's domain handlers (Section 3) or domain-delegated handlers (Section 4)
+2. **ACT comment present** — the handler has a `// ACT-XX: {description}` comment that matches the SDD
+3. **API call wired** — if the ACT specifies an API call, the handler invokes the correct usecase method
+4. **Parameters passed** — if the ACT specifies parameters (filters, IDs, pagination), the handler passes them correctly
+5. **Success behavior** — the handler performs the expected action on success (update state, navigate, refresh list, show toast)
+6. **Error handling** — the handler has proper error handling (AbortError silent catch, 401 redirect, other errors re-thrown)
+7. **Validation implemented** — if the ACT specifies input validation (required fields, format checks, range limits), the handler validates before calling the API. Validation failures must prevent the API call and surface an error state
+
+#### 11c. Check for validation rules
+
+For each ACT that involves user input (search, create, edit, filter), cross-reference the SDD's validation section:
+
+| Check | What to verify |
+|-------|---------------|
+| **Required fields** | Handler checks that required fields are non-empty before API call |
+| **Format validation** | Handler validates format constraints (date ranges, numeric bounds, string length) |
+| **Business rules** | Handler enforces SDD business rules (e.g., start date < end date, cannot delete active items) |
+| **Error state** | Validation failures set an error state ref that the view can display |
+
+#### 11d. Classify each ACT's implementation status
+
+| Status | Meaning |
+|--------|---------|
+| **PASS** | Handler exists, ACT comment present, API wired, validation implemented, error handling present |
+| **FAIL** | Handler missing, incomplete, or incorrect — requires re-implementation |
+| **TODO** | Non-resolvable issue — handler added with `// TODO:` marker and brief description of what cannot be resolved and why |
+| **N/A** | ACT is UI-only (modal open/close) — no controller handler needed |
+
+#### 11e. Re-implementation loop (mandatory)
+
+This step repeats until no **FAIL** items remain:
+
+1. For each **FAIL** item, determine if it is **resolvable** or **non-resolvable**:
+   - **Resolvable** — missing handler, missing validation, incomplete error handling, wrong parameters, missing API wiring. Fix it immediately in the controller file.
+   - **Non-resolvable** — depends on an API/usecase/entity that does not exist yet, requires external data not available in the current module, or the SDD is ambiguous. Mark it as **TODO**.
+
+2. For **resolvable FAIL** items:
+   - Re-implement the handler in the controller file (add, fix, or complete it)
+   - Re-read the updated controller file
+   - Re-run the check for that ACT — it must now be **PASS**
+
+3. For **non-resolvable FAIL** items:
+   - Add the handler as a stub with a `// TODO: {ACT-XX} — {brief description of what is missing and why}` comment
+   - Example: `// TODO: ACT-12 — requires API-03-07 (bulk export) which is not yet implemented in usecase`
+   - Mark the item as **TODO** in the checklist
+
+4. **Re-verify the full checklist** after all fixes. Repeat from step 1 if any new **FAIL** items appear. The loop ends when every domain ACT is **PASS**, **TODO**, or **N/A**.
+
+**CRITICAL:** Do NOT proceed to section 12 while any ACT has **FAIL** status. Every ACT must be resolved (PASS) or explicitly marked with a TODO stub and reason.
+
+#### 11f. Include the review result in the summary
+
+Append the ACT coverage table to the summary (see section 12). The summary MUST include:
+- The full ACT coverage table with final statuses
+- A list of auto-corrections applied (FAIL → PASS fixes)
+- A list of TODO items with their reasons (FAIL → TODO items)
+
+### 12. Present summary to the user
 
 ```
 ## Domain Logic Generated: {screen_code} — {screen_name}
@@ -383,6 +466,31 @@ export {
 |---|-------------|-------------|-----|-------------|
 | 1 | `confirmDelete` | `onDeleteConfirm` | ACT-11 | API-03-05 DELETE + refresh |
 | 2 | `confirmCopy` | `onOverviewCopy` | DL-03-01 ACT-03 | API-03-06 POST + navigate |
+
+### ACT Coverage Review
+
+| # | ACT | Handler | API Wired | Params | Validation | Error Handling | Status |
+|---|-----|---------|-----------|--------|------------|----------------|--------|
+| 1 | ACT-01 | `onInit` ✅ | API-03-01 ✅ | — | — | AbortError + rethrow ✅ | PASS |
+| 2 | ACT-04 | `onSearch` ✅ | API-03-01 ✅ | filters ✅ | required fields ✅ | AbortError + rethrow ✅ | PASS |
+| 3 | ACT-07 | — | — | — | — | — | N/A (UI-only) |
+| 4 | ACT-08 | `onCreate` ✅ | — (navigation) | — | — | — | PASS |
+| 5 | ACT-12 | `onBulkExport` ⚠️ | API-03-07 ❌ | — | — | — | TODO |
+| ... | ... | ... | ... | ... | ... | ... | ... |
+
+**Result:** {X} PASS / {Y} N/A / {Z} auto-fixed / {W} TODO
+
+{If any ACT was auto-fixed (FAIL → PASS):}
+### Auto-corrections Applied
+| # | ACT | Issue | Fix applied |
+|---|-----|-------|-------------|
+| 1 | ACT-04 | Missing validation for required search fields | Added empty-check before API call |
+
+{If any ACT is marked TODO (non-resolvable):}
+### Unresolved TODOs
+| # | ACT | Handler | Reason |
+|---|-----|---------|--------|
+| 1 | ACT-12 | `onBulkExport` | API-03-07 (bulk export) usecase not yet implemented |
 
 ### View Wiring (next step)
 
@@ -448,7 +556,7 @@ async function fetchItems() {
 - **AbortController** — every async action must use `getSignal()` from `useAbortController()`. Expose `abort()` in the return
 - **No UI state** — the store NEVER contains modal visibility, dialog props, selected items for UI interactions. Those live exclusively in the view
 - **No template concerns** — the store does not import Vue components, does not reference template refs, does not emit events
-- **No cross-store imports** — a controller store MUST NEVER import or reference another Pinia store (e.g., never `useUserStore()`, `useDashboardController()`, etc. inside the controller). If data from another domain is needed, get it through shared utilities (`src/common/composables/`, `src/common/helpers/`) or use cases — never by coupling stores together. This keeps each controller independently testable and prevents circular dependency chains
+- **No cross-store mutation** — a controller store may **read** other Pinia stores (e.g., `useUserStore()` for RBAC/session data, reading `userData`, `roles`, `permissions`), but MUST NEVER **call methods that mutate** another store's state (e.g., never call `userStore.setRole()`, `dashboardController.resetFilters()`). This prevents mutation loops and circular reactive dependencies. Reading is safe — computed properties and ref reads are one-way. Mutating is not — it couples lifecycle and can trigger infinite update cycles
 
 ### State mirroring rules
 - **Exact name match** — every ref name in the store must exactly match the corresponding ref name in the view's domain state section
@@ -464,7 +572,7 @@ async function fetchItems() {
 
 ### Dependency injection rules
 - **Default wiring** — the store creates its own repository and usecase internally using factory functions
-- **Only shared utils & usecases** — the store may import from `src/common/composables/`, `src/common/helpers/`, `src/common/const/`, and its own module's `usecases/` and `entities/`. It MUST NOT import from other stores (`src/stores/`, other module controllers). If RBAC or user data is needed, pass it in via the view or receive it through a shared composable/utility — never by reaching into another store
+- **Only shared utils & usecases** — the store may import from `src/common/composables/`, `src/common/helpers/`, `src/common/const/`, and its own module's `usecases/` and `entities/`. It may also **read** shared global stores (`src/stores/`) for cross-cutting concerns (auth, session, RBAC), but MUST NOT mutate them (see "No cross-store mutation" architecture rule). It MUST NOT import other module controllers
 - **Test override** — export a `createXxxControllerWithDeps` factory that accepts injected dependencies for unit testing
 - **Module barrel** — the controller store and factory must be exported from the module's `index.ts`
 
