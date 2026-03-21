@@ -196,3 +196,59 @@ For each MISSING or PARTIAL item, provide:
 - CSS/styling rules
 - Data formatting (date format, number format)
 - Computed display values (status badge color)
+
+---
+
+## Quality Gate Checks (run alongside UI interaction review)
+
+After reviewing ACTs, also run these checks on the view and controller files.
+
+### Memory Leak Check
+
+Check for `setTimeout`/`setInterval` without cleanup:
+
+```
+❌ setTimeout(() => { ... }, duration)  // no clearTimeout in onBeforeUnmount
+❌ setInterval(() => { ... }, interval)  // no clearInterval in onBeforeUnmount
+
+✅ const timer = setTimeout(...)
+onBeforeUnmount(() => clearTimeout(timer))
+```
+
+**Severity:** Critical
+
+### Dead Code Check
+
+Check for:
+- Imports that are never used
+- Computed properties declared but never referenced in template or returned
+- `ref(true)` mock RBAC values that should be real computed properties
+
+```
+❌ import { useUserStore } from '@/stores/user'  // imported but never used
+❌ const unused = ref('')  // declared but never used
+```
+
+**Severity:** Warning
+
+### Type Safety Check
+
+Check for:
+- `any` types in component code (not Vuetify slot content)
+- `catch (err: any)` — should be `catch (err: unknown)`
+- `e.keyCode` — deprecated, should use `e.key`
+
+**Severity:** Critical (any), Warning (deprecated APIs)
+
+### Error Handling Check
+
+Check async handlers for:
+- Missing `finally { isLoading.value = false }` in handlers with try/catch
+- `isSubmitting` set to `false` synchronously after `emit` (race condition)
+
+```
+❌ isSubmitting.value = true; emit('submit'); isSubmitting.value = false
+✅ isSubmitting driven by parent prop (controlled component pattern)
+```
+
+**Severity:** Critical (race condition)

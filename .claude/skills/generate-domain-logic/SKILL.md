@@ -406,6 +406,41 @@ const onSearch = (filters) => { store.onSearch(filters) }
 
 ## Rules
 
+### Async & Error Handling Rules (MANDATORY)
+
+Every async handler MUST follow this exact pattern:
+
+```typescript
+async function fetchItems() {
+  isLoading.value = true
+  try {
+    const signal = getSignal()                        // ← AbortController — MANDATORY
+    const result = await useCase.execute(params, signal)
+    items.value = result.items
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') return  // ← silently cancel on unmount
+    if (isHttpError(err)) {
+      if (err.status === 401) {                       // ← 401 → redirect to login
+        router.push({ name: ROUTE_NAMES.LOGIN })
+        return
+      }
+      throw err                                       // ← re-throw for global toast handler
+    }
+    throw err
+  } finally {
+    isLoading.value = false                           // ← ALWAYS reset loading
+  }
+}
+```
+
+**Rules:**
+- **AbortController is mandatory** — every async handler must use `getSignal()` and pass it to the usecase/repository
+- **AbortError is silently caught** — do NOT show toast for cancelled requests
+- **401 errors** redirect to login page
+- **Other errors are re-thrown** — let the global error handler or the view show a toast
+- **`finally` block is mandatory** — always reset `isLoading.value = false`
+- **Never swallow errors** — do NOT have an empty `catch` block or a `catch` that only logs
+
 ### Architecture rules
 - **Pinia composition API only** — use `defineStore('id', () => { ... })` setup syntax, never options API
 - **One store per controller** — each screen gets exactly one controller store
