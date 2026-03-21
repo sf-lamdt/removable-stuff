@@ -1,30 +1,17 @@
 <template>
   <v-app class="app-container" :class="`font-size-${fontSize}`">
     <!-- Fixed Top Header -->
-    <div class="fixed-header">
+    <div class="fixed-header" :style="{ height: `${headerHeight}px` }">
       <div class="header-container">
+        <!-- Mobile: Hamburger menu button -->
+        <div class="header-hamburger d-md-none">
+          <v-btn icon size="small" variant="text" @click="toggleMobileDrawer">
+            <v-icon>mdi-menu</v-icon>
+          </v-btn>
+        </div>
         <div class="header-logo-row">
           <v-icon icon="mdi-office-building" size="28" class="mr-2"></v-icon>
           <span class="header-title">工事管理システム</span>
-        </div>
-        <!-- Perspective Switcher (FR23) - SO/Admin only -->
-        <div v-if="showPerspectiveSwitcher" class="header-center">
-          <v-select
-            v-model="selectedPerspective"
-            :items="perspectiveOptions"
-            item-title="label"
-            item-value="value"
-            density="compact"
-            variant="outlined"
-            hide-details
-            style="width: 200px"
-            class="perspective-select"
-            @update:model-value="handlePerspectiveChange"
-          >
-            <template #label>
-              <span class="text-body-2">視点切替: {{ currentPerspectiveLabel }}</span>
-            </template>
-          </v-select>
         </div>
         <div v-if="user" class="header-user-row">
           <!-- Font Size Selector (v5.7) -->
@@ -43,50 +30,44 @@
             </v-btn-toggle>
           </div>
           <div class="user-info">
-            <v-icon icon="mdi-account-circle" size="18" class="mr-1"></v-icon>
-            <span class="user-text">{{ user.fullName }} ({{ userRoleText }})</span>
+            <v-avatar size="28" color="blue-grey-lighten-3" class="mr-2">
+              <v-icon icon="mdi-account" size="16" color="grey-darken-3"></v-icon>
+            </v-avatar>
+            <div class="user-info-text">
+              <span class="user-name">{{ user.fullName }}</span>
+              <span class="user-role">({{ userRoleText }})</span>
+            </div>
           </div>
           <div class="user-actions">
-            <a href="#" class="action-link" @click.prevent="logOut">ログアウト</a>
+            <!-- Logout Button -->
+            <v-btn
+              variant="text"
+              size="small"
+              color="white"
+              class="logout-btn text-none"
+              :loading="isLogoutLoading"
+              @click="doLogout"
+            >
+              <v-icon start size="16">mdi-logout</v-icon>
+              <span class="d-none d-sm-inline">ログアウト</span>
+              <v-icon end size="16" class="d-sm-none">mdi-logout</v-icon>
+            </v-btn>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Training Mode Banner (when not in own role) -->
-    <v-alert
-      v-if="isTrainingMode"
-      type="warning"
-      variant="tonal"
-      density="compact"
-      class="training-banner"
-      prominent
-      closable
-      @click:close="resetToOwnRole"
-    >
-      <template #prepend>
-        <v-icon>mdi-school</v-icon>
-      </template>
-      <div class="d-flex align-center justify-space-between">
-        <span>
-          <strong>研修モード:</strong> {{ currentPerspectiveLabel }}として操作中
-          <span class="text-caption ml-2"> (実際のユーザー: {{ actualUserRoleText }}) </span>
-        </span>
-        <v-btn size="small" variant="text" class="text-none ml-2" @click="resetToOwnRole">
-          自分のロールに戻す
-        </v-btn>
-      </div>
-    </v-alert>
-
     <v-navigation-drawer
-      v-model="drawer"
+      v-model="drawerModel"
       app
-      permanent
-      :rail="!isMenuExpanded"
+      :permanent="!isTemporaryDrawer"
+      :temporary="isTemporaryDrawer"
+      :rail="!isMenuExpandedFinal"
       color="blue-grey-darken-4"
       theme="dark"
-      :width="isMenuExpanded ? 260 : 100"
+      :width="isMenuExpandedFinal ? 260 : 100"
       class="main-drawer"
+      @click:append="isTemporaryDrawer && (isMobileDrawerOpen = false)"
     >
       <!-- Toggle Button -->
       <div class="drawer-toggle">
@@ -96,10 +77,10 @@
       </div>
 
       <v-list density="compact">
-        <!-- ホーム -->
+        <!-- ホーム - Label varies by role: GA shows "保険管理(ダッシュボード)" -->
         <v-list-item
           prepend-icon="mdi-home"
-          title="ダッシュボード"
+          :title="actualUserRole === 'AFFAIRS' ? '保険管理(ダッシュボード)' : 'ダッシュボード'"
           :to="homeRoute"
           :active="isDashboardRoute"
           color="blue-lighten-4"
@@ -110,7 +91,7 @@
           v-if="canViewProjectList"
           prepend-icon="mdi-format-list-bulleted"
           title="工事一覧"
-          :to="{ name: ROUTE_NAMES.UI_010 }"
+          :to="{ name: ROUTE_NAMES.SC_03_01 }"
         ></v-list-item>
 
         <!-- 承認待ち [n] -->
@@ -118,7 +99,7 @@
           v-if="canViewApprovalQueue"
           prepend-icon="mdi-check-circle"
           title="承認待ち"
-          :to="{ name: ROUTE_NAMES.UI_030, query: { tab: '0' } }"
+          :to="{ name: ROUTE_NAMES.SC_04_01, query: { tab: '0' } }"
           :active="isApprovalQueueTab0 || isApprovalQueueTab1"
         >
           <template #append>
@@ -137,7 +118,7 @@
           v-if="canViewApprovalHistory"
           prepend-icon="mdi-history"
           title="承認履歴"
-          :to="{ name: ROUTE_NAMES.UI_033_RA }"
+          :to="{ name: ROUTE_NAMES.SC_04_03 }"
           :active="isApprovalHistoryRoute"
         ></v-list-item>
 
@@ -146,7 +127,7 @@
           v-if="canViewApprovalRouteSettings"
           prepend-icon="mdi-check-circle"
           title="承認ルート確認"
-          :to="{ name: ROUTE_NAMES.UI_033 }"
+          :to="{ name: ROUTE_NAMES.SC_04_04 }"
         ></v-list-item>
 
         <!-- RAミーティング [n] -->
@@ -154,7 +135,7 @@
           v-if="canViewRAMeeting"
           prepend-icon="mdi-shield-check"
           title="RAミーティング"
-          :to="{ name: ROUTE_NAMES.UI_041 }"
+          :to="{ name: ROUTE_NAMES.SC_05_01 }"
         >
           <template #append>
             <v-badge
@@ -172,7 +153,7 @@
           v-if="canViewCompletionReminder"
           prepend-icon="mdi-bell-alert"
           title="完了督促"
-          :to="{ name: ROUTE_NAMES.UI_042 }"
+          :to="{ name: ROUTE_NAMES.SC_05_02 }"
         ></v-list-item>
 
         <!-- RAマスタ管理 -->
@@ -180,7 +161,7 @@
           v-if="canViewRAMaster"
           prepend-icon="mdi-database"
           title="RAマスタ管理"
-          :to="{ name: ROUTE_NAMES.UI_043 }"
+          :to="{ name: ROUTE_NAMES.SC_05_03 }"
         ></v-list-item>
 
         <!-- 安全レポート -->
@@ -188,7 +169,31 @@
           v-if="canViewSafetyReport"
           prepend-icon="mdi-file-document"
           title="安全レポート"
-          :to="{ name: ROUTE_NAMES.UI_044 }"
+          :to="{ name: ROUTE_NAMES.SC_05_04 }"
+        ></v-list-item>
+
+        <!-- 看板テンプレート (SO/Admin) - v7.1 -->
+        <v-list-item
+          v-if="canViewKanbanTemplate"
+          prepend-icon="mdi-clipboard-text"
+          title="看板テンプレート"
+          :to="{ name: ROUTE_NAMES.SC_05_06 }"
+        ></v-list-item>
+
+        <!-- 日付別人員一覧 (GA/Admin) - v7.1 -->
+        <v-list-item
+          v-if="canViewPersonnelList"
+          prepend-icon="mdi-calendar-account"
+          title="日付別人員一覧"
+          :to="{ name: ROUTE_NAMES.SC_05_05 }"
+        ></v-list-item>
+
+        <!-- 一括報告生成 (GA/Admin) - v7.1 -->
+        <v-list-item
+          v-if="canViewBulkReport"
+          prepend-icon="mdi-file-multiple"
+          title="一括報告生成"
+          :to="{ name: ROUTE_NAMES.SC_06_02 }"
         ></v-list-item>
 
         <!-- 安全分析 (Phase 2 - deferred) -->
@@ -201,41 +206,19 @@
 
         <!-- 管理 (Admin only) -->
         <v-list-item
-          prepend-icon="mdi-magnify-plus-outline"
-          title="日付別人員一覧"
-          :to="{ name: ROUTE_NAMES.UI_054 }"
-          v-if="canViewLaborInsuranceSearch"
-        ></v-list-item>
-        <!-- <v-list-item
-          v-if="canViewSystemSettings"
+          v-if="isAdministrator"
           prepend-icon="mdi-cog"
-          title="管理者ダッシュボード"
-          :to="{ name: ROUTE_NAMES.UI_060 }"
-        ></v-list-item> -->
-        <v-list-item
-          v-if="canViewLaborInsuranceSearch"
-          title="一括報告生成"
-          prepend-icon="mdi-file-document-multiple-outline"
-          :to="{ name: ROUTE_NAMES.UI_053 }"
+          title="管理"
+          :to="{ name: ROUTE_NAMES.SC_07_01 }"
         ></v-list-item>
-        <!-- <v-list-item
-          prepend-icon="mdi-account-group"
-          title="ユーザー管理"
-          :to="{ name: ROUTE_NAMES.UI_056 }"
-          v-if="canViewUserManagement"
-        ></v-list-item> -->
 
+        <!-- マスタ同期 (Admin only) - v7.0 -->
         <v-list-item
-          prepend-icon="mdi-clipboard-text"
-          title="看板テンプレート"
-          :to="{ name: ROUTE_NAMES.UI_080 }"
-          v-if="canViewKanbanTemplate"
+          v-if="isAdministrator"
+          prepend-icon="mdi-database-sync"
+          title="マスタ同期"
+          :to="{ name: ROUTE_NAMES.SC_07_03 }"
         ></v-list-item>
-        <!-- <v-list-item
-          prepend-icon="mdi-magnify-plus"
-          title="詳細検索"
-          :to="{ name: ROUTE_NAMES.UI_010 }"
-        ></v-list-item> -->
       </v-list>
     </v-navigation-drawer>
 
@@ -260,20 +243,45 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ROUTE_NAMES } from '../const/routes'
 import { STORAGE_KEYS } from '../const/constants'
 // import { generateBreadcrumbs } from '../helpers/breadcrumb'
 import type { User } from '@/common/entities/user.entities'
 import { CreateProjectView } from '@/modules/project/create'
+import { useAppDisplay } from '../composables/useDisplay'
+import { useLogoutController } from '@/modules/auth/logout/controller/controller'
+
+// Responsive display
+const { mobile, smAndDown, mdAndUp } = useAppDisplay()
 
 const drawer = ref(true)
 const isMenuExpanded = ref(true)
-const router = useRouter()
+const isMobileDrawerOpen = ref(false)
 
-// Perspective switcher state (FR23)
-const selectedPerspective = ref<string>('')
-const perspectiveOptions = ref<Array<{ label: string; value: string }>>([])
+// Responsive drawer: temporary on mobile, permanent on desktop
+const isTemporaryDrawer = computed(() => mobile.value || smAndDown.value)
+
+// Auto-collapse menu on mobile
+const isMenuExpandedFinal = computed(() => {
+  if (mobile.value) return false
+  return isMenuExpanded.value
+})
+
+// Drawer model for mobile
+const drawerModel = computed({
+  get: () => (mobile.value ? isMobileDrawerOpen.value : drawer.value),
+  set: (val) => {
+    if (mobile.value) {
+      isMobileDrawerOpen.value = val
+    } else {
+      drawer.value = val
+    }
+  }
+})
+
+// Header height responsive
+const headerHeight = computed(() => (mobile.value ? 56 : 80))
 
 // Font size selector state (v5.7)
 const fontSize = ref<'small' | 'medium' | 'large'>('medium')
@@ -282,9 +290,8 @@ const fontSize = ref<'small' | 'medium' | 'large'>('medium')
 const pendingApprovalCount = ref(3)
 const raMeetingCount = ref(5)
 
-// Initialize perspective options and font size on mount
+// Initialize font size on mount
 onMounted(() => {
-  initializePerspectiveOptions()
   initializeFontSize()
 })
 
@@ -321,16 +328,10 @@ const actualUserRole = computed(() => {
   return user.value.roles[0]
 })
 
-// Get current perspective (selected or actual role)
-const currentPerspective = computed(() => {
-  return selectedPerspective.value || actualUserRole.value
-})
-
-// Get user role text (based on current perspective)
+// Get user role text based on actual role
 const userRoleText = computed(() => {
-  const role = currentPerspective.value
-  if (!role) return ''
-  switch (role) {
+  if (!actualUserRole.value) return ''
+  switch (actualUserRole.value) {
     case 'INPUT_USER':
       return '工事担当者'
     case 'CONSTRUCTION_MANAGER':
@@ -348,176 +349,70 @@ const userRoleText = computed(() => {
   }
 })
 
-// Get current perspective label
-const currentPerspectiveLabel = computed(() => {
-  return userRoleText.value || '現在の視点'
-})
-
-// Get actual user role text (for display in training mode)
-const actualUserRoleText = computed(() => {
-  const role = actualUserRole.value
-  if (!role) return ''
-  switch (role) {
-    case 'INPUT_USER':
-      return '工事担当者'
-    case 'CONSTRUCTION_MANAGER':
-      return '工事責任者'
-    case 'APPROVER':
-      return '承認者'
-    case 'OFFICER':
-      return '工事安全'
-    case 'AFFAIRS':
-      return '総務'
-    case 'ADMINISTRATOR':
-      return '管理者'
-    default:
-      return ''
-  }
-})
-
-// Reset to own role
-const resetToOwnRole = () => {
-  if (actualUserRole.value) {
-    selectedPerspective.value = actualUserRole.value
-    localStorage.setItem('dashboard_perspective', actualUserRole.value)
-    router.push({ name: getDashboardRouteForPerspective(actualUserRole.value) })
-  }
-}
-
-// Check if in training mode (not in own role)
-const isTrainingMode = computed(() => {
-  // Only show training mode if:
-  // 1. User has selected a perspective (not empty)
-  // 2. Selected perspective is different from actual user role
-  // 3. User is actually using perspective switcher (SO or Admin)
-  if (!showPerspectiveSwitcher.value) return false
-  if (!selectedPerspective.value) return false
-  return selectedPerspective.value !== actualUserRole.value
-})
-
-// Show perspective switcher (SO/Admin only, based on actual role)
-const showPerspectiveSwitcher = computed(() => {
-  return actualUserRole.value === 'OFFICER' || actualUserRole.value === 'ADMINISTRATOR'
-})
-
-// Initialize perspective options
-const initializePerspectiveOptions = () => {
-  if (!showPerspectiveSwitcher.value) return
-
-  const options = [
-    { label: '工事担当者 (PIC)', value: 'INPUT_USER' },
-    { label: '工事責任者 (CM)', value: 'CONSTRUCTION_MANAGER' },
-    { label: '承認者 (Approver)', value: 'APPROVER' },
-    { label: '工事安全 (SO)', value: 'OFFICER' }
-  ]
-
-  if (isAdministrator.value) {
-    options.push(
-      { label: '総務 (GA)', value: 'AFFAIRS' },
-      { label: '管理者 (Admin)', value: 'ADMINISTRATOR' }
-    )
-  }
-
-  perspectiveOptions.value = options
-  // Initialize with actual user role (not training mode by default)
-  selectedPerspective.value = actualUserRole.value || ''
-
-  // Load saved perspective from localStorage if exists
-  const savedPerspective = localStorage.getItem('dashboard_perspective')
-  if (savedPerspective && options.some((opt) => opt.value === savedPerspective)) {
-    selectedPerspective.value = savedPerspective
-  }
-}
-
-// Handle perspective change
-const handlePerspectiveChange = (newPerspective: string) => {
-  selectedPerspective.value = newPerspective
-  // Save perspective to localStorage
-  localStorage.setItem('dashboard_perspective', newPerspective)
-  // In real app, update menu visibility and dashboard based on perspective
-  // Navigate to appropriate dashboard
-  router.push({ name: getDashboardRouteForPerspective(newPerspective) })
-}
-
-// Get dashboard route for perspective
-const getDashboardRouteForPerspective = (perspective: string): string => {
-  switch (perspective) {
-    case 'OFFICER':
-      return ROUTE_NAMES.UI_040 // Safety Dashboard
-    case 'AFFAIRS':
-      return ROUTE_NAMES.UI_050 // GA Dashboard
-    default:
-      return ROUTE_NAMES.DASHBOARD // Project Dashboard
-  }
-}
-
-// Get home route based on current perspective
+// Get home route based on actual user role
 const homeRoute = computed(() => {
-  const perspective = currentPerspective.value
-  return { name: getDashboardRouteForPerspective(perspective || '') }
+  const role = actualUserRole.value
+  switch (role) {
+    case 'OFFICER':
+      return { name: ROUTE_NAMES.SC_02_02 } // Safety Dashboard
+    case 'AFFAIRS':
+      return { name: ROUTE_NAMES.SC_02_03 } // GA Dashboard
+    case 'ADMINISTRATOR':
+      return { name: ROUTE_NAMES.DASHBOARD } // Dashboard (RoleDashboard.vue with AdminDashboardView)
+    default:
+      return { name: ROUTE_NAMES.DASHBOARD } // Project Dashboard
+  }
 })
 
-// Menu visibility based on current perspective
+// Menu visibility based on actual user role
 const canViewProjectList = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: All roles can view 工事一覧
-  return !!perspective
+  // All roles can view 工事一覧
+  return !!actualUserRole.value
 })
 
 const canViewApprovalQueue = computed(() => {
-  const perspective = currentPerspective.value
-  return (
-    perspective === 'APPROVER' || // Approver queue
-    perspective === 'OFFICER' || // SO delete approvals (Stage 2)
-    perspective === 'ADMINISTRATOR'
-  )
+  const role = actualUserRole.value
+  return role === 'APPROVER' || role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewApprovalHistory = computed(() => {
-  const perspective = currentPerspective.value
-  return perspective === 'APPROVER' || perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'APPROVER' || role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewRAMeeting = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: SO only (Admin can access via role switch/direct URL)
-  return perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewCompletionReminder = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: SO only
-  return perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewRAMaster = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: SO only
-  return perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewSafetyReport = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: SO only
-  return perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewKanbanTemplate = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: SO and Admin
-  return perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 const canViewSystemSettings = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: Admin only (per Admin column)
-  return perspective === 'OFFICER'
+  const role = actualUserRole.value
+  return role === 'ADMINISTRATOR'
 })
 
 const canViewApprovalRouteSettings = computed(() => {
-  const perspective = currentPerspective.value
-  // v6.4: SO and Admin can view approval routes
-  return perspective === 'OFFICER' || perspective === 'ADMINISTRATOR'
+  const role = actualUserRole.value
+  return role === 'OFFICER' || role === 'ADMINISTRATOR'
 })
 
 // v6.3: Safety analytics menu deferred (Phase 2)
@@ -525,25 +420,25 @@ const canViewSafetyAnalytics = computed(() => {
   return false
 })
 
-// Check user roles (based on current perspective)
+// Check user roles based on actual role
 const isApprover = computed(() => {
-  return currentPerspective.value === 'APPROVER'
+  return actualUserRole.value === 'APPROVER'
 })
 
 const isContructionManager = computed(() => {
-  return currentPerspective.value === 'CONSTRUCTION_MANAGER'
+  return actualUserRole.value === 'CONSTRUCTION_MANAGER'
 })
 
 const isSafetyOfficer = computed(() => {
-  return currentPerspective.value === 'OFFICER'
+  return actualUserRole.value === 'OFFICER'
 })
 
 const isGeneralAffairs = computed(() => {
-  return currentPerspective.value === 'AFFAIRS'
+  return actualUserRole.value === 'AFFAIRS'
 })
 
 const isAdministrator = computed(() => {
-  return currentPerspective.value === 'ADMINISTRATOR'
+  return actualUserRole.value === 'ADMINISTRATOR'
 })
 
 // Check if user can view labor insurance management (GA only)
@@ -553,6 +448,16 @@ const canViewLaborInsuranceManagement = computed(() => {
 
 const canViewLaborInsuranceSearch = computed(() => {
   return isGeneralAffairs.value
+})
+
+// GA/Admin: 日付別人員一覧 (UI-054)
+const canViewPersonnelList = computed(() => {
+  return isGeneralAffairs.value || isAdministrator.value
+})
+
+// GA/Admin: 一括報告生成 (UI-053)
+const canViewBulkReport = computed(() => {
+  return isGeneralAffairs.value || isAdministrator.value
 })
 
 const route = useRoute()
@@ -565,33 +470,34 @@ const breadcrumbItems = computed(() => {
 const isDashboardRoute = computed(() => {
   return (
     route.name === ROUTE_NAMES.DASHBOARD ||
-    route.name === ROUTE_NAMES.UI_040 || // Safety Dashboard
-    route.name === ROUTE_NAMES.UI_050 // Labor Insurance Dashboard
+    route.name === ROUTE_NAMES.SC_02_02 || // Safety Dashboard
+    route.name === ROUTE_NAMES.SC_02_03 // Labor Insurance Dashboard
   )
 })
 
 // Check if approval queue route matches specific tab
 const isApprovalQueueTab0 = computed(() => {
   return (
-    route.name === ROUTE_NAMES.UI_030 && (route.query.tab === '0' || route.query.tab === undefined)
+    route.name === ROUTE_NAMES.SC_04_01 &&
+    (route.query.tab === '0' || route.query.tab === undefined)
   )
 })
 
 const isApprovalQueueTab1 = computed(() => {
-  return route.name === ROUTE_NAMES.UI_030 && route.query.tab === '1'
+  return route.name === ROUTE_NAMES.SC_04_01 && route.query.tab === '1'
 })
 
 // Check if current route is approval history
 const isApprovalHistoryRoute = computed(() => {
-  return route.name === ROUTE_NAMES.UI_033_RA
+  return route.name === ROUTE_NAMES.SC_04_03
 })
 
-// Check if current route is UI_060 (Admin Management)
+// Check if current route is SC-07-01 (Admin Management)
 const isAdminManagementRoute = computed(() => {
   return (
-    route.name === ROUTE_NAMES.UI_060 ||
-    route.name === ROUTE_NAMES.UI_056 ||
-    route.name === ROUTE_NAMES.UI_062
+    route.name === ROUTE_NAMES.SC_07_01 ||
+    route.name === ROUTE_NAMES.UI_056 || // Legacy: User Management
+    route.name === ROUTE_NAMES.UI_062 // Legacy: System Settings
   )
 })
 
@@ -600,11 +506,12 @@ const toggleMenu = () => {
   isMenuExpanded.value = !isMenuExpanded.value
 }
 
-const logOut = () => {
-  localStorage.removeItem(STORAGE_KEYS.TOKEN)
-  localStorage.removeItem(STORAGE_KEYS.USER)
-  router.push({ name: ROUTE_NAMES.AUTH_LOGIN })
+// Toggle mobile drawer
+const toggleMobileDrawer = () => {
+  isMobileDrawerOpen.value = !isMobileDrawerOpen.value
 }
+
+const { isLoading: isLogoutLoading, doLogout } = useLogoutController()
 
 // Note: handleNewProject and handleKanbanExport removed - handled in respective screens
 </script>

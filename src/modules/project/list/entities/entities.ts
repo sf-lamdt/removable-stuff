@@ -15,7 +15,7 @@ export interface ProjectItem {
   contractAmount?: string | number // Contract amount
   version?: string // Version number (e.g., "v1", "v2")
   taskCount?: number // Number of work tasks
-  raMethod?: string // RA method (自社実施 or 客先指定)
+  raMethod?: string // RA method (自社実施 or 客先RA帳票)
   hazardCount?: number // Number of hazards
   raMeetingStatus?: string // RA meeting status (実施済 or 未実施)
   // v6.2 - New fields

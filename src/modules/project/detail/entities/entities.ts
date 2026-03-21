@@ -28,7 +28,7 @@ export interface ProjectDetail {
   version: number
 
   // RA Info
-  raMode: 'FULL_RA' | 'SIMPLE_RA'
+  raMode: 'FULL_RA' | 'CUSTOMER_FILE'
   raMeetingStatus: 'NOT_CONDUCTED' | 'CONDUCTED'
   insuranceStatus?: 'NOT_APPLIED' | 'APPLIED' | 'SUBMITTED' | 'EXCLUDED'
 
@@ -44,7 +44,7 @@ export interface ProjectDetail {
   hazardCount?: number // Changed from hazardRiskCount
   mitigationCount?: number // NEW: 低減対策
 
-  // SIMPLE_RA Upload Info
+  // CUSTOMER_FILE Upload Info
   uploadedFileName?: string
   uploadedFileSize?: number
   uploadedAt?: Date

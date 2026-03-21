@@ -3,13 +3,13 @@
  * Entity types
  */
 
-export type RAMode = 'FULL_RA' | 'SIMPLE_RA' | null
+export type RAMode = 'FULL_RA' | 'CUSTOMER_FILE' | null
 
 export interface RAModeData {
   projectCode: string
   raMode: RAMode
   selectedAt?: Date
-  uploadedFile?: File | null // For SIMPLE_RA mode only (Excel upload in Steps 4-5 for FULL_RA)
+  uploadedFile?: File | null // For CUSTOMER_FILE mode only (Excel upload in Steps 4-5 for FULL_RA)
 }
 
 export interface ProjectSummary {

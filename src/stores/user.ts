@@ -1,16 +1,30 @@
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { STORAGE_KEYS } from '@/common/const/constants'
+import { STORAGE_KEYS, ROLE_CODES } from '@/common/const/constants'
 import type { User } from '@/common/entities/user.entities'
+
+export type RoleViewType =
+  | 'INPUT_USER'
+  | 'CONSTRUCTION_MANAGER'
+  | 'APPROVER'
+  | 'OFFICER'
+  | 'ADMINISTRATOR'
 
 export const useUserStore = defineStore('user', () => {
   const userData = ref<User | null>(null)
+  const selectedRoleView = ref<RoleViewType | null>(null)
 
   const initUserData = () => {
     const currentUser = localStorage.getItem(STORAGE_KEYS.USER)
 
     if (currentUser) {
       userData.value = JSON.parse(currentUser)
+    }
+
+    // Load selected role view from session storage
+    const storedRoleView = localStorage.getItem(STORAGE_KEYS.SELECTED_ROLE_VIEW)
+    if (storedRoleView) {
+      selectedRoleView.value = storedRoleView as RoleViewType
     }
   }
 
@@ -19,10 +33,33 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data))
   }
 
-  const clearUserData = () => {
-    userData.value = null
-    localStorage.removeItem(STORAGE_KEYS.USER)
+  const setSelectedRoleView = (roleView: RoleViewType) => {
+    selectedRoleView.value = roleView
+    localStorage.setItem(STORAGE_KEYS.SELECTED_ROLE_VIEW, roleView)
   }
 
-  return { userData, initUserData, setUserData, clearUserData }
+  const clearUserData = () => {
+    userData.value = null
+    selectedRoleView.value = null
+    localStorage.removeItem(STORAGE_KEYS.USER)
+    localStorage.removeItem(STORAGE_KEYS.SELECTED_ROLE_VIEW)
+  }
+
+  const isOfficer = computed(() => userData.value?.roles.includes(ROLE_CODES.OFFICER))
+  const isAdministrator = computed(() => userData.value?.roles.includes(ROLE_CODES.ADMINISTRATOR))
+  const needsRoleViewSelection = computed(() => isOfficer.value || isAdministrator.value)
+  const hasSelectedRoleView = computed(() => selectedRoleView.value !== null)
+
+  return {
+    userData,
+    selectedRoleView,
+    initUserData,
+    setUserData,
+    setSelectedRoleView,
+    clearUserData,
+    isOfficer,
+    isAdministrator,
+    needsRoleViewSelection,
+    hasSelectedRoleView
+  }
 })

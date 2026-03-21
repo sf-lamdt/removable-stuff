@@ -131,7 +131,7 @@ export const filtersByType: Record<ExportType, FilterField[]> = {
   ],
 
   APPROVAL_HISTORY: [
-    { key: 'approver', label: '承認者', type: 'TEXT', placeholder: '例: 田中部長' },
+    { key: 'approver', label: '承認者', type: 'TEXT', placeholder: '例: 佐藤承認者' },
     { key: 'fromDate', label: '開始日', type: 'DATE' },
     { key: 'toDate', label: '終了日', type: 'DATE' }
   ],

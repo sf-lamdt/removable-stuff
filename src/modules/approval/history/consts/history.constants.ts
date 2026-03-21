@@ -64,7 +64,7 @@ export const MOCK_APPROVAL_HISTORY: ApprovalHistoryRecord[] = [
     stage: 3,
     dateTime: new Date('2025-12-15 16:45:00'),
     approverName: '本部次郎',
-    approverRole: '本部長',
+    approverRole: '代理承認者',
     decision: 'APPROVED',
     comment: '承認します。',
     proxy: '本部三郎（代理）',

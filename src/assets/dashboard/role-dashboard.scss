@@ -1,4 +1,5 @@
 @use '@/assets/dashboard/dashboard.scss' as *;
+@use '@/assets/common/breakpoints' as *;
 
 .chart-placeholder {
   background-color: #f5f5f5;
@@ -114,5 +115,101 @@
     .v-table__wrapper {
       overflow-y: visible;
     }
+  }
+}
+
+// Dashboard container responsive styles
+.dashboard-container {
+  @include xs-down {
+    // Stack header elements on mobile
+    .d-flex.justify-space-between {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 12px;
+    }
+
+    // Make title smaller on mobile
+    .text-h4 {
+      font-size: 18px !important;
+    }
+
+    // Stack action buttons
+    .d-flex.gap-2 {
+      flex-wrap: wrap;
+      gap: 8px !important;
+    }
+
+    // Welcome message smaller
+    .text-h6 {
+      font-size: 14px !important;
+    }
+
+    // Section title
+    .text-h5 {
+      font-size: 16px !important;
+    }
+
+    // Table toolbar - stack on mobile
+    .d-flex.justify-space-between.align-center.mb-4 {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 12px;
+    }
+
+    // Filter toolbar - stack buttons
+    .d-flex.gap-2.align-center {
+      flex-wrap: wrap;
+      gap: 6px !important;
+    }
+
+    // Action buttons in table rows - stack on mobile
+    .d-flex.gap-1 {
+      flex-direction: column;
+      gap: 2px !important;
+
+      .v-btn {
+        padding: 2px 4px !important;
+        font-size: 11px;
+      }
+    }
+
+    // Filter buttons wrapper
+    .d-flex.gap-2.align-center.mr-2 {
+      flex-wrap: wrap;
+      gap: 4px !important;
+    }
+  }
+
+  @include sm-down {
+    .text-h4 {
+      font-size: 20px !important;
+    }
+
+    .text-h6 {
+      font-size: 15px !important;
+    }
+  }
+}
+.dashboard-container {
+  margin: 0 auto;
+}
+
+// Make dashboard content centered with equal margins
+.dashboard-content {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 16px;
+
+  @include xs-down {
+    padding: 0 12px;
+  }
+
+  @include sm-down {
+    padding: 0 16px;
+  }
+
+  @include md-down {
+    padding: 0 20px;
   }
 }

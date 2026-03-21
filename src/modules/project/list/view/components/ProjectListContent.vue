@@ -91,9 +91,6 @@ const localSearchFilters = computed({
   set: (value) => emit('update:searchFilters', value)
 })
 
-const isDepartmentDisabled = computed(() => localSearchFilters.value.division === 'ALL')
-const isSectionDisabled = computed(() => localSearchFilters.value.department === 'ALL')
-
 const miniStatus = computed<string>({
   get: () => {
     const v = localSearchFilters.value.status
@@ -106,11 +103,6 @@ const miniStatus = computed<string>({
       status: value
     }
   }
-})
-
-const localSearchConditions = computed({
-  get: () => props.searchConditions,
-  set: (value) => emit('update:searchConditions', value)
 })
 
 const localSearchMode = computed({
@@ -287,10 +279,11 @@ const getStatusColor = (status: string) => {
 
 <template>
   <div class="project-list-container">
-    <!-- Header -->
-    <div class="d-flex justify-space-between align-center mb-6">
-      <h1 class="text-h4 font-weight-bold">工事一覧</h1>
-      <div class="d-flex gap-2">
+    <div class="project-list-content">
+      <!-- Header -->
+      <div class="d-flex flex-wrap justify-space-between align-center mb-6">
+        <h1 class="text-h4 font-weight-bold">工事一覧</h1>
+        <div class="d-flex gap-2 flex-wrap">
         <!-- Create New Project Button -->
         <v-btn
           v-if="userCanCreate && !userIsGA"
@@ -314,14 +307,14 @@ const getStatusColor = (status: string) => {
         <v-card-text class="pa-4">
           <!-- State 1: Mini -->
           <div v-if="isMini" class="d-flex align-center gap-2 flex-wrap">
-            <v-icon>mdi-magnify</v-icon>
+            <v-icon class="mb-4">mdi-magnify</v-icon>
             <v-text-field
               v-model="localSearchFilters.projectCode"
               label="工事コード"
               variant="outlined"
               density="compact"
               hide-details
-              style="max-width: 220px"
+              class="search-field"
             ></v-text-field>
             <v-text-field
               v-model="localSearchFilters.projectName"
@@ -329,7 +322,7 @@ const getStatusColor = (status: string) => {
               variant="outlined"
               density="compact"
               hide-details
-              style="min-width: 260px"
+              class="search-field"
             ></v-text-field>
             <v-select
               v-model="miniStatus"
@@ -338,9 +331,9 @@ const getStatusColor = (status: string) => {
               variant="outlined"
               density="compact"
               hide-details
-              style="max-width: 220px"
+              class="search-field"
             ></v-select>
-            <v-btn color="black" variant="elevated" class="text-none" @click="emit('search')">
+            <v-btn color="black" variant="elevated" class="text-none search-btn" @click="emit('search')">
               検索
             </v-btn>
             <v-btn variant="text" class="text-none" @click="setFilterState('open')"> ▼ 詳細 </v-btn>
@@ -359,37 +352,16 @@ const getStatusColor = (status: string) => {
 
             <!-- Open/Advanced common fields (org order) -->
             <v-row>
-              <v-col cols="12" md="4">
-                <v-select
-                  v-model="localSearchFilters.division"
-                  :items="divisionOptions"
-                  label="本部"
-                  variant="outlined"
-                  density="compact"
-                  hide-details
-                ></v-select>
-              </v-col>
-              <v-col cols="12" md="4">
-                <v-select
-                  v-model="localSearchFilters.department"
-                  :items="departmentOptions"
-                  label="部"
-                  variant="outlined"
-                  density="compact"
-                  hide-details
-                  :disabled="isDepartmentDisabled"
-                ></v-select>
-              </v-col>
-              <v-col cols="12" md="4">
-                <v-select
+              <v-col cols="12" md="6">
+                <v-autocomplete
                   v-model="localSearchFilters.section"
                   :items="sectionOptions"
-                  label="課（室）"
+                  label="部署"
                   variant="outlined"
                   density="compact"
                   hide-details
-                  :disabled="isSectionDisabled"
-                ></v-select>
+                  clearable
+                ></v-autocomplete>
               </v-col>
               <v-col cols="12" md="4">
                 <v-select
@@ -571,15 +543,10 @@ const getStatusColor = (status: string) => {
                         </v-row>
                       </v-card-text>
 
-                      <!-- Advanced condition builder (AND/OR) - shown when 詳細検索 is expanded -->
-                      <ConditionBuilderCard
-                        v-if="isAdvancedFiltersExpanded"
-                        v-model:conditions="localSearchConditions"
-                        v-model:mode="localSearchMode"
-                        :hide-header="true"
-                        @search="emit('search')"
-                        @clear="emit('clear')"
-                      />
+                      <!-- Advanced AND/OR condition builder (Phase 2) -->
+                      <v-alert type="info" variant="tonal" class="mt-4" density="compact">
+                        AND/OR条件ビルダーはフェーズ2で実装予定です（現在は期間指定のみ利用可能）。
+                      </v-alert>
                     </div>
                   </v-expand-transition>
                 </v-card>
@@ -948,6 +915,7 @@ const getStatusColor = (status: string) => {
         </div>
       </v-card>
     </section>
+    </div>
   </div>
 </template>
 

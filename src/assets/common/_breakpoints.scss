@@ -1,0 +1,146 @@
+// Responsive Breakpoint Mixins
+// Using Vuetify 3 standard breakpoints: xs (0-599px), sm (600-959px), md (960-1279px), lg (1280-1919px), xl (1920-2559px), xxl (2560px+)
+
+// Mobile-first mixins (min-width)
+@mixin xs-up {
+  @media (min-width: 0px) {
+    @content;
+  }
+}
+
+@mixin sm-up {
+  @media (min-width: 600px) {
+    @content;
+  }
+}
+
+@mixin md-up {
+  @media (min-width: 960px) {
+    @content;
+  }
+}
+
+@mixin lg-up {
+  @media (min-width: 1280px) {
+    @content;
+  }
+}
+
+@mixin xl-up {
+  @media (min-width: 1920px) {
+    @content;
+  }
+}
+
+@mixin xxl-up {
+  @media (min-width: 2560px) {
+    @content;
+  }
+}
+
+// Desktop-first mixins (max-width)
+@mixin xs-down {
+  @media (max-width: 599px) {
+    @content;
+  }
+}
+
+@mixin sm-down {
+  @media (max-width: 959px) {
+    @content;
+  }
+}
+
+@mixin md-down {
+  @media (max-width: 1279px) {
+    @content;
+  }
+}
+
+@mixin lg-down {
+  @media (max-width: 1919px) {
+    @content;
+  }
+}
+
+@mixin xl-down {
+  @media (max-width: 2559px) {
+    @content;
+  }
+}
+
+// Breakpoint-only mixins (between two breakpoints)
+@mixin xs-only {
+  @media (max-width: 599px) {
+    @content;
+  }
+}
+
+@mixin sm-only {
+  @media (min-width: 600px) and (max-width: 959px) {
+    @content;
+  }
+}
+
+@mixin md-only {
+  @media (min-width: 960px) and (max-width: 1279px) {
+    @content;
+  }
+}
+
+@mixin lg-only {
+  @media (min-width: 1280px) and (max-width: 1919px) {
+    @content;
+  }
+}
+
+@mixin xl-only {
+  @media (min-width: 1920px) and (max-width: 2559px) {
+    @content;
+  }
+}
+
+@mixin xxl-only {
+  @media (min-width: 2560px) {
+    @content;
+  }
+}
+
+// Touch device detection
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+@mixin mouse {
+  @media (pointer: fine) {
+    @content;
+  }
+}
+
+// Reduced motion (accessibility)
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Mobile/Tablet shortcuts
+@mixin mobile-only {
+  @media (max-width: 959px) {
+    @content;
+  }
+}
+
+@mixin tablet-only {
+  @media (min-width: 600px) and (max-width: 1279px) {
+    @content;
+  }
+}
+
+@mixin desktop-only {
+  @media (min-width: 960px) {
+    @content;
+  }
+}

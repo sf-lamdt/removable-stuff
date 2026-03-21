@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * PAT-015: Simple RA File Upload Component
- * File upload area for SIMPLE_RA mode
+ * P-03-03: Simple RA File Upload Component (formerly PAT-015)
+ * File upload area for CUSTOMER_FILE mode
  */
 import { ref, computed } from 'vue'
 
@@ -124,11 +124,11 @@ const formatFileSize = (bytes: number): string => {
   <v-card elevation="2" class="pa-4">
     <h3 class="text-h6 font-weight-bold mb-4">
       <v-icon start color="grey">mdi-file-upload-outline</v-icon>
-      客先指定RA帳票アップロード
+      客先RA帳票アップロード
     </h3>
 
     <v-alert type="info" variant="tonal" density="compact" class="mb-4">
-      客先指定のRA帳票ファイルをアップロードしてください。アップロード後、Step 4-5
+      客先RA帳票ファイルをアップロードしてください。アップロード後、Step 4-5
       をスキップして申請確認に進みます。
     </v-alert>
 

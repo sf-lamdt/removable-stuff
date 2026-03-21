@@ -17,7 +17,7 @@ export interface ApprovalProjectData {
   status?: 'SUBMITTED' | 'DELETE_WAITING'
 
   // RA info (for SUBMITTED mode)
-  raMode?: 'FULL_RA' | 'SIMPLE_RA'
+  raMode?: 'FULL_RA' | 'CUSTOMER_FILE'
   preconditionCount?: number
   workProcessCount?: number
   hazardRiskCount?: number

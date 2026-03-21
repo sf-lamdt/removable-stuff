@@ -52,7 +52,7 @@ interface Step1Controller {
   salesGroupOptions: Ref<string[]>
   salesPersonOptions: Ref<string[]>
   constructionManagerOptions: Ref<string[]>
-  // Form Settings Options (v6.1 - from D.23)
+  // Form Settings Options (v6.1 - from D.21, renamed from D.23 in v3.2)
   emergencyContactFormOptions: Ref<string[]>
   workerListTypeOptions: Ref<string[]>
   workInstructionsTypeOptions: Ref<string[]>
@@ -67,6 +67,7 @@ interface Step1Controller {
   generateCode: () => void
   validateForm: () => boolean
   handleSaveDraft: () => Promise<void>
+  handleHandoff: () => Promise<void>
   handleNext: () => void
   handleCancel: () => void
   confirmCancel: () => void
@@ -192,7 +193,7 @@ const createStep1ControllerStore = (_deps: Step1ControllerDeps = {}) =>
       return CONSTRUCTION_MANAGER_OPTIONS
     })
 
-    // Form Settings Options (v6.1 - from D.23 Report Sheet Config)
+    // Form Settings Options (v6.1 - from D.21 Report Sheet Config)
     const emergencyContactFormOptions = computed(() => {
       const configs = MOCK_REPORT_CONFIGS.EMERGENCY_CONTACT.filter((c) => c.is_active)
       return configs.sort((a, b) => a.display_order - b.display_order).map((c) => c.option_name)
@@ -321,9 +322,9 @@ const createStep1ControllerStore = (_deps: Step1ControllerDeps = {}) =>
           ]
           await loadFromVersion(projectCode)
         } else if (queryMode === 'edit' && projectCode) {
-          // Edit mode - Load DRAFT/AWAITING project (all fields editable)
+          // Edit mode - Load DRAFT/AWAITING_SUBMISSION project (all fields editable)
           mode.value = 'blank' // Use 'blank' mode UI but load existing data
-          lockedFields.value = [] // No locked fields for DRAFT/AWAITING
+          lockedFields.value = [] // No locked fields for DRAFT/AWAITING_SUBMISSION
           await loadFromEdit(projectCode)
         } else if (queryMode === 'copy' && projectCode) {
           mode.value = 'copy'
@@ -855,7 +856,7 @@ const createStep1ControllerStore = (_deps: Step1ControllerDeps = {}) =>
       saveSuccess.value = false
 
       try {
-        // In real app, save to API
+        // In real app, save to API with status = DRAFT
         // await projectRepository.saveDraft(formData.value)
 
         // Simulate API call
@@ -878,10 +879,39 @@ const createStep1ControllerStore = (_deps: Step1ControllerDeps = {}) =>
         }, 3000)
       }
 
-      // Navifate to Step 2 after saving draft
+      // After saving draft, navigate back to project list (UI-010)
       router.push({
         name: ROUTE_NAMES.UI_010
       })
+    }
+
+    const handleHandoff = async () => {
+      if (!validateForm()) {
+        alert('入力内容を確認してください')
+        return
+      }
+
+      isSaving.value = true
+
+      try {
+        // In real app, save with status = AWAITING_SUBMISSION
+        // and send Email Template 6 (handover notification) to CM
+        // await projectRepository.handoffToCM(formData.value)
+
+        await new Promise((resolve) => setTimeout(resolve, 800))
+
+        isDirty.value = false
+        alert('工事責任者に引き継ぎました')
+
+        // Redirect to project list (UI-010)
+        router.push({ name: ROUTE_NAMES.UI_010 })
+      } catch (error) {
+        console.error('Failed to hand off to CM:', error)
+        errors.value.general = '引き継ぎに失敗しました'
+        alert('引き継ぎに失敗しました')
+      } finally {
+        isSaving.value = false
+      }
     }
 
     const handleNext = () => {
@@ -920,8 +950,8 @@ const createStep1ControllerStore = (_deps: Step1ControllerDeps = {}) =>
       // Close dialog if open
       showCancelDialog.value = false
 
-      // Navigate back to Dashboard
-      router.push({ name: ROUTE_NAMES.DASHBOARD })
+      // Navigate back to project list (UI-010)
+      router.push({ name: ROUTE_NAMES.UI_010 })
     }
 
     const cancelCancelAction = () => {
@@ -1014,7 +1044,8 @@ const createStep1ControllerStore = (_deps: Step1ControllerDeps = {}) =>
       cancelCancelAction,
       updateField,
       setDirty,
-      loadFromVersion: loadFromVersion
+      loadFromVersion: loadFromVersion,
+      handleHandoff
     }
   })
 

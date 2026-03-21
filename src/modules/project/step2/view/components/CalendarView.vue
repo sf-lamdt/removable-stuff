@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Calendar View Component - Work List + Gantt Chart Layout
- * UI-013: Step 2 - Work Schedule (FR6)
- * PAT-012: Calendar/Schedule Pattern with Work List
+ * SC-03-03: Step 2 - Work Schedule (formerly UI-013)
+ * P-08-04: Calendar/Schedule Pattern (formerly PAT-012)
  */
 import { ref, computed, onMounted, onUnmounted, nextTick, watch, onUpdated } from 'vue'
 import {
@@ -244,17 +244,17 @@ const openCalendarPicker = (taskId: string) => {
   showCalendarPicker.value = true
 }
 
-// Handle date click in calendar
+// Handle date click in calendar (click-per-date only - FR45)
 const handleDateClick = (dateString: string) => {
   if (!isDateInProjectPeriod(dateString)) return
 
-  if (!selectedStartDate.value || isSelectingRange.value) {
-    // Start new selection
+  if (!selectedStartDate.value || (selectedEndDate.value && !isSelectingRange.value)) {
+    // Start new selection - first click
     selectedStartDate.value = dateString
     selectedEndDate.value = null
     isSelectingRange.value = true
-  } else {
-    // Complete selection
+  } else if (isSelectingRange.value && selectedStartDate.value) {
+    // Second click - complete selection
     if (dateString < selectedStartDate.value) {
       // Swap if end < start
       selectedEndDate.value = selectedStartDate.value
@@ -263,19 +263,11 @@ const handleDateClick = (dateString: string) => {
       selectedEndDate.value = dateString
     }
     isSelectingRange.value = false
-  }
-}
-
-// Handle date drag in calendar
-const handleDateMouseEnter = (dateString: string) => {
-  if (!isSelectingRange.value || !selectedStartDate.value) return
-  if (!isDateInProjectPeriod(dateString)) return
-
-  if (dateString < selectedStartDate.value) {
-    selectedEndDate.value = selectedStartDate.value
-    selectedStartDate.value = dateString
   } else {
-    selectedEndDate.value = dateString
+    // If range already selected, start new selection
+    selectedStartDate.value = dateString
+    selectedEndDate.value = null
+    isSelectingRange.value = true
   }
 }
 
@@ -297,16 +289,6 @@ const cancelCalendarSelection = () => {
   selectedStartDate.value = null
   selectedEndDate.value = null
   isSelectingRange.value = false
-}
-
-// Improve range selection reliability: update end date based on hovered cell while selecting
-const handleCalendarMouseMove = (event: MouseEvent) => {
-  if (!isSelectingRange.value || !selectedStartDate.value) return
-  const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null
-  const dayEl = target?.closest?.('.calendar-day') as HTMLElement | null
-  const dateString = dayEl?.dataset?.date
-  if (!dateString) return
-  handleDateMouseEnter(dateString)
 }
 
 // Clear calendar selection
@@ -407,108 +389,13 @@ const isDateInTaskPeriod = (taskId: string, date: string): boolean => {
   return dateObj >= startDate && dateObj <= endDate
 }
 
-// Handle grid cell mousedown
-const handleGridCellMouseDown = (event: MouseEvent, taskId: string, date: string) => {
+// Handle grid cell click (click-per-date only - FR45)
+const handleGridCellClick = (taskId: string, date: string) => {
   if (props.readonly) return
   // Only allow if date is within task period
   if (!isDateInTaskPeriod(taskId, date)) return
 
-  event.preventDefault()
-  isMouseDown.value = true
-  dragStartTime.value = Date.now()
-  dragStartPosition.value = { x: event.clientX, y: event.clientY }
-  dragStartCell.value = { taskId, date }
-  dragEndCell.value = { taskId, date }
-  isDragging.value = false
-
-  // Add global mouse event listeners
-  document.addEventListener('mousemove', handleGridCellMouseMove)
-  document.addEventListener('mouseup', handleGridCellMouseUp)
-}
-
-// Handle grid cell mousemove
-const handleGridCellMouseMove = (event: MouseEvent) => {
-  if (!isMouseDown.value || !dragStartCell.value) return
-
-  const timeDiff = Date.now() - dragStartTime.value
-  const positionDiff = dragStartPosition.value
-    ? Math.sqrt(
-        Math.pow(event.clientX - dragStartPosition.value.x, 2) +
-          Math.pow(event.clientY - dragStartPosition.value.y, 2)
-      )
-    : 0
-
-  // Determine if this is a drag (not just a click)
-  if (timeDiff > DRAG_THRESHOLD_MS || positionDiff > DRAG_THRESHOLD_PX) {
-    isDragging.value = true
-  }
-
-  // Find the cell under the mouse
-  const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null
-  const gridCell = target?.closest('.gantt-grid-cell') as HTMLElement | null
-
-  if (gridCell && dragStartCell.value) {
-    const taskId = gridCell.dataset.taskId
-    const date = gridCell.dataset.date
-
-    // Only allow if same task and date is within task period
-    if (
-      taskId &&
-      date &&
-      taskId === dragStartCell.value.taskId &&
-      isDateInTaskPeriod(taskId, date)
-    ) {
-      dragEndCell.value = { taskId, date }
-    }
-  }
-}
-
-// Handle grid cell mouseup
-const handleGridCellMouseUp = () => {
-  if (!isMouseDown.value) return
-
-  // Remove global event listeners
-  document.removeEventListener('mousemove', handleGridCellMouseMove)
-  document.removeEventListener('mouseup', handleGridCellMouseUp)
-
-  if (!dragStartCell.value) {
-    isMouseDown.value = false
-    return
-  }
-
-  const taskId = dragStartCell.value.taskId
-  const newDates: string[] = []
-
-  // If it was a click (not a drag), select single day
-  if (!isDragging.value) {
-    const date = dragStartCell.value.date
-    if (isDateInTaskPeriod(taskId, date)) {
-      newDates.push(date)
-    }
-  } else {
-    // It was a drag - get all dates in range
-    if (dragEndCell.value && taskId === dragEndCell.value.taskId) {
-      const startDate = dragStartCell.value.date
-      const endDate = dragEndCell.value.date
-
-      // Get date range
-      const startIndex = projectDates.value.findIndex((d) => d.dateString === startDate)
-      const endIndex = projectDates.value.findIndex((d) => d.dateString === endDate)
-
-      if (startIndex !== -1 && endIndex !== -1) {
-        const minIndex = Math.min(startIndex, endIndex)
-        const maxIndex = Math.max(startIndex, endIndex)
-
-        // Collect all dates in range that are within task period
-        for (let i = minIndex; i <= maxIndex; i++) {
-          const date = projectDates.value[i]
-          if (date && isDateInTaskPeriod(taskId, date.dateString)) {
-            newDates.push(date.dateString)
-          }
-        }
-      }
-    }
-  }
+  const newDates: string[] = [date]
 
   // If we have selected dates, add to groups
   if (newDates.length > 0 && newDates[0]) {
@@ -536,13 +423,6 @@ const handleGridCellMouseUp = () => {
 
     showWorkerCountDialog.value = true
   }
-
-  // Reset drag state
-  isMouseDown.value = false
-  isDragging.value = false
-  dragStartCell.value = null
-  dragEndCell.value = null
-  dragStartPosition.value = null
 }
 
 // Handle confirm worker count dialog
@@ -610,44 +490,12 @@ const formatDateGroup = (dates: string[]): string => {
   return `${start} ～ ${end} (${sorted.length}日)`
 }
 
-// Check if a cell is in the drag selection range
-const isCellInDragRange = (taskId: string, date: string): boolean => {
-  if (!dragStartCell.value || !dragEndCell.value || !isDragging.value) return false
-  if (taskId !== dragStartCell.value.taskId) return false
-  // Only highlight if date is within task period
-  if (!isDateInTaskPeriod(taskId, date)) return false
-
-  const startDate = dragStartCell.value.date
-  const endDate = dragEndCell.value.date
-
-  const startIndex = projectDates.value.findIndex((d) => d.dateString === startDate)
-  const endIndex = projectDates.value.findIndex((d) => d.dateString === endDate)
-
-  if (startIndex === -1 || endIndex === -1) return false
-
-  const minIndex = Math.min(startIndex, endIndex)
-  const maxIndex = Math.max(startIndex, endIndex)
-  const currentIndex = projectDates.value.findIndex((d) => d.dateString === date)
-
-  return currentIndex >= minIndex && currentIndex <= maxIndex
-}
-
 // Refs for scroll sync
 const ganttChartPanelRef = ref<HTMLElement | null>(null)
 const ganttContentWrapperRef = ref<HTMLElement | null>(null)
 const ganttSummaryRowRef = ref<HTMLElement | null>(null)
 const taskListContentRef = ref<HTMLElement | null>(null)
 const ganttBodyRef = ref<HTMLElement | null>(null)
-
-// Drag state for gantt-grid-cell selection
-const isDragging = ref(false)
-const dragStartCell = ref<{ taskId: string; date: string } | null>(null)
-const dragEndCell = ref<{ taskId: string; date: string } | null>(null)
-const isMouseDown = ref(false)
-const dragStartTime = ref<number>(0)
-const DRAG_THRESHOLD_MS = 100 // Time threshold to distinguish click vs drag
-const DRAG_THRESHOLD_PX = 5 // Pixel threshold to distinguish click vs drag
-const dragStartPosition = ref<{ x: number; y: number } | null>(null)
 
 // Dialog state for worker count input
 const showWorkerCountDialog = ref(false)
@@ -920,9 +768,6 @@ onUnmounted(() => {
   if (taskListContentRef.value) {
     taskListContentRef.value.removeEventListener('scroll', handleTaskListScroll)
   }
-  // Clean up drag event listeners
-  document.removeEventListener('mousemove', handleGridCellMouseMove)
-  document.removeEventListener('mouseup', handleGridCellMouseUp)
 })
 </script>
 
@@ -1042,7 +887,6 @@ onUnmounted(() => {
                         class="gantt-grid-cell"
                         :class="{
                           weekend: date.isWeekend,
-                          'in-drag-range': isCellInDragRange(task.id, date.dateString),
                           'has-workers': getWorkerCount(task.id, date.dateString) > 0,
                           'in-task-period': isDateInTaskPeriod(task.id, date.dateString),
                           'out-of-period': !isDateInTaskPeriod(task.id, date.dateString)
@@ -1050,7 +894,7 @@ onUnmounted(() => {
                         :data-task-id="task.id"
                         :data-date="date.dateString"
                         :title="`${date.dateString}: ${getWorkerCount(task.id, date.dateString)}名`"
-                        @mousedown="handleGridCellMouseDown($event, task.id, date.dateString)"
+                        @click="handleGridCellClick(task.id, date.dateString)"
                       >
                         <span
                           v-if="getWorkerCount(task.id, date.dateString) > 0"
@@ -1236,7 +1080,6 @@ onUnmounted(() => {
               v-for="(week, weekIndex) in calendarWeeks"
               :key="weekIndex"
               class="calendar-week"
-              @mousemove="handleCalendarMouseMove"
             >
               <div
                 v-for="day in week"
@@ -1250,9 +1093,7 @@ onUnmounted(() => {
                   'in-range': day.isInRange,
                   weekend: day.date.getDay() === 0 || day.date.getDay() === 6
                 }"
-                @mousedown.prevent
                 @click="handleDateClick(day.dateString)"
-                @mouseenter="handleDateMouseEnter(day.dateString)"
               >
                 {{ day.day }}
               </div>

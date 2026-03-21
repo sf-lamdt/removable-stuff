@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-DLG-011: Version History Modal
+ * DL-03-02: Version History Modal (formerly UI-DLG-011)
  * Display version history and allow selecting a version to view
  */
 import { ref, computed } from 'vue'
@@ -53,7 +53,7 @@ const mockVersions = computed<VersionHistoryItem[]>(() => {
       version: i,
       approvedDate: `2025/12/${20 - (props.currentVersion - i) * 10}`,
       creator: '山田太郎',
-      approver: i === 1 ? '佐藤課長' : i === 2 ? '鈴木課長' : '田中部長',
+      approver: i === 1 ? '佐藤（承認者）' : i === 2 ? '鈴木（代理承認者）' : '田中（代理承認者）',
       changeSummary: i === 1 ? '初回承認' : i === 2 ? '工事期間変更' : 'RA内容修正',
       isCurrent: i === props.currentVersion
     })
@@ -163,7 +163,7 @@ const versionHeaders = [
     </v-card>
   </v-dialog>
 
-  <!-- Version Compare Modal (UI-DLG-009) -->
+  <!-- REMOVED: UI-DLG-009 Version Compare Modal - No longer used -->
   <VersionCompareModal
     v-model="showCompareModal"
     :project-code="projectCode"

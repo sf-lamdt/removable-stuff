@@ -20,8 +20,7 @@ interface CompletionReminderController {
   errors: Ref<Record<string, string>>
   filters: Ref<{
     endDate: string // v5.7: single date instead of range
-    branchOffice: string
-    department: string
+    branchOffice: string // v6.7: textbox + autocomplete
   }>
 
   // Computed
@@ -53,8 +52,7 @@ const createCompletionReminderControllerStore = (deps: CompletionReminderControl
     const errors = ref<Record<string, string>>({})
     const filters = ref({
       endDate: '', // v5.7: single date - filter projects with endDate ≤ selected date AND Status ≠ COMPLETED
-      branchOffice: 'ALL',
-      department: 'ALL'
+      branchOffice: '' // v6.7: textbox + autocomplete
     })
 
     // Computed
@@ -135,19 +133,18 @@ const createCompletionReminderControllerStore = (deps: CompletionReminderControl
     }
 
     const applyFilters = () => {
-      // Filter logic (v5.7):
+      // Filter logic (v6.7):
       // Extract all projects where:
       // - 工事終了日 ≤ selected date AND
       // - Status ≠ COMPLETED
-      // Additional filters: branchOffice, department
+      // Additional filter: branchOffice (textbox + autocomplete)
       void loadOverdueProjects()
     }
 
     const resetFilters = () => {
       filters.value = {
         endDate: '',
-        branchOffice: 'ALL',
-        department: 'ALL'
+        branchOffice: ''
       }
       void loadOverdueProjects()
     }

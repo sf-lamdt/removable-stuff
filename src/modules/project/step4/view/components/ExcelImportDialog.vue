@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Excel Import Dialog Component
- * PAT-011: File Import/Export Pattern
+ * P-08-03: File Import/Export Pattern (formerly PAT-011)
  * Updated for new form-based structure
  */
 import { ref, computed } from 'vue'

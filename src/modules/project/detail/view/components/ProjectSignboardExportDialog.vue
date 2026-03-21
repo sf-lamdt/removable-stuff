@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-DLG-020: Project Signboard Export Dialog
+ * DL-03-04: Project Signboard Export Dialog (formerly UI-DLG-020)
  * Modal for exporting project signboard with customizable form settings
  */
 import { ref, computed, watch } from 'vue'
@@ -27,9 +27,9 @@ const companySpecifiedForm = ref<string>('')
 const isExporting = ref(false)
 const exportFormat = ref<'excel' | 'pdf' | null>(null)
 
-// Computed: Check if project is CLIENT_RA (SIMPLE_RA)
+// Computed: Check if project is CLIENT_RA (CUSTOMER_FILE)
 const isClientRA = computed(() => {
-  return props.project?.raMode === 'SIMPLE_RA'
+  return props.project?.raMode === 'CUSTOMER_FILE'
 })
 
 // Computed: Get options for each form setting (sorted by display_order)
@@ -186,7 +186,7 @@ const handleClose = () => {
           class="mb-4"
         >
           <v-icon start>mdi-alert</v-icon>
-          <strong>この工事は客先指定RAを使用しています。</strong><br />
+          <strong>この工事は客先RA帳票を使用しています。</strong><br />
           工事看板とRAファイルが別々にダウンロードされます。
         </v-alert>
 

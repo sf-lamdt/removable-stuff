@@ -15,8 +15,8 @@ export interface HazardSource {
 export interface RiskAssessmentBefore {
   severity: number // 災害程度 (1-10 scale)
   probability: number // 可能性 (1-10 scale)
-  score: number // 評価点 = 災害程度 × 可能性 (auto-calculated)
-  rank: string // ランク (★★★ / ★★ / ★) based on score (auto)
+  score: number // 評価点 = 災害程度 + 可能性 (auto-calculated, per DD v3.0)
+  rank: string // ランク (A/B/C/D based on score, per DD v3.0: A≥26/B=23-25/C=20-22/D≤19)
 }
 
 // Mitigation Section (低減対策) - 2 fields
@@ -24,13 +24,14 @@ export interface MitigationMeasure {
   description: string // どのようにリスクを低減するか
 }
 
-// Risk Re-assessment After (リスク再評価) - 5 fields
+// Risk Re-assessment After (リスク再評価) - 6 fields (per DD v3.0 / Section 3 v5.66)
 export interface RiskAssessmentAfter {
   severityAfter: number // 災害程度 (after mitigation)
-  estimate: number // 見積
-  measureFeasibility: number // 対策可能性 (feasibility rating)
-  scoreAfter: number // 評価点 (after) - recalculated
-  rankAfter: string // ランク (after) based on scoreAfter (auto)
+  estimate: number // 見積 = auto-copy from 可能性 (Before), read-only
+  measureFeasibility: number // 低減値 (countermeasure value, negative: -20, -10, -5, -3)
+  probabilityAfter: number // 可能性(残存) = MAX(1, 見積 + 低減値), auto-calculated
+  scoreAfter: number // 評価点(残存) = 災害程度(After) + 可能性(残存), auto-calculated
+  rankAfter: string // ランク(残存) based on scoreAfter (same A/B/C/D scale)
 }
 
 // Complete Hazard Row (per-hazard row fields)
@@ -80,7 +81,7 @@ export interface MasterDataItem {
   majorCategory: string // 大項目
   mediumCategory: string // 中項目
   minorCategory: string // 小項目
-  hazardDescription: string // 危険要因
+  hazardDescription: string // どんな危険・有害要因があるか
   severity: number
   probability: number
   mitigationDescription: string

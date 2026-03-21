@@ -1,5 +1,5 @@
 /**
- * UI-042: Completion Reminders (FR21) - v5.6
+ * UI-042: Completion Reminders (FR21) - v6.7
  * Constants and mock data
  */
 

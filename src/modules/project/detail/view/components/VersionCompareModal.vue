@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-DLG-009: Version Compare Modal
+ * REMOVED: UI-DLG-009 - Version Compare Modal (no longer used)
  * Side-by-side comparison of two project versions
  */
 import { ref, computed } from 'vue'

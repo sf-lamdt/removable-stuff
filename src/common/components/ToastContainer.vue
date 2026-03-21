@@ -6,7 +6,7 @@
       v-model="toast.visible"
       :color="getColor(toast.type)"
       :timeout="-1"
-      location="top right"
+      :location="location"
       :multi-line="!!toast.description"
       class="toast-snackbar"
     >
@@ -36,7 +36,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useToast } from '@/common/composables/useToast'
+import { useAppDisplay } from '../composables/useDisplay'
 
 /**
  * UX-004: Toast Container Component
@@ -44,6 +46,13 @@ import { useToast } from '@/common/composables/useToast'
  */
 
 const { toasts, hideToast } = useToast()
+const { mobile, xs } = useAppDisplay()
+
+// Responsive location
+const location = computed(() => {
+  if (xs.value) return 'top'
+  return 'top right'
+})
 
 const getColor = (type: string) => {
   switch (type) {

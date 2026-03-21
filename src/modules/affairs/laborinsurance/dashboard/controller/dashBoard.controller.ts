@@ -143,11 +143,12 @@ export const useDashboardController = () => {
   }
 
   // Navigation
+  // UI-051 REMOVED: goSearch now redirects to UI-050 (same as current view)
   const goSearch = () => {
-    router.push({ name: ROUTE_NAMES.UI_051 })
+    router.push({ name: ROUTE_NAMES.UI_050 })
   }
   const goExport = () => {
-    router.push({ name: ROUTE_NAMES.UI_054 })
+    router.push({ name: ROUTE_NAMES.SC_05_05 })
   }
 
   // Batch actions

@@ -1,8 +1,9 @@
-# UI-011: Create New Project - Usage Guide
+# UI-011 (REMOVED) - Create New Project - Usage Guide
 
 ## Overview
 
-UI-011 is the Create New Project modal component that allows users to create new project applications either from blank or by copying existing projects.
+UI-011 (REMOVED in v5.4): Create New Project modal component that allows users to create new project applications either from blank or by copying existing projects.
+Now merged into SC-03-01 Project Search & List.
 
 ## File Structure
 
@@ -27,7 +28,7 @@ src/modules/project/create/
 ### 1. Create from Blank (新規入力)
 
 - Click "新規入力" button
-- Navigate to UI-012 (Step 1) with `mode=blank`
+- Navigate to SC-03-02 (Step 1) with `mode=blank`
 - Start creating project from scratch
 
 ### 2. Copy from Existing (複製)
@@ -36,7 +37,7 @@ src/modules/project/create/
 - Opens project selection dialog
 - Search and filter copyable projects
 - Select a project
-- Navigate to UI-012 (Step 1) with `mode=copy` and `projectCode`
+- Navigate to SC-03-02 (Step 1) with `mode=copy` and `projectCode`
 
 ## Usage in Dashboard
 
@@ -126,13 +127,13 @@ const handleCreateClick = () => {
 ## Transitions
 
 ```
-UI-002 (Dashboard)
+SC-02-01 (Dashboard)
     |
     | Click "新規工事作成" button
     ↓
-UI-011 (Create Project Modal)
+UI-011 (Create Project Modal - REMOVED)
     |
-    ├─→ Click "新規入力" → UI-012 (Step 1, mode=blank)
+    ├─→ Click "新規入力" → SC-03-02 (Step 1, mode=blank)
     |
     └─→ Click "複製"
         |
@@ -141,7 +142,7 @@ UI-011 (Create Project Modal)
         |
         | Select project & Confirm
         ↓
-    UI-012 (Step 1, mode=copy, projectCode=XXX)
+    SC-03-02 (Step 1, mode=copy, projectCode=XXX)
 ```
 
 ## Controller State
@@ -197,6 +198,6 @@ Both modals use Vuetify 3 components with custom hover effects and animations:
 
 ## Related Components
 
-- **UI-002**: Dashboard (contains create button)
-- **UI-012**: Step 1 - Project Basic Info (destination after selection)
-- **UI-010**: Project List (provides copyable projects data)
+- **SC-02-01**: Dashboard (contains create button)
+- **SC-03-02**: Step 1 - Project Basic Info (destination after selection)
+- **SC-03-01**: Project List (provides copyable projects data)

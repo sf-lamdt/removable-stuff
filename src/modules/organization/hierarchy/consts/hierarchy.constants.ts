@@ -215,8 +215,8 @@ export const MOCK_HIERARCHY_DATA: Record<string, DepartmentHierarchy> = {
 
 // Workflow table headers
 export const WORKFLOW_HEADERS = [
-  { title: '課長', key: 'kacho', width: '25%' },
-  { title: '部長', key: 'bucho', width: '25%' },
-  { title: '本部長', key: 'honbucho', width: '25%' },
+  { title: '承認者', key: 'kacho', width: '25%' },
+  { title: '代理承認者', key: 'bucho', width: '25%' },
+  { title: '代理承認者', key: 'honbucho', width: '25%' },
   { title: 'ワークフロー', key: 'id', width: '25%' }
 ]

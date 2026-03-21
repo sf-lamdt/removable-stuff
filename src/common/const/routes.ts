@@ -1,66 +1,104 @@
 const ROUTE_NAMES = {
   // Auth routes name
   AUTH_LOGIN: 'login',
-  AUTH_FORGOT_PASSWORD: 'forgot-password',
 
   // Dashboard routes name
   DASHBOARD: 'dashboard',
 
   // User routes name
-  UI_002: 'ui-002',
+  SC_01_01: 'sc-01-01',
 
   // Project routes name
-  UI_010: 'ui-010',
-  UI_011: 'ui-011',
-  UI_012: 'ui-012', // Step 1 - Project Basic Info
-  UI_013: 'ui-013', // Step 2 - Work Schedule
-  UI_014: 'ui-014', // Step 3 - RA Mode Decision
-  UI_015: 'ui-015', // Step 4 - RA Precondition
-  UI_016: 'ui-016', // Project Detail
-  UI_016_STEP5: 'ui-016-step5', // Step 5 - Hazard Analysis
-  UI_017: 'ui-017', // Submit Confirmation
-  UI_019: 'ui-019', // Edit Draft Project
-  UI_020: 'ui-020', // Edit Approved Project (Version)
-  UI_021: 'ui-021', // Version History
-  UI_022: 'ui-022', // Version Detail
-  UI_027: 'ui-027',
-  UI_030: 'ui-030',
-  UI_031: 'ui-031',
-  UI_032: 'ui-032', // Approval History
-  UI_032_OWN: 'ui-032-own', // Own Approval History
-  UI_033: 'ui-033',
-  UI_033_RA: 'ui-033_ra', // Approval History (RA Module alias)
-  UI_037: 'ui-037',
-  UI_038: 'ui-038',
-  UI_039: 'ui-039',
-  UI_040: 'ui-040',
-  UI_041: 'ui-041', // RA Meeting Management
-  UI_042: 'ui-042', // Completion Reminder
-  UI_043: 'ui-043', // RA Master Data
-  UI_043_RA: 'ui-043-ra', // RA Master (RA Module alias)
-  UI_044: 'ui-044', // Safety Reports
-  UI_045: 'ui-045', // RA Templates
-  UI_046: 'ui-046', // Template Upload/Edit
-  UI_047: 'ui-047', // Safety Analytics
-  UI_048: 'ui-048', // Insurance List (Affairs)
-  UI_049: 'ui-049',
-  UI_051: 'ui-051', // Labor Insurance Search
-  UI_053: 'ui-053',
-  UI_054: 'ui-054',
-  UI_056: 'ui-056',
-  UI_059: 'ui-059',
-  UI_062: 'ui-062',
-  UI_063: 'ui-063', // Audit log
-  UI_064: 'ui-064', // Backup & Recovery
-  UI_065: 'ui-065',
-  UI_066: 'ui-066',
-  UI_080: 'ui-080',
-  UI_050: 'ui-050',
-  UI_060: 'ui-060',
-  UI_071: 'ui-071',
-  UI_070: 'ui-070',
-  UI_090_RA: 'ui-090',
-  UI_091_RA: 'ui-091',
+  SC_03_01: 'sc-03-01', // Project Search & List
+  SC_03_02: 'sc-03-02', // Step 1 - Project Basic Info
+  SC_03_03: 'sc-03-03', // Step 2 - Work Schedule
+  SC_03_04: 'sc-03-04', // Step 3 - RA Mode Decision
+  SC_03_05: 'sc-03-05', // Step 4 - RA Precondition
+  SC_03_06: 'sc-03-06', // Step 5 - RA Hazard Analysis
+  SC_03_07: 'sc-03-07', // Submit Confirmation
+  SC_03_08: 'sc-03-08', // Project Detail View
+  SC_03_09: 'sc-03-09', // Edit Draft/Awaiting Project
+  SC_03_10: 'sc-03-10', // Edit Approved Project
+
+  // Legacy Project route aliases (widely used in codebase)
+  UI_010: 'sc-03-01',
+  UI_012: 'sc-03-02',
+  UI_013: 'sc-03-03',
+  UI_014: 'sc-03-04',
+  UI_015: 'sc-03-05',
+  UI_016: 'sc-03-06',
+  UI_017: 'sc-03-07',
+  UI_019: 'sc-03-09',
+  UI_020: 'sc-03-10',
+
+  // Approval routes
+  SC_04_01: 'sc-04-01', // Pending Approval List
+  SC_04_02: 'sc-04-02', // Approve/Reject Screen
+  SC_04_03: 'sc-04-03', // Approval History
+  SC_04_04: 'sc-04-04', // Approval Route View
+
+  // Legacy Approval route aliases
+  UI_030: 'sc-04-01',
+  UI_031: 'sc-04-02',
+  UI_032: 'sc-04-03',
+  UI_032_OWN: 'sc-04-03-own',
+  UI_033: 'sc-04-04',
+
+  // Safety routes
+  SC_02_02: 'sc-02-02', // Safety Dashboard
+  SC_05_01: 'sc-05-01', // RA Meeting Management
+  SC_05_02: 'sc-05-02', // Completion Reminders
+  SC_05_03: 'sc-05-03', // RA Master Data
+  SC_05_04: 'sc-05-04', // Safety Reports
+  SC_05_05: 'sc-05-05', // Personnel by Date Export
+  SC_05_06: 'sc-05-06', // Koji Kanban Template Mgmt
+
+  // Legacy Safety route aliases
+  UI_040: 'sc-02-02',
+  UI_041: 'sc-05-01',
+  UI_042: 'sc-05-02',
+  UI_043: 'sc-05-03',
+  UI_043_RA: 'sc-05-03-ra',
+  UI_044: 'sc-05-04',
+  UI_080: 'sc-05-06',
+
+  // Labor Insurance routes
+  SC_02_03: 'sc-02-03', // GA Dashboard (Labor Insurance)
+  SC_06_02: 'sc-06-02', // Labor Insurance Batch Reports
+
+  // Legacy Labor Insurance route aliases
+  UI_050: 'sc-02-03',
+  UI_053: 'sc-06-02',
+  UI_051: 'sc-02-03',
+
+  // Admin routes
+  SC_07_01: 'sc-07-01', // Admin Dashboard
+  SC_07_02: 'sc-07-02', // User Create/Edit
+  SC_07_03: 'sc-07-03', // External Master Data Sync
+
+  // Legacy Admin route aliases
+  UI_060: 'sc-07-01',
+  UI_065: 'sc-07-02',
+  UI_066: 'sc-07-03',
+  UI_062: 'sc-07-01', // System Settings
+  UI_070: 'sc-07-01', // Excel Export
+  UI_071: 'sc-07-01', // Excel Import
+
+  // Removed/Deferred routes (kept for reference)
+  UI_011: 'removed-ui-011',
+  UI_021: 'removed-ui-021',
+  UI_022: 'removed-ui-022',
+  UI_037: 'removed-ui-037',
+  UI_045: 'removed-ui-045',
+  UI_046: 'removed-ui-046',
+  UI_047: 'deferred-ui-047',
+  UI_052: 'removed-ui-052',
+  UI_056: 'merged-ui-056',
+  UI_061: 'merged-ui-061',
+  UI_063: 'merged-ui-063',
+  UI_064: 'deferred-ui-064',
+  UI_090_RA: 'removed-ui-090',
+  UI_091_RA: 'removed-ui-091',
 
   // Notfound route name
   NOT_FOUND: 'not-found'

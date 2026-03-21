@@ -25,13 +25,13 @@ export const useProjectSignboardController = () => {
   // --- Navigation ---
   const goBack = () => goBackHelper(router, ROUTE_NAMES.UI_040)
 
-  // --- State: Current File (D.22) ---
+  // --- State: Current File (D.20 - v3.2: renamed from D.22) ---
   const currentFile = ref<KojiKanbanFile>(MOCK_CURRENT_FILE)
 
   // --- State: Upload History ---
   const uploadHistory = ref<UploadHistory[]>(MOCK_UPLOAD_HISTORY)
 
-  // --- State: Report Sheet Configs (D.23) ---
+  // --- State: Report Sheet Configs (D.21 - v3.2: renamed from D.23) ---
   const reportConfigs = ref<Record<ReportType, ReportSheetConfig[]>>(MOCK_REPORT_CONFIGS)
 
   // --- State: Active Tab ---

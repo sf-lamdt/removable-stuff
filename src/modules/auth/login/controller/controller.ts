@@ -1,197 +1,85 @@
-import { ref, type Ref } from 'vue'
-import { defineStore } from 'pinia'
-import createLoginRepository from '../repository/repository'
-import createLoginUseCase from '../usecases/login.usecase'
-import type { LoginPayload, RoleOption } from '../entities/entities'
+/**
+ * CONTROLLER — SSO Login (SC-01-01 / API-01-01)
+ *
+ * Flow:
+ *   1. loginWithRole(samlResponse) → POST { saml_response }
+ *   2. On 409 ERR_MAX_SESSIONS → auto-retry with { saml_response, force: true }
+ *   3. On success → store user + tokens → router.push(redirect_url)
+ */
+
+import { ref, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { ROUTE_NAMES } from '@/common/const/routes'
-import type { HttpError } from '@/common/network/types'
-import type { LoginRepository } from '../repository/repository.interface'
-import { ROLES, STORAGE_KEYS } from '@/common/const/constants'
-import type { User } from '@/common/entities/user.entities'
+import { useUserStore } from '@/stores/user'
+import { useErrorHandler } from '@/common/composables/useErrorHandler'
+import { STORAGE_KEYS } from '@/common/const/constants'
+import { isAppError, isCancelledError } from '@/common/errors/error.types'
+import createSsoLoginRepository from '@/api/auth/sso-login/repository'
+import createSsoLoginUseCase from '../usecases/sso-login.usecase'
 
-interface LoginController {
-  form: Ref<LoginPayload>
-  isLoading: Ref<boolean>
-  errorMessage: Ref<string | null>
-  validationMessage: Ref<string | null>
-  validateEmail: () => void
-  validatePassword: () => void
-  doLogin: () => Promise<void>
-  roles: Ref<RoleOption[]>
-  loginAsRole: (routeName: string, roleText: string) => void
-}
+export const useLoginController = () => {
+  const router = useRouter()
+  const userStore = useUserStore()
+  const { handleError } = useErrorHandler()
 
-interface LoginControllerDeps {
-  loginRepository?: LoginRepository
-}
+  const ssoLoginRepository = createSsoLoginRepository()
+  const ssoLoginUseCase = createSsoLoginUseCase(ssoLoginRepository)
 
-const createLoginControllerStore = (deps: LoginControllerDeps = {}) =>
-  defineStore('loginController', (): LoginController => {
-    const loginRepository = deps.loginRepository ?? createLoginRepository()
-    const loginUseCase = createLoginUseCase(loginRepository)
+  let abortController: AbortController | null = null
 
-    const router = useRouter()
+  const isLoading = ref(false)
+  const errorMessage = ref<string | null>(null)
 
-    const form = ref<LoginPayload>({
-      email: '',
-      password: ''
-    })
-    const isLoading = ref(false)
-    const errorMessage = ref<string | null>(null)
-    const validationMessage = ref<string | null>(null)
+  const loginWithRole = async (samlResponse: string): Promise<void> => {
+    errorMessage.value = null
+    isLoading.value = true
 
-    const roles = ref<RoleOption[]>([
-      {
-        text: '工事担当者 (Construction Person in Charge)',
-        route: ROUTE_NAMES.DASHBOARD,
-        color: 'primary'
-      },
-      { text: '工事責任者 (Construction Manager)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
-      { text: '承認者 (Approver)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
-      { text: '工事安全 (Safety Officer)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
-      { text: '総務 (General Affairs)', route: ROUTE_NAMES.DASHBOARD, color: 'primary' },
-      { text: '管理者 (Administrator)', route: ROUTE_NAMES.DASHBOARD, color: 'secondary' }
-    ])
+    abortController?.abort()
+    abortController = new AbortController()
 
-    const validateEmail = (): string | null => {
-      if (!form.value.email) {
-        return 'Email is required.'
-      }
-
-      return null
-    }
-
-    const validatePassword = (): string | null => {
-      if (!form.value.password) {
-        return 'Password is required.'
-      }
-
-      return null
-    }
-
-    const doLogin = async () => {
-      errorMessage.value = null
-
-      // Collect field-level validation messages and show combined message
-      const emailErr = validateEmail()
-      const passwordErr = validatePassword()
-      const combined = [emailErr, passwordErr].filter(Boolean).join(' ')
-
-      if (combined) {
-        validationMessage.value = combined
-        return
-      }
-
-      // Clear previous validation message
-      validationMessage.value = null
-
-      isLoading.value = true
+    try {
+      // Step 1: initial attempt
+      const params = { saml_response: samlResponse }
 
       try {
-        await loginUseCase.execute(form.value)
-
-        router.push({ name: ROUTE_NAMES.DASHBOARD })
-      } catch (e) {
-        const err = e as HttpError
-        errorMessage.value =
-          err.message || 'Login failed. Please check your credentials and try again.'
-        console.error('Login error', e)
-      } finally {
-        isLoading.value = false
-      }
-    }
-
-    const loginAsRole = (routeName: string, roleText: string) => {
-      // toDo remove later: Handle role-based mock login for demo environment only
-
-      const roleUserConfigs: Array<{ keyword: string; user: User }> = [
-        {
-          keyword: ROLES.INPUT_USER,
-          user: {
-            id: 1,
-            email: 'yamada@example.com',
-            fullName: '山田太郎',
-            roles: ['INPUT_USER'],
-            phone: '03-1234-5678'
-          }
-        },
-        {
-          keyword: ROLES.CONSTRUCTION_MANAGER,
-          user: {
-            id: 2,
-            email: 'sato@example.com',
-            fullName: '佐藤次郎',
-            roles: ['CONSTRUCTION_MANAGER'],
-            phone: '03-6984-5678'
-          }
-        },
-        {
-          keyword: ROLES.APPROVER,
-          user: {
-            id: 3,
-            email: 'tanaka@example.com',
-            fullName: '田中部長',
-            roles: ['APPROVER'],
-            phone: '03-1234-5697'
-          }
-        },
-        {
-          keyword: ROLES.OFFICER,
-          user: {
-            id: 4,
-            email: 'safety@example.com',
-            fullName: '工事安全推進課',
-            roles: ['OFFICER'],
-            phone: '03-8974-5678'
-          }
-        },
-        {
-          keyword: ROLES.AFFAIRS,
-          user: {
-            id: 5,
-            email: 'affairs@example.com',
-            fullName: '総務課',
-            roles: ['AFFAIRS'],
-            phone: '03-7854-5678'
-          }
-        },
-        {
-          keyword: ROLES.ADMINISTRATOR,
-          user: {
-            id: 6,
-            email: 'administrator@example.com',
-            fullName: 'システム管理者',
-            roles: ['ADMINISTRATOR'],
-            phone: '03-5486-5678'
-          }
+        const { user, auth } = await ssoLoginUseCase.execute(params)
+        applySession(user, auth)
+        return
+      } catch (err) {
+        // 409 ERR_MAX_SESSIONS → auto force
+        if (isAppError(err) && err.statusCode === 409) {
+          const { user, auth } = await ssoLoginUseCase.execute({ ...params, force: true })
+          applySession(user, auth)
+          return
         }
-      ]
-
-      const matchedConfig = roleUserConfigs.find((config) => roleText.includes(config.keyword))
-
-      if (matchedConfig) {
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(matchedConfig.user))
-        localStorage.setItem(STORAGE_KEYS.TOKEN, 'mock-token')
+        throw err
       }
-
-      // All roles redirect to DASHBOARD route
-      // DashboardView.vue will render the appropriate dashboard based on role
-      router.push({ name: ROUTE_NAMES.DASHBOARD })
+    } catch (err) {
+      if (isCancelledError(err)) return
+      const appError = handleError(err, { silent: true })
+      errorMessage.value = appError.message
+    } finally {
+      isLoading.value = false
     }
+  }
 
-    return {
-      form,
-      isLoading,
-      errorMessage,
-      validationMessage,
-      validateEmail,
-      validatePassword,
-      doLogin,
-      roles,
-      loginAsRole
-    }
+  function applySession(
+    user: Awaited<ReturnType<typeof ssoLoginUseCase.execute>>['user'],
+    auth: Awaited<ReturnType<typeof ssoLoginUseCase.execute>>['auth']
+  ) {
+    userStore.setUserData(user)
+    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, auth.accessToken)
+    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, auth.refreshToken)
+    router.push(user.redirectTo)
+  }
+
+  onBeforeUnmount(() => {
+    abortController?.abort()
+    abortController = null
   })
 
-export const useLoginController = createLoginControllerStore()
-export const createLoginControllerWithDeps = createLoginControllerStore
+  return {
+    isLoading,
+    errorMessage,
+    loginWithRole
+  }
+}

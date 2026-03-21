@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-014: Step 3 - RA Mode Decision
+ * SC-03-04: Step 3 - RA Mode Decision (formerly UI-014)
  * Main view component
  */
 import { onMounted } from 'vue'
@@ -67,7 +67,7 @@ const getNextStepText = () => {
   if (raModeData.value.raMode === 'FULL_RA') {
     return '次へ'
   } else {
-    // SIMPLE_RA
+    // CUSTOMER_FILE
     return '申請へ'
   }
 }
@@ -99,11 +99,11 @@ const getNextStepText = () => {
       <!-- Mode Badge -->
       <v-chip
         v-if="raModeData.raMode"
-        :color="raModeData.raMode === 'SIMPLE_RA' ? 'secondary' : 'primary'"
+        :color="raModeData.raMode === 'CUSTOMER_FILE' ? 'secondary' : 'primary'"
         variant="flat"
       >
         <v-icon start>mdi-shield-check</v-icon>
-        {{ raModeData.raMode === 'FULL_RA' ? '本格RA (Full RA)' : '簡易RA (Simple RA)' }}
+        {{ raModeData.raMode === 'FULL_RA' ? '本格RA' : '簡易RA' }}
       </v-chip>
     </div>
 
@@ -131,9 +131,9 @@ const getNextStepText = () => {
         class="mb-6"
       />
 
-      <!-- Section 3.5: File Upload for SIMPLE_RA (PAT-015) -->
+      <!-- Section 3.5: File Upload for CUSTOMER_FILE (P-03-03: Simple RA File Upload) -->
       <SimpleRAFileUpload
-        v-if="raModeData.raMode === 'SIMPLE_RA'"
+        v-if="raModeData.raMode === 'CUSTOMER_FILE'"
         :uploaded-file="raModeData.uploadedFile || null"
         @file-selected="handleFileSelect"
         @file-removed="handleFileRemove"
@@ -197,7 +197,7 @@ const getNextStepText = () => {
         </v-alert>
 
         <v-alert
-          v-else-if="raModeData.raMode === 'SIMPLE_RA'"
+          v-else-if="raModeData.raMode === 'CUSTOMER_FILE'"
           type="info"
           variant="tonal"
           density="compact"

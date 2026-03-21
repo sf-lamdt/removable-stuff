@@ -1,5 +1,5 @@
 /**
- * UI-018: Project Detail View
+ * SC-03-08: Project Detail View (formerly UI-018)
  * Pinia controller
  */
 
@@ -187,7 +187,7 @@ const createDetailControllerStore = (deps: DetailControllerDeps = {}) =>
           }
           break
         case 'K2025-008':
-          // Test project for Scenario B: Client RA (SIMPLE_RA) - 2 files output
+          // Test project for Scenario B: Client RA (CUSTOMER_FILE) - 2 files output
           mockData = {
             project: MOCK_PROJECT_APPROVED_CLIENT_RA,
             approvalHistory: MOCK_APPROVAL_HISTORY_APPROVED,
@@ -216,15 +216,15 @@ const createDetailControllerStore = (deps: DetailControllerDeps = {}) =>
       const permissions = getActionPermissions(projectDetail.value.status)
 
       if (permissions.canCreateVersion) {
-        // Edit approved project creates new version → UI-020
+        // Edit approved project creates new version → SC-03-10
         router.push({
-          name: ROUTE_NAMES.UI_020,
+          name: ROUTE_NAMES.SC_03_10,
           params: { projectCode: projectDetail.value.projectCode }
         })
       } else if (permissions.canEdit) {
-        // Edit draft/awaiting/rejected → UI-019
+        // Edit draft/awaiting/rejected → SC-03-09
         router.push({
-          name: ROUTE_NAMES.UI_019,
+          name: ROUTE_NAMES.SC_03_09,
           params: { projectCode: projectDetail.value.projectCode }
         })
       }
@@ -232,11 +232,11 @@ const createDetailControllerStore = (deps: DetailControllerDeps = {}) =>
 
     const handleDelete = () => {
       // Show delete confirmation dialog
-      // In real app, open UI-DLG-001
+      // In real app, open DL-03-03 (Delete Confirmation)
       if (confirm('このプロジェクトを削除しますか？')) {
         console.log('Delete project:', projectDetail.value?.projectCode)
         // Navigate back to list after delete
-        router.push({ name: ROUTE_NAMES.UI_010 })
+        router.push({ name: ROUTE_NAMES.SC_03_01 })
       }
     }
 
@@ -253,7 +253,7 @@ const createDetailControllerStore = (deps: DetailControllerDeps = {}) =>
 
     const handleComplete = () => {
       // Show completion confirmation dialog
-      // In real app, open UI-DLG-003
+      // In real app, open DL-06-03 (Completion Registration)
       if (confirm('このプロジェクトを完了登録しますか？')) {
         console.log('Complete project:', projectDetail.value?.projectCode)
         alert('プロジェクトを完了登録しました')
@@ -265,17 +265,18 @@ const createDetailControllerStore = (deps: DetailControllerDeps = {}) =>
     }
 
     const handleViewVersionHistory = () => {
-      // Navigate to version history → UI-021
+      // Navigate to version history → DL-03-02 (Modal - removed page)
+      // For now, navigate to project detail which has version history modal
       router.push({
-        name: ROUTE_NAMES.UI_021,
+        name: ROUTE_NAMES.SC_03_08,
         params: { projectCode: projectDetail.value?.projectCode }
       })
     }
 
     const handleViewApprovalHistory = () => {
-      // Navigate to approval history → UI-032
+      // Navigate to approval history → SC-04-03
       router.push({
-        name: ROUTE_NAMES.UI_032,
+        name: ROUTE_NAMES.SC_04_03,
         params: { projectCode: projectDetail.value?.projectCode }
       })
     }

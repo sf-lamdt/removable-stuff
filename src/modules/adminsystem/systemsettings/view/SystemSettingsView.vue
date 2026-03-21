@@ -162,19 +162,19 @@
                 <v-card-text>
                   <v-list density="compact">
                     <v-list-item>
-                      <v-list-item-title>課長 (main approver)</v-list-item-title>
+                      <v-list-item-title>承認者 (main approver)</v-list-item-title>
                       <template #append>
                         <v-chip size="small" color="success">✓ メール送信</v-chip>
                       </template>
                     </v-list-item>
                     <v-list-item>
-                      <v-list-item-title>部長 (deputy 1)</v-list-item-title>
+                      <v-list-item-title>代理承認者 (deputy 1)</v-list-item-title>
                       <template #append>
                         <v-chip size="small" color="grey">✗ ダッシュボードのみ</v-chip>
                       </template>
                     </v-list-item>
                     <v-list-item>
-                      <v-list-item-title>本部長 (deputy 2)</v-list-item-title>
+                      <v-list-item-title>代理承認者 (deputy 2)</v-list-item-title>
                       <template #append>
                         <v-chip size="small" color="grey">✗ ダッシュボードのみ</v-chip>
                       </template>

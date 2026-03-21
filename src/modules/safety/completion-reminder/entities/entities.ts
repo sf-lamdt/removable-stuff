@@ -1,5 +1,5 @@
 /**
- * UI-042: Completion Reminders (FR21) - v5.6
+ * UI-042: Completion Reminders (FR21) - v6.7
  * Entity types
  */
 
@@ -16,8 +16,7 @@ export interface OverdueProject {
 
 export interface CompletionReminderFilters {
   endDate: string // 工事終了日 (v5.7: single date, not range)
-  branchOffice: string // 担当事業所
-  department: string // 部署
+  branchOffice: string // 担当事業所 (v6.7: textbox + autocomplete)
 }
 
 export interface CompletionReminderState {

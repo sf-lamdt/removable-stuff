@@ -4,16 +4,18 @@
  * Horizontal menu navigation with Level 1 and Level 2 menus
  * Dashboard Overview with 4 summary cards
  */
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import { ROLE_CODES } from '@/common/const/constants'
+import { ROUTE_NAMES } from '@/common/const/routes'
 import AuditLogView from '@/modules/adminsystem/auditlog/view/AuditLogView.vue'
 import { useUserManagerController } from '@/modules/adminsystem/usermanager/controller/userManager.controller'
 import UserUpsertModal from '@/modules/adminsystem/usermanager/view/components/UserUpsertModal.vue'
-import ExcelExportView from '@/modules/adminsystem/excelexport/view/ExcelExportView.vue'
-import ExcelImportView from '@/modules/adminsystem/excelImport/view/ExcelImportView.vue'
 import type { User as StoreUser } from '@/common/entities/user.entities'
 import type { UserRow } from '@/modules/adminsystem/usermanager/entities/userManager.entities'
+
+const router = useRouter()
 
 // Get user from localStorage
 const currentUser = computed<StoreUser | null>(() => {
@@ -34,9 +36,9 @@ const isAdmin = computed(() => {
   return currentUser.value.roles?.includes(ROLE_CODES.ADMINISTRATOR) ?? false
 })
 
-// Level 1 Menu Items (v6.5)
-// ユーザー管理 / システム設定 / 監査ログ / Excel Export / Excel Import
-type Level1Menu = 'user' | 'system' | 'audit' | 'excelExport' | 'excelImport'
+// Level 1 Menu Items (v6.9 - removed duplicate Excel Export/Import, kept 抽出ファイルフォーム, 取り込みファイルフォーム)
+// ユーザー管理 / システム設定 / 監査ログ / 抽出ファイルフォーム / 取り込みファイルフォーム
+type Level1Menu = 'user' | 'system' | 'audit' | 'exportFileForm' | 'importFileForm'
 
 // Check admin status on initialization
 const checkIsAdmin = (): boolean => {
@@ -55,9 +57,8 @@ const checkIsAdmin = (): boolean => {
 // Default: 管理者は「ユーザー管理」、それ以外は「監査ログ」を表示
 const activeLevel1 = ref<Level1Menu>(checkIsAdmin() ? 'user' : 'audit')
 
-// Level 2 Menu Items (for System Settings - v6.5)
-// NOTE: 'operation' (稼働管理) is PENDING
-type Level2Menu = 'session' | 'file' | 'email' | 'master' | 'insurance' | 'operation'
+// Level 2 Menu Items (for System Settings - v6.6, 稼働管理/メンテナンス removed)
+type Level2Menu = 'session' | 'file' | 'email' | 'master' | 'insurance'
 const activeLevel2 = ref<Level2Menu>('session')
 
 type Level2Item = {
@@ -70,8 +71,12 @@ const level1Items = [
   { key: 'user' as Level1Menu, label: 'ユーザー管理', icon: 'mdi-account-group' },
   { key: 'system' as Level1Menu, label: 'システム設定', icon: 'mdi-cog' },
   { key: 'audit' as Level1Menu, label: '監査ログ', icon: 'mdi-file-document-outline' },
-  { key: 'excelExport' as Level1Menu, label: 'Excel Export', icon: 'mdi-file-excel' },
-  { key: 'excelImport' as Level1Menu, label: 'Excel Import', icon: 'mdi-file-import' }
+  { key: 'exportFileForm' as Level1Menu, label: '抽出ファイルフォーム', icon: 'mdi-file-export' },
+  {
+    key: 'importFileForm' as Level1Menu,
+    label: '取り込みファイルフォーム',
+    icon: 'mdi-file-import-outline'
+  }
 ]
 
 const level2Items: Level2Item[] = [
@@ -79,13 +84,12 @@ const level2Items: Level2Item[] = [
   { key: 'file' as Level2Menu, label: 'ファイル' },
   { key: 'email' as Level2Menu, label: 'メール' },
   { key: 'master' as Level2Menu, label: 'マスターデータ' },
-  { key: 'insurance' as Level2Menu, label: '労働保険' },
-  { key: 'operation' as Level2Menu, label: '稼働管理', pending: true }
+  { key: 'insurance' as Level2Menu, label: '労働保険' }
 ]
 
 const handleLevel1Click = (key: Level1Menu) => {
-  // If not admin, only allow access to 監査ログ + Excel系 (設定は管理者のみ)
-  if (!isAdmin.value && key !== 'audit' && key !== 'excelExport' && key !== 'excelImport') {
+  // If not admin, only allow access to 監査ログ + 抽出ファイルフォーム + 取り込みファイルフォーム (設定は管理者のみ)
+  if (!isAdmin.value && key !== 'audit' && key !== 'exportFileForm' && key !== 'importFileForm') {
     return
   }
   activeLevel1.value = key
@@ -94,9 +98,6 @@ const handleLevel1Click = (key: Level1Menu) => {
     activeLevel2.value = 'session'
   }
 }
-
-// Dashboard Overview collapse state
-const dashboardOverviewCollapsed = ref(false)
 
 const handleLevel2Click = (key: Level2Menu) => {
   activeLevel2.value = key
@@ -252,25 +253,24 @@ const emailSettings = ref({
   generalAffairsMailList: 'ga@meiji.co.jp; ga2@meiji.co.jp'
 })
 
-// Email templates with full names (v6.5)
-// - Removed: 完了通知, 承認リマインダー
-// - Added: 削除申請通知 Stage2, 削除却下通知, 引継ぎ通知
+// Email templates with full names (v6.6)
+// 完了リマインダー → 完了督促, 種類と順序は仕様セクション3 v5.64に合わせる
 const emailTemplates = ref([
   { id: 1, name: '申請通知', fullName: '申請通知 (Approval Request)' },
-  { id: 2, name: '承認通知', fullName: '承認通知 (Approval Complete)' },
-  { id: 3, name: '却下通知', fullName: '却下通知 (Rejection Notice)' },
-  { id: 4, name: '削除申請通知 Stage1', fullName: '削除申請通知 Stage1 (Delete Request)' },
+  { id: 2, name: '削除申請通知 Stage1', fullName: '削除申請通知 Stage1 (Delete Request)' },
   {
-    id: 5,
+    id: 3,
     name: '削除申請通知 Stage2',
     fullName: '削除申請通知 Stage2 (Delete Stage2 Notification)'
   },
-  { id: 6, name: '削除承認通知', fullName: '削除承認通知 (Delete Approval)' },
-  { id: 7, name: '削除却下通知', fullName: '削除却下通知 (Delete Rejected Notification)' },
-  { id: 8, name: '完了リマインダー', fullName: '完了リマインダー (Completion Reminder)' },
-  { id: 9, name: '引継ぎ通知', fullName: '引継ぎ通知 (Handover Notification)' },
-  { id: 10, name: '担当者変更通知', fullName: '担当者変更通知 (CPIC Change)' },
-  { id: 11, name: '責任者変更通知', fullName: '責任者変更通知 (CM Change)' }
+  { id: 4, name: '削除承認通知', fullName: '削除承認通知 (Delete Approval)' },
+  { id: 5, name: '削除却下通知', fullName: '削除却下通知 (Delete Rejected Notification)' },
+  { id: 6, name: '引継ぎ通知', fullName: '引継ぎ通知 (Handover Notification)' },
+  { id: 7, name: '完了督促', fullName: '完了督促 (Completion Reminder)' },
+  { id: 8, name: '担当者変更通知', fullName: '担当者変更通知 (CPIC Change)' },
+  { id: 9, name: '責任者変更通知', fullName: '責任者変更通知 (CM Change)' },
+  { id: 10, name: '承認通知', fullName: '承認通知 (Project Approved)' },
+  { id: 11, name: '却下通知', fullName: '却下通知 (Project Rejected)' }
 ])
 
 // Template variables
@@ -293,7 +293,7 @@ const insuranceSettings = ref({
   effectiveDate: '2025-04-01'
 })
 
-// Master data settings - update sync URL
+// Master data settings - v6.7 per-entity config
 const masterDataSettings = ref({
   syncSchedule: '02:00',
   syncUrl: 'https://intranet.meiji.co.jp/api/master',
@@ -302,7 +302,12 @@ const masterDataSettings = ref({
   lastSyncTime: '2025/12/01 02:00',
   syncedUsers: 150,
   syncedDepartments: 25,
-  syncedClients: 500
+  syncedClients: 500,
+  retryCount: 3,
+  retryInterval: 60,
+  timeout: 5,
+  errorNotification: 'admin@meiji.co.jp',
+  historyRetention: '1年'
 })
 
 // Dialog states
@@ -564,8 +569,8 @@ const onSavedUserFromModal = (payload: UserRow) => {
             :disabled="
               !isAdmin &&
               item.key !== 'audit' &&
-              item.key !== 'excelExport' &&
-              item.key !== 'excelImport'
+              item.key !== 'exportFileForm' &&
+              item.key !== 'importFileForm'
             "
             size="large"
             @click="handleLevel1Click(item.key)"
@@ -626,14 +631,16 @@ const onSavedUserFromModal = (payload: UserRow) => {
                 ></v-text-field>
               </v-col>
               <v-col cols="12" md="2">
-                <v-select
+                <v-autocomplete
                   v-model="searchFilters.department"
                   label="部署"
                   :items="['全て', '営業部', '安全部', '技術部', '総務部']"
                   variant="outlined"
                   density="compact"
                   hide-details
-                ></v-select>
+                  clearable
+                  prepend-inner-icon="mdi-magnify"
+                ></v-autocomplete>
               </v-col>
               <v-col cols="12" md="2">
                 <v-select
@@ -687,7 +694,6 @@ const onSavedUserFromModal = (payload: UserRow) => {
               新規ユーザー作成
             </v-btn>
             <v-btn color="grey" variant="outlined" class="text-none"> CSV一括インポート </v-btn>
-            <v-btn color="grey" variant="outlined" class="text-none"> ディレクトリ同期 </v-btn>
           </div>
 
           <!-- User Table -->
@@ -868,11 +874,11 @@ const onSavedUserFromModal = (payload: UserRow) => {
               【承認通知設定】 🔒 システム固定 - 変更不可
             </h3>
             <v-card variant="outlined" class="pa-3 mb-4">
-              <div class="text-body-2 mb-2">課長 (main approver): ✓ メール送信</div>
-              <div class="text-body-2 mb-2">部長 (deputy 1): ✗ ダッシュボードのみ</div>
-              <div class="text-body-2 mb-2">本部長 (deputy 2): ✗ ダッシュボードのみ</div>
+              <div class="text-body-2 mb-2">承認者 (main approver): ✓ メール送信</div>
+              <div class="text-body-2 mb-2">代理承認者 (deputy 1): ✗ ダッシュボードのみ</div>
+              <div class="text-body-2 mb-2">代理承認者 (deputy 2): ✗ ダッシュボードのみ</div>
               <div class="text-body-2">
-                ※ first-approve-wins model: 課長のみ即時通知、他はダッシュボード確認
+                ※ first-approve-wins model: 承認者のみ即時通知、他はダッシュボード確認
               </div>
             </v-card>
 
@@ -915,136 +921,7 @@ const onSavedUserFromModal = (payload: UserRow) => {
             </div>
           </div>
 
-          <!-- Master Data Settings -->
-          <div v-else-if="activeLevel2 === 'master'">
-            <h2 class="text-h6 font-weight-bold mb-4">マスターデータ設定</h2>
-
-            <v-row class="mb-4">
-              <v-col cols="12" md="6">
-                <v-text-field
-                  v-model="masterDataSettings.syncSchedule"
-                  label="同期スケジュール"
-                  variant="outlined"
-                  density="compact"
-                  hint="毎日 [02:00] JST"
-                  persistent-hint
-                ></v-text-field>
-              </v-col>
-              <v-col cols="12" md="6">
-                <div class="text-body-2 font-weight-bold mb-2">自動同期:</div>
-                <v-radio-group v-model="masterDataSettings.autoSyncEnabled" inline hide-details>
-                  <v-radio label="オン" :value="true"></v-radio>
-                  <v-radio label="オフ" :value="false"></v-radio>
-                </v-radio-group>
-              </v-col>
-              <v-col cols="12">
-                <v-text-field
-                  v-model="masterDataSettings.syncUrl"
-                  label="同期元URL"
-                  variant="outlined"
-                  density="compact"
-                ></v-text-field>
-              </v-col>
-            </v-row>
-
-            <v-divider class="my-4"></v-divider>
-
-            <h3 class="text-subtitle-1 font-weight-bold mb-3">【同期状態】</h3>
-            <v-card variant="outlined" class="pa-3 mb-4">
-              <div class="text-body-2 mb-2">
-                <strong>最終同期:</strong> ✓ {{ masterDataSettings.lastSyncStatus }} ({{
-                  masterDataSettings.lastSyncTime
-                }})
-              </div>
-              <div class="text-body-2">
-                <strong>同期データ:</strong> ユーザー: {{ masterDataSettings.syncedUsers }}件, 部署:
-                {{ masterDataSettings.syncedDepartments }}件, 客先:
-                {{ masterDataSettings.syncedClients }}件
-              </div>
-            </v-card>
-
-            <div class="d-flex gap-2">
-              <v-btn color="grey" variant="outlined" class="text-none"> 手動同期実行 </v-btn>
-              <v-btn color="black" variant="elevated" class="text-none"> 保存 </v-btn>
-              <v-btn
-                color="grey"
-                variant="outlined"
-                class="text-none"
-                @click="showMasterInquiryDialog = true"
-              >
-                マスタ照会
-              </v-btn>
-            </div>
-          </div>
-
-          <!-- Maintenance Settings -->
-          <div v-else-if="activeLevel2 === 'maintenance'">
-            <h2 class="text-h6 font-weight-bold mb-4">メンテナンス設定</h2>
-
-            <v-row class="mb-4">
-              <v-col cols="12" md="4">
-                <v-select
-                  v-model="maintenanceSettings.maintenanceDay"
-                  label="メンテナンス時間帯"
-                  :items="['日曜', '月曜', '火曜', '水曜', '木曜', '金曜', '土曜']"
-                  variant="outlined"
-                  density="compact"
-                ></v-select>
-              </v-col>
-              <v-col cols="12" md="4">
-                <v-text-field
-                  v-model="maintenanceSettings.maintenanceStartTime"
-                  label="開始時刻"
-                  type="time"
-                  variant="outlined"
-                  density="compact"
-                ></v-text-field>
-              </v-col>
-              <v-col cols="12" md="4">
-                <v-text-field
-                  v-model="maintenanceSettings.maintenanceEndTime"
-                  label="終了時刻"
-                  type="time"
-                  variant="outlined"
-                  density="compact"
-                ></v-text-field>
-              </v-col>
-              <v-col cols="12" md="6">
-                <v-text-field
-                  v-model.number="maintenanceSettings.notificationLeadTimeHours"
-                  label="停止通知リードタイム (時間前)"
-                  type="number"
-                  variant="outlined"
-                  density="compact"
-                  hint="24-168h"
-                  persistent-hint
-                ></v-text-field>
-              </v-col>
-            </v-row>
-
-            <v-divider class="my-4"></v-divider>
-
-            <h3 class="text-subtitle-1 font-weight-bold mb-3">
-              【バックアップ状態】 🔒 表示のみ (AWS管理 - FR35 deferred)
-            </h3>
-            <v-card variant="outlined" class="pa-3 mb-4">
-              <div class="text-body-2 mb-2">
-                <strong>バックアップスケジュール:</strong> {{ maintenanceSettings.backupSchedule }}
-              </div>
-              <div class="text-body-2 mb-2">
-                <strong>バックアップ保持:</strong> {{ maintenanceSettings.backupRetention }}
-              </div>
-              <div class="text-body-2 mb-2">
-                <strong>最終バックアップ:</strong> {{ maintenanceSettings.lastBackupTime }} ✓
-                {{ maintenanceSettings.lastBackupStatus }}
-              </div>
-              <div class="text-body-2">
-                <strong>次回スケジュール:</strong> {{ maintenanceSettings.nextBackupTime }}
-              </div>
-            </v-card>
-
-            <v-btn color="black" variant="elevated" class="text-none"> 保存 </v-btn>
-          </div>
+          <!-- Master Data Settings (v7.0 - Summary + Link to UI-066) -->
 
           <!-- Insurance Settings -->
           <div v-else-if="activeLevel2 === 'insurance'">
@@ -1125,14 +1002,279 @@ const onSavedUserFromModal = (payload: UserRow) => {
           <AuditLogView />
         </div>
 
-        <!-- Excel Export (UI-070 merged as tab) -->
-        <div v-else-if="activeLevel1 === 'excelExport'">
-          <ExcelExportView />
+        <!-- Export File Form (v6.9) - 抽出ファイルフォーム -->
+        <div v-else-if="activeLevel1 === 'exportFileForm'">
+          <h2 class="text-h6 font-weight-bold mb-4">抽出ファイルフォーム</h2>
+          <p class="text-body-2 text-grey mb-4">
+            抽出条件に基づいてファイルを出力するフォームを管理します
+          </p>
+
+          <!-- Form Configuration -->
+          <v-card variant="outlined" class="mb-4 pa-4">
+            <h3 class="text-subtitle-1 font-weight-bold mb-3">【抽出条件設定】</h3>
+            <v-row>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="抽出タイプ"
+                  :items="['工事一覧', '人員一覧', '労働保険一覧', '監査ログ']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="出力形式"
+                  :items="['Excel (.xlsx)', 'CSV (.csv)', 'PDF (.pdf)']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-text-field
+                  label="年度"
+                  type="number"
+                  variant="outlined"
+                  density="compact"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-autocomplete
+                  label="部署"
+                  :items="['全て', '営業部', '安全部', '技術部', '総務部']"
+                  variant="outlined"
+                  density="compact"
+                  clearable
+                  auto-select-first
+                  :menu-props="{ maxHeight: 200 }"
+                ></v-autocomplete>
+              </v-col>
+              <v-col cols="12">
+                <v-textarea
+                  label="追加条件（任意）"
+                  rows="2"
+                  variant="outlined"
+                  density="compact"
+                  hint="JSON形式で条件を指定"
+                  persistent-hint
+                ></v-textarea>
+              </v-col>
+            </v-row>
+          </v-card>
+
+          <!-- Saved Templates -->
+          <v-card variant="outlined" class="mb-4 pa-4">
+            <h3 class="text-subtitle-1 font-weight-bold mb-3">【保存済みテンプレート】</h3>
+            <v-table>
+              <thead>
+                <tr>
+                  <th>テンプレート名</th>
+                  <th>抽出タイプ</th>
+                  <th>出力形式</th>
+                  <th>作成日</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>每月工事一覧</td>
+                  <td>工事一覧</td>
+                  <td>Excel (.xlsx)</td>
+                  <td>2025/12/01</td>
+                  <td>
+                    <v-btn size="small" color="primary" variant="outlined" class="text-none">
+                      実行
+                    </v-btn>
+                  </td>
+                </tr>
+                <tr>
+                  <td>四半期人員報告</td>
+                  <td>人員一覧</td>
+                  <td>Excel (.xlsx)</td>
+                  <td>2025/11/15</td>
+                  <td>
+                    <v-btn size="small" color="primary" variant="outlined" class="text-none">
+                      実行
+                    </v-btn>
+                  </td>
+                </tr>
+                <tr>
+                  <td>年度労働保険</td>
+                  <td>労働保険一覧</td>
+                  <td>PDF (.pdf)</td>
+                  <td>2025/10/01</td>
+                  <td>
+                    <v-btn size="small" color="primary" variant="outlined" class="text-none">
+                      実行
+                    </v-btn>
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
+          </v-card>
+
+          <div class="d-flex gap-2">
+            <v-btn color="grey" variant="outlined" class="text-none"> テンプレート保存 </v-btn>
+            <v-btn color="black" variant="elevated" class="text-none"> 抽出実行 </v-btn>
+          </div>
         </div>
 
-        <!-- Excel Import (UI-071 merged as tab) -->
-        <div v-else-if="activeLevel1 === 'excelImport'">
-          <ExcelImportView />
+        <!-- Import File Form (v6.9) - 取り込みファイルフォーム -->
+        <div v-else-if="activeLevel1 === 'importFileForm'">
+          <h2 class="text-h6 font-weight-bold mb-4">取り込みファイルフォーム</h2>
+          <p class="text-body-2 text-grey mb-4">
+            外部ファイルをシステムに取り込むためのフォームを管理します
+          </p>
+
+          <!-- Import Configuration -->
+          <v-card variant="outlined" class="mb-4 pa-4">
+            <h3 class="text-subtitle-1 font-weight-bold mb-3">【取り込み設定】</h3>
+            <v-row>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="取り込みタイプ"
+                  :items="[
+                    'ユーザー一括登録',
+                    '工事データ取込',
+                    '人員データ取込',
+                    'マスターデータ更新'
+                  ]"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="ファイル形式"
+                  :items="['Excel (.xlsx)', 'CSV (.csv)', 'XML (.xml)']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12">
+                <v-file-input
+                  label="ファイルを選択"
+                  variant="outlined"
+                  density="compact"
+                  accept=".xlsx,.xls,.csv,.xml"
+                  prepend-icon="mdi-paperclip"
+                ></v-file-input>
+              </v-col>
+              <v-col cols="12">
+                <v-checkbox label="ヘッダー行あり" hide-details density="compact"></v-checkbox>
+                <v-checkbox label="既存データを上書き" hide-details density="compact"></v-checkbox>
+                <v-checkbox
+                  label="取り込み完了後にファイルを削除"
+                  hide-details
+                  density="compact"
+                ></v-checkbox>
+              </v-col>
+            </v-row>
+          </v-card>
+
+          <!-- Import History -->
+          <v-card variant="outlined" class="mb-4 pa-4">
+            <h3 class="text-subtitle-1 font-weight-bold mb-3">【取り込み履歴】</h3>
+            <v-table>
+              <thead>
+                <tr>
+                  <th>ファイル名</th>
+                  <th>取り込みタイプ</th>
+                  <th>ステータス</th>
+                  <th>件数</th>
+                  <th>取り込み日時</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>users_20251201.xlsx</td>
+                  <td>ユーザー一括登録</td>
+                  <td>
+                    <v-chip size="small" color="success">成功</v-chip>
+                  </td>
+                  <td>50件</td>
+                  <td>2025/12/01 10:00</td>
+                  <td>
+                    <v-btn size="small" variant="text" class="text-none">詳細</v-btn>
+                  </td>
+                </tr>
+                <tr>
+                  <td>projects_20251115.xlsx</td>
+                  <td>工事データ取込</td>
+                  <td>
+                    <v-chip size="small" color="warning">一部成功</v-chip>
+                  </td>
+                  <td>45/50件</td>
+                  <td>2025/11/15 14:30</td>
+                  <td>
+                    <v-btn size="small" variant="text" class="text-none">詳細</v-btn>
+                  </td>
+                </tr>
+                <tr>
+                  <td>master_20251101.csv</td>
+                  <td>マスターデータ更新</td>
+                  <td>
+                    <v-chip size="small" color="error">失敗</v-chip>
+                  </td>
+                  <td>0件</td>
+                  <td>2025/11/01 09:00</td>
+                  <td>
+                    <v-btn size="small" variant="text" class="text-none">詳細</v-btn>
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
+          </v-card>
+
+          <!-- Validation Rules -->
+          <v-card variant="outlined" class="mb-4 pa-4">
+            <h3 class="text-subtitle-1 font-weight-bold mb-3">【バリデーションルール】</h3>
+            <v-alert type="info" variant="tonal" density="compact" class="mb-3">
+              取り込み時に適用されるバリデーションルールを設定できます
+            </v-alert>
+            <v-row>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="必須チェック"
+                  :items="['有効', '無効']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="形式チェック"
+                  :items="['有効', '無効']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="重複チェック"
+                  :items="['有効', '無効']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-select
+                  label="相関チェック"
+                  :items="['有効', '無効']"
+                  variant="outlined"
+                  density="compact"
+                ></v-select>
+              </v-col>
+            </v-row>
+          </v-card>
+
+          <div class="d-flex gap-2">
+            <v-btn color="grey" variant="outlined" class="text-none">
+              テンプレートダウンロード
+            </v-btn>
+            <v-btn color="black" variant="elevated" class="text-none"> プレビュー </v-btn>
+            <v-btn color="black" variant="elevated" class="text-none"> 取り込み実行 </v-btn>
+          </div>
         </div>
       </v-card-text>
     </v-card>

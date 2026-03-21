@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { STORAGE_KEYS } from '@/common/const/constants'
 import type { User } from '@/common/entities/user.entities'
+import { useUserStore } from '@/stores/user'
 import { useCreateProjectController } from '@/modules/project/create'
 import type {
   AffairsProjectItem,
@@ -30,10 +31,6 @@ import {
   AFFAIRS_PROJECTS,
   SYSTEM_ACTIVITIES_DATA
 } from '../consts/dashboard.constants'
-import createDashboardRepository from '../repository/repository'
-import createFetchDashboardUseCase from '../usecases/fetch-dashboard.usecase'
-import createFetchDashboardSummaryUseCase from '../usecases/fetch-summary.usecase'
-import type { DashboardRepository } from '../repository/repository.interface'
 
 interface DashboardController {
   serverTime: Ref<string>
@@ -65,6 +62,7 @@ interface DashboardController {
 
   isLoading: Ref<boolean>
   errorMessage: Ref<string | null>
+  currentPerspectiveRole: Ref<string | null>
 
   load: () => Promise<void>
   goToNewProject: () => void
@@ -96,16 +94,8 @@ interface DashboardController {
   goToSignboardTemplate: () => void
 }
 
-interface DashboardControllerDeps {
-  dashboardRepository?: DashboardRepository
-}
-
-const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
+const createDashboardControllerStore = () =>
   defineStore('dashboardController', (): DashboardController => {
-    const dashboardRepository = deps.dashboardRepository ?? createDashboardRepository()
-    const fetchDashboardUseCase = createFetchDashboardUseCase(dashboardRepository)
-    const fetchDashboardSummaryUseCase = createFetchDashboardSummaryUseCase(dashboardRepository)
-
     const router = useRouter()
 
     const serverTime = ref<string>('')
@@ -116,6 +106,10 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
     const recentProjects = ref<ProjectItem[]>(RECENT_PROJECTS)
     const tableHeaders = ref<DashboardTableHeader[]>(TABLE_HEADERS)
 
+    // Get user store for selected role view (FR23 - session locked)
+    const userStore = useUserStore()
+
+    // Get actual user roles
     const isInputUser = computed(() => user.value?.roles?.includes('INPUT_USER') ?? false)
     const isConstructionManager = computed(
       () => user.value?.roles?.includes('CONSTRUCTION_MANAGER') ?? false
@@ -124,6 +118,23 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
     const isSafetyOfficer = computed(() => user.value?.roles?.includes('OFFICER') ?? false)
     const isGeneralAffairs = computed(() => user.value?.roles?.includes('AFFAIRS') ?? false)
     const isAdministrator = computed(() => user.value?.roles?.includes('ADMINISTRATOR') ?? false)
+
+    // FR23: Current role based on selectedRoleView (if available) or actual role
+    // This determines which dashboard to display
+    const currentPerspectiveRole = computed(() => {
+      // If user has selected a role view (SO/Admin), use that
+      if (userStore.selectedRoleView) {
+        return userStore.selectedRoleView
+      }
+      // Otherwise use actual user role
+      if (isAdministrator.value) return 'ADMINISTRATOR'
+      if (isApprover.value) return 'APPROVER'
+      if (isConstructionManager.value) return 'CONSTRUCTION_MANAGER'
+      if (isInputUser.value) return 'INPUT_USER'
+      if (isSafetyOfficer.value) return 'OFFICER'
+      if (isGeneralAffairs.value) return 'GENERAL_AFFAIRS'
+      return null
+    })
 
     const inputUserSummary = ref<SummaryCard[]>(INPUT_USER_SUMMARY)
     const cmSummary = ref<SummaryCard[]>(CM_SUMMARY)
@@ -164,19 +175,6 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
       errorMessage.value = null
 
       loadUserFromStorage()
-
-      try {
-        const timeData = await fetchDashboardUseCase.execute()
-        serverTime.value = timeData.serverTime
-
-        const summaryData = await fetchDashboardSummaryUseCase.execute()
-        summary.value = `Users: ${summaryData.totalUsers} - Active sessions: ${summaryData.activeSessions}`
-      } catch (e) {
-        errorMessage.value = 'Unable to load dashboard data'
-        console.error('Dashboard load error', e)
-      } finally {
-        isLoading.value = false
-      }
     }
 
     const goToNewProject = () => {
@@ -247,8 +245,9 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
       router.push({ name: ROUTE_NAMES.UI_044 })
     }
 
+    // UI-051 REMOVED: Now navigates to UI-050 (Labor Insurance Dashboard)
     const goToSafetySearchProject = () => {
-      router.push({ name: ROUTE_NAMES.UI_051 })
+      router.push({ name: ROUTE_NAMES.UI_050 })
     }
 
     const goToSafetyDetail = (project: SafetyProjectItem) => {
@@ -264,11 +263,11 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
     }
 
     const goToInsuranceList = () => {
-      router.push({ name: ROUTE_NAMES.UI_048 })
+      router.push({ name: ROUTE_NAMES.SC_02_03 })
     }
 
     const goToInsuranceApplication = () => {
-      router.push({ name: ROUTE_NAMES.UI_049 })
+      router.push({ name: ROUTE_NAMES.SC_02_03 })
     }
 
     const goToLaborInsuranceReport = () => {
@@ -276,7 +275,7 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
     }
 
     const goToAffairsApplication = (project: AffairsProjectItem) => {
-      router.push({ name: ROUTE_NAMES.UI_049 })
+      router.push({ name: ROUTE_NAMES.SC_02_03 })
     }
 
     const goToAffairsDetail = (project: AffairsProjectItem) => {
@@ -337,6 +336,7 @@ const createDashboardControllerStore = (deps: DashboardControllerDeps = {}) =>
       cmTableHeaders,
       isLoading,
       errorMessage,
+      currentPerspectiveRole,
 
       load,
       goToNewProject,

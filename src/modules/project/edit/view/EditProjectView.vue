@@ -329,7 +329,7 @@ onMounted(async () => {
           </v-card>
 
           <SimpleRAFileUpload
-            v-if="step3Controller.raModeData?.raMode === 'SIMPLE_RA'"
+            v-if="step3Controller.raModeData?.raMode === 'CUSTOMER_FILE'"
             :uploaded-file="step3Controller.raModeData.uploadedFile || null"
             :readonly="isCPIC"
             @file-select="step3Controller.handleFileSelect"

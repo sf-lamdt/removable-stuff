@@ -18,7 +18,7 @@ export interface VersionDetail {
   status: 'DRAFT' | 'AWAITING_SUBMISSION' | 'APPROVED' | 'REJECTED' | 'COMPLETED'
 
   // RA Info
-  raMode: 'FULL_RA' | 'SIMPLE_RA'
+  raMode: 'FULL_RA' | 'CUSTOMER_FILE'
   raMeetingStatus: 'NOT_CONDUCTED' | 'CONDUCTED'
 
   // Schedule

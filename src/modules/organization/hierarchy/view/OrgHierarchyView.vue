@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * UI-033: Org Hierarchy Approval Route View
- * Main view component (v6.1 - 3-level hierarchy selector)
+ * Main view component (v6.6 - Single department search)
  */
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -9,24 +9,10 @@ import { useOrgHierarchyController } from '../controller/controller'
 
 const hierarchyController = useOrgHierarchyController()
 
-const {
-  hierarchy,
-  isLoading,
-  selectedDivision,
-  selectedDepartmentId,
-  selectedSectionId,
-  divisionItems,
-  departmentItems,
-  sectionItems
-} = storeToRefs(hierarchyController)
+const { hierarchy, isLoading, selectedSectionId, departmentSearchItems } =
+  storeToRefs(hierarchyController)
 
-const {
-  initialize,
-  handleDivisionChange,
-  handleDepartmentIdChange,
-  handleSectionChange,
-  handleBack
-} = hierarchyController
+const { initialize, handleSectionChange, handleBack } = hierarchyController
 
 onMounted(() => {
   void initialize()
@@ -50,7 +36,7 @@ onMounted(() => {
     </div>
 
     <div v-else>
-      <!-- Section 1: 3-Level Organization Selector (v6.1) -->
+      <!-- Section 1: Department Search (v6.6 - Single autocomplete) -->
       <v-card elevation="2" class="mb-4">
         <v-card-title class="bg-primary text-white">
           <v-icon start>mdi-office-building</v-icon>
@@ -58,52 +44,20 @@ onMounted(() => {
         </v-card-title>
         <v-card-text class="pa-4">
           <div class="d-flex flex-column gap-4">
-            <!-- Level 1: 本部 -->
-            <v-select
-              v-model="selectedDivision"
-              :items="divisionItems"
-              label="本部"
-              variant="outlined"
-              density="comfortable"
-              clearable
-              @update:model-value="handleDivisionChange"
-            >
-              <template #prepend-inner>
-                <v-icon>mdi-domain</v-icon>
-              </template>
-            </v-select>
-
-            <!-- Level 2: 部 -->
-            <v-select
-              v-model="selectedDepartmentId"
-              :items="departmentItems"
-              label="部"
-              variant="outlined"
-              density="comfortable"
-              :disabled="!selectedDivision"
-              clearable
-              @update:model-value="handleDepartmentIdChange"
-            >
-              <template #prepend-inner>
-                <v-icon>mdi-office-building</v-icon>
-              </template>
-            </v-select>
-
-            <!-- Level 3: 課（室） -->
-            <v-select
+            <!-- v6.6: Single autocomplete search box -->
+            <v-autocomplete
               v-model="selectedSectionId"
-              :items="sectionItems"
-              label="課（室）"
+              :items="departmentSearchItems"
+              label="部署検索"
               variant="outlined"
               density="comfortable"
-              :disabled="!selectedDepartmentId"
               clearable
               @update:model-value="handleSectionChange"
             >
               <template #prepend-inner>
-                <v-icon>mdi-folder</v-icon>
+                <v-icon>mdi-magnify</v-icon>
               </template>
-            </v-select>
+            </v-autocomplete>
           </div>
         </v-card-text>
       </v-card>
@@ -119,10 +73,10 @@ onMounted(() => {
           <v-card-text class="pa-6">
             <!-- Hierarchy Tree -->
             <div class="hierarchy-tree">
-              <!-- Level 4: 本部長 -->
+              <!-- Level 4: 代理承認者 (本部レベル) -->
               <div v-if="hierarchy.honbucho.length > 0" class="hierarchy-level mb-3">
                 <div class="text-body-1 font-weight-bold mb-2">
-                  本部長:
+                  代理承認者:
                   <span
                     v-for="(member, index) in hierarchy.honbucho"
                     :key="member.name"
@@ -135,10 +89,10 @@ onMounted(() => {
 
               <div class="hierarchy-connector ml-4">└─</div>
 
-              <!-- Level 3: 部長 -->
+              <!-- Level 3: 代理承認者 (部レベル) -->
               <div v-if="hierarchy.bucho.length > 0" class="hierarchy-level mb-3 ml-8">
                 <div class="text-body-1 font-weight-bold mb-2">
-                  部長:
+                  代理承認者:
                   <span v-for="(member, index) in hierarchy.bucho" :key="member.name" class="ml-2">
                     {{ member.name }}<span v-if="index < hierarchy.bucho.length - 1">, </span>
                   </span>
@@ -147,10 +101,10 @@ onMounted(() => {
 
               <div class="hierarchy-connector ml-12">└─</div>
 
-              <!-- Level 2: 課長 -->
+              <!-- Level 2: 承認者 (課レベル) -->
               <div v-if="hierarchy.kacho.length > 0" class="hierarchy-level mb-3 ml-16">
                 <div class="text-body-1 font-weight-bold mb-2">
-                  課長:
+                  承認者:
                   <span v-for="(member, index) in hierarchy.kacho" :key="member.name" class="ml-2">
                     {{ member.name }}<span v-if="index < hierarchy.kacho.length - 1">, </span>
                   </span>
@@ -188,9 +142,9 @@ onMounted(() => {
             <v-table>
               <thead>
                 <tr>
-                  <th style="width: 33%">課長</th>
-                  <th style="width: 33%">部長</th>
-                  <th style="width: 34%">本部長</th>
+                  <th style="width: 33%">承認者</th>
+                  <th style="width: 33%">代理承認者</th>
+                  <th style="width: 34%">代理承認者</th>
                 </tr>
               </thead>
               <tbody>
@@ -227,7 +181,7 @@ onMounted(() => {
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>課長</strong> (main approver)</td>
+                  <td><strong>承認者</strong> (main approver)</td>
                   <td>
                     <v-chip color="success" size="small" class="mr-2">
                       <v-icon start size="small">mdi-check</v-icon>
@@ -236,7 +190,7 @@ onMounted(() => {
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>部長</strong> (deputy 1)</td>
+                  <td><strong>代理承認者</strong> (deputy 1)</td>
                   <td>
                     <v-chip color="default" size="small" variant="outlined" class="mr-2">
                       <v-icon start size="small">mdi-close</v-icon>
@@ -245,7 +199,7 @@ onMounted(() => {
                   </td>
                 </tr>
                 <tr>
-                  <td><strong>本部長</strong> (deputy 2)</td>
+                  <td><strong>代理承認者</strong> (deputy 2)</td>
                   <td>
                     <v-chip color="default" size="small" variant="outlined" class="mr-2">
                       <v-icon start size="small">mdi-close</v-icon>

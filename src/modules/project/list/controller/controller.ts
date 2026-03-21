@@ -2,11 +2,13 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
+import { useAbortController } from '@/common/composables/useAbortController'
+import { isCancelledError } from '@/common/errors/error.types'
 import type { ProjectItem, SearchFilters, TableHeader, StatusColor } from '../entities/entities'
 import type { SearchCondition } from '../entities/search.entities'
 import { createSearchCondition } from '../entities/search.entities'
-import type { ProjectListRepository } from '../repository/repository.interface'
-import createProjectListRepository from '../repository/repository'
+import type { ProjectListRepository } from '@/api/project/list/repository'
+import createProjectListRepository from '@/api/project/list/repository'
 import createProjectListUseCase from '../usecases/project-list.usecase'
 import {
   TABLE_HEADERS,
@@ -65,6 +67,7 @@ interface ProjectListController {
   handleUpdateSearchConditions: (conditions: SearchCondition[]) => void
   handleUpdateSearchMode: (mode: 'simple' | 'advanced') => void
   handleSaveCurrentConditions: () => void
+  abort: () => void
 }
 
 interface ProjectListControllerDeps {
@@ -74,13 +77,13 @@ interface ProjectListControllerDeps {
 const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) =>
   defineStore('projectListController', (): ProjectListController => {
     const router = useRouter()
+    const { getSignal, abort } = useAbortController()
     const projectListRepository = deps.projectListRepository ?? createProjectListRepository()
     const projectListUseCase = createProjectListUseCase(projectListRepository)
 
     // State
     const projects = ref<ProjectItem[]>([])
     const totalItems = ref(0)
-    const totalPages = ref(0)
     const searchFilters = ref<SearchFilters>({
       projectCode: '',
       projectName: '',
@@ -376,21 +379,23 @@ const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) 
       errorMessage.value = null
 
       try {
-        const response = await projectListUseCase.execute({
-          page: page.value,
-          limit: itemsPerPage.value,
-          filters: searchFilters.value,
-          searchMode: searchMode.value,
-          // Sorting is handled client-side for now; can be wired later.
-          sortBy: undefined,
-          sortOrder: undefined,
-          conditions: searchMode.value === 'advanced' ? searchConditions.value : undefined
-        })
+        const response = await projectListUseCase.execute(
+          {
+            page: page.value,
+            limit: itemsPerPage.value,
+            filters: searchFilters.value,
+            searchMode: searchMode.value,
+            sortBy: undefined,
+            sortOrder: undefined,
+            conditions: searchMode.value === 'advanced' ? searchConditions.value : undefined
+          },
+          getSignal()
+        )
 
         projects.value = response.items
         totalItems.value = response.pagination.totalItems
-        totalPages.value = response.pagination.totalPages
       } catch (e) {
+        if (isCancelledError(e)) return
         errorMessage.value = 'Unable to load projects'
         // eslint-disable-next-line no-console
         console.error('Project list load error', e)
@@ -862,7 +867,8 @@ const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) 
       getAvailableActions,
       handleUpdateSearchConditions,
       handleUpdateSearchMode,
-      handleSaveCurrentConditions
+      handleSaveCurrentConditions,
+      abort
     }
   })
 

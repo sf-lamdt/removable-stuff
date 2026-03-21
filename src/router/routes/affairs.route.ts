@@ -14,22 +14,8 @@ const PersonnelByDateExportView = () =>
 
 export const affairsRoutes: RouteRecordRaw[] = [
   {
-    path: 'affairs/insurance-list',
-    name: ROUTE_NAMES.UI_048,
-    component: PlaceholderView,
-    meta: {
-      requiresAuth: true,
-      title: '保険対象一覧',
-      allowedRoles: [ROLE_CODES.AFFAIRS],
-      breadcrumbs: [
-        { segment: 'affairs', title: '総務' },
-        { segment: 'insurance-list', title: '保険対象一覧' }
-      ]
-    }
-  },
-  {
     path: 'affairs/labor-insurance',
-    name: ROUTE_NAMES.UI_050,
+    name: ROUTE_NAMES.SC_02_03, // SC-02-03: GA Dashboard (Labor Insurance)
     component: LaborInsuranceDashboardView,
     meta: {
       requiresAuth: true,
@@ -42,34 +28,8 @@ export const affairsRoutes: RouteRecordRaw[] = [
     }
   },
   {
-    path: 'affairs/insurance-application',
-    name: ROUTE_NAMES.UI_049,
-    component: PlaceholderView,
-    meta: {
-      requiresAuth: true,
-      title: '保険申請',
-      allowedRoles: [ROLE_CODES.AFFAIRS],
-      breadcrumbs: [
-        { segment: 'affairs', title: '総務' },
-        { segment: 'insurance-application', title: '保険申請' }
-      ]
-    }
-  },
-  {
-    path: 'affairs/labor-insurance-report',
-    name: ROUTE_NAMES.UI_056,
-    component: PlaceholderView,
-    meta: {
-      requiresAuth: true,
-      title: '労働保険報告',
-      allowedRoles: [ROLE_CODES.AFFAIRS],
-      breadcrumbs: [
-        { segment: 'affairs', title: '総務' },
-        { segment: 'labor-insurance-report', title: '労働保険報告' }
-      ]
-    }
-  },
-  {
+    // UI-051 REMOVED (v6.3): Labor Insurance Search merged into UI-010 (Project List)
+    // Route kept for backwards compatibility but component is deprecated
     path: 'affairs/labor-insurance/list',
     name: ROUTE_NAMES.UI_051,
     component: LaborInsuranceSearchView,
@@ -81,17 +41,18 @@ export const affairsRoutes: RouteRecordRaw[] = [
         { segment: 'affairs', title: '総務' },
         { segment: 'labor-insurance', title: '労災保険' },
         { segment: 'list', title: '検索・一覧' }
-      ]
+      ],
+      deprecated: true
     }
   },
   {
     path: 'affairs/labor-insurance/batch',
-    name: ROUTE_NAMES.UI_053,
+    name: ROUTE_NAMES.SC_06_02, // SC-06-02: Labor Insurance Batch Reports
     component: LaborInsuranceBatchReportsView,
     meta: {
       requiresAuth: true,
       title: '一括報告',
-      allowedRoles: [ROLE_CODES.AFFAIRS],
+      allowedRoles: [ROLE_CODES.AFFAIRS, ROLE_CODES.ADMINISTRATOR],
       breadcrumbs: [
         { segment: 'affairs', title: '総務' },
         { segment: 'labor-insurance', title: '労災保険' },
@@ -102,12 +63,12 @@ export const affairsRoutes: RouteRecordRaw[] = [
 
   {
     path: 'affairs/labor-insurance/export',
-    name: ROUTE_NAMES.UI_054,
+    name: ROUTE_NAMES.SC_05_05, // SC-05-05: Personnel by Date Export
     component: PersonnelByDateExportView,
     meta: {
       requiresAuth: true,
       title: '人員一覧エクスポート',
-      allowedRoles: [ROLE_CODES.AFFAIRS],
+      allowedRoles: [ROLE_CODES.AFFAIRS, ROLE_CODES.ADMINISTRATOR],
       breadcrumbs: [
         { segment: 'affairs', title: '総務' },
         { segment: 'labor-insurance', title: '労災保険' },

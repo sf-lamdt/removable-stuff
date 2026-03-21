@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-DLG-001: Delete Confirmation (FR30)
+ * DL-03-03: Delete Confirmation (formerly UI-DLG-001)
  * For DRAFT/AWAITING projects only
  */
 import { computed } from 'vue'

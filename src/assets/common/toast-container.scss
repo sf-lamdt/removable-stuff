@@ -1,3 +1,5 @@
+@use '@/assets/common/breakpoints' as *;
+
 // AUTO-GENERATED from common/components/ToastContainer.vue - moved from <style scoped lang="scss">
 .toast-container {
   position: fixed;
@@ -6,15 +8,37 @@
   z-index: 9999;
   pointer-events: none;
 
+  // Mobile responsive
+  @include xs-down {
+    top: 60px;
+    right: 8px;
+    left: 8px;
+  }
+
+  @include sm-down {
+    top: 70px;
+    right: 12px;
+    left: 12px;
+  }
+
   :deep(.v-snackbar) {
     pointer-events: auto;
     position: relative !important;
     margin-bottom: 12px;
+
+    @include xs-down {
+      margin-bottom: 8px;
+    }
   }
 
   :deep(.v-snackbar__wrapper) {
     min-width: 320px;
     max-width: 480px;
+
+    @include xs-down {
+      min-width: auto;
+      max-width: 100%;
+    }
   }
 }
 
@@ -23,11 +47,19 @@
   align-items: flex-start;
   gap: 12px;
   width: 100%;
+
+  @include xs-down {
+    gap: 8px;
+  }
 }
 
 .toast-icon {
   flex-shrink: 0;
   margin-top: 2px;
+
+  @include xs-down {
+    margin-top: 0;
+  }
 }
 
 .toast-message {
@@ -40,16 +72,29 @@
   font-weight: 600;
   line-height: 1.4;
   margin-bottom: 4px;
+
+  @include xs-down {
+    font-size: 13px;
+  }
 }
 
 .toast-description {
   font-size: 13px;
   line-height: 1.4;
   opacity: 0.9;
+
+  @include xs-down {
+    font-size: 12px;
+  }
 }
 
 .toast-close {
   flex-shrink: 0;
   margin-top: -4px;
   margin-right: -8px;
+
+  @include xs-down {
+    margin-top: 0;
+    margin-right: 0;
+  }
 }

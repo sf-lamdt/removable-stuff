@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * UI-DLG-006: Delete Request Dialog
+ * DL-08-02: Delete Request (formerly UI-DLG-006)
  * Request deletion for APPROVED projects
  */
 import { ref, computed } from 'vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Project Basic Info Form Component
- * PAT-009: Form Entry Pattern
+ * P-08-01: Form Entry Pattern (formerly PAT-009)
  */
 import { computed, ref, watch } from 'vue'
 import type { ProjectBasicInfo } from '../../entities/entities'
@@ -20,7 +20,7 @@ interface Props {
   salesGroupOptions: string[]
   salesPersonOptions: string[]
   constructionManagerOptions: string[]
-  // Form Settings Options (v6.1 - from D.23)
+  // Form Settings Options (v6.1 - from D.21, renamed from D.23 in v3.2)
   emergencyContactFormOptions: string[]
   workerListTypeOptions: string[]
   workInstructionsTypeOptions: string[]
@@ -110,27 +110,13 @@ const contractAmountDisplay = computed({
 
 <template>
   <div class="project-basic-form">
-    <!-- Section 1.1: 基本工事情報 (MERGED v5.7: 人員割当 + 基本工事情報) -->
+    <!-- Section 1.1: 人員割当 (Personnel Assignment - v7.4 FR5) -->
+    <!-- Note: Auto-fill logged-in user, Sales moved to Section 1.3 -->
     <v-card elevation="2" class="pa-6 mb-4">
-      <h3 class="text-h6 font-weight-bold mb-4">基本工事情報</h3>
+      <h3 class="text-h6 font-weight-bold mb-4">人員割当</h3>
       <v-form>
         <v-row>
-          <!-- Personnel Assignment Fields -->
-          <v-col cols="12" md="6">
-            <v-autocomplete
-              :model-value="formData.salesGroup"
-              label="セールス *"
-              :items="salesGroupOptions"
-              variant="outlined"
-              density="compact"
-              :error="hasError('salesGroup')"
-              :error-messages="getError('salesGroup')"
-              prepend-inner-icon="mdi-account-multiple"
-              auto-select-first
-              :menu-props="{ maxHeight: 200 }"
-              @update:model-value="(v) => updateField('salesGroup', v)"
-            ></v-autocomplete>
-          </v-col>
+          <!-- 工事担当者 (CPIC) -->
           <v-col cols="12" md="6">
             <v-autocomplete
               :model-value="formData.constructionPersonInCharge"
@@ -166,6 +152,8 @@ const contractAmountDisplay = computed({
               @update:model-value="(v) => updateField('cpicPhone', v)"
             ></v-text-field>
           </v-col>
+
+          <!-- 工事責任者 (CM) -->
           <v-col cols="12" md="6">
             <v-autocomplete
               :model-value="formData.constructionManager"
@@ -201,8 +189,16 @@ const contractAmountDisplay = computed({
               @update:model-value="(v) => updateField('cmPhone', v)"
             ></v-text-field>
           </v-col>
+        </v-row>
+      </v-form>
+    </v-card>
 
-          <!-- Basic Project Info Fields -->
+    <!-- Section 1.2: 基本工事情報 (Basic Project Info - v7.4 FR5) -->
+    <!-- Separated from old 1.1 -->
+    <v-card elevation="2" class="pa-6 mb-4">
+      <h3 class="text-h6 font-weight-bold mb-4">基本工事情報</h3>
+      <v-form>
+        <v-row>
           <v-col cols="12" md="4">
             <v-text-field
               :model-value="formData.customerOrderNo"
@@ -263,14 +259,34 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.3: Client & Work Location Information (MERGED v5.6) -->
+    <!-- Section 1.3: 客先情報 (Client & Work Location - v7.4 FR5) -->
+    <!-- Sales moved here from old 1.1, Sales used only to filter client selection -->
     <v-card elevation="2" class="pa-6 mb-4">
-      <h3 class="text-h6 font-weight-bold mb-4">客先・作業場所情報</h3>
+      <h3 class="text-h6 font-weight-bold mb-4">客先情報</h3>
       <v-form>
-        <!-- Sub-Section: 客先情報 -->
+        <!-- Sub-Section: 客先情報 with Sales -->
         <v-card variant="outlined" class="pa-4 mb-4">
           <h4 class="text-subtitle-1 font-weight-bold mb-3">客先情報</h4>
           <v-row>
+            <!-- セールス (Sales - moved from old 1.1) -->
+            <v-col cols="12" md="6">
+              <v-autocomplete
+                :model-value="formData.salesGroup"
+                label="セールス *"
+                :items="salesGroupOptions"
+                variant="outlined"
+                density="compact"
+                :error="hasError('salesGroup')"
+                :error-messages="getError('salesGroup')"
+                prepend-inner-icon="mdi-account-multiple"
+                auto-select-first
+                :menu-props="{ maxHeight: 200 }"
+                hint="クライアント選択をフィルタリング"
+                persistent-hint
+                @update:model-value="(v) => updateField('salesGroup', v)"
+              ></v-autocomplete>
+            </v-col>
+            <!-- 会社名 -->
             <v-col cols="12" md="6">
               <v-autocomplete
                 :model-value="formData.clientName"
@@ -290,6 +306,7 @@ const contractAmountDisplay = computed({
                 </template>
               </v-autocomplete>
             </v-col>
+            <!-- 会社コード -->
             <v-col cols="12" md="6">
               <v-text-field
                 :model-value="formData.clientCode"
@@ -302,7 +319,7 @@ const contractAmountDisplay = computed({
                 @update:model-value="(v) => updateField('clientCode', v)"
               ></v-text-field>
             </v-col>
-
+            <!-- 作業管理部署名 -->
             <v-col cols="12" md="6">
               <v-text-field
                 :model-value="formData.clientDepartment"
@@ -317,6 +334,7 @@ const contractAmountDisplay = computed({
                 @update:model-value="(v) => updateField('clientDepartment', v)"
               ></v-text-field>
             </v-col>
+            <!-- 担当者名 -->
             <v-col cols="12" md="3">
               <v-text-field
                 :model-value="formData.contactName"
@@ -331,6 +349,7 @@ const contractAmountDisplay = computed({
                 @update:model-value="(v) => updateField('contactName', v)"
               ></v-text-field>
             </v-col>
+            <!-- TEL -->
             <v-col cols="12" md="3">
               <v-text-field
                 :model-value="formData.contactPhone"
@@ -455,7 +474,8 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.3: Contract Type (v5.7: Conditional logic for 注文会社) -->
+    <!-- Section 1.4: Contract Type (v7.4 FR5: +1 offset, was old 1.3) -->
+    <!-- Note: Conditional logic for 注文会社 - required only when 下請 selected -->
     <v-card elevation="2" class="pa-6 mb-4">
       <h3 class="text-h6 font-weight-bold mb-4">請負区分</h3>
       <v-form>
@@ -512,7 +532,7 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.5: Contract Amount -->
+    <!-- Section 1.5: Contract Amount (v7.4 FR5: +1 offset, was old 1.4) -->
     <v-card elevation="2" class="pa-6 mb-4">
       <h3 class="text-h6 font-weight-bold mb-4">工事請負金額</h3>
       <v-form>
@@ -535,7 +555,7 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.6: Construction Company -->
+    <!-- Section 1.6: Construction Company (v7.4 FR5: +1 offset, was old 1.5) -->
     <v-card elevation="2" class="pa-6 mb-4">
       <h3 class="text-h6 font-weight-bold mb-4">施工会社</h3>
       <v-form>
@@ -643,7 +663,8 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.6: Labor Insurance (v5.7: 労災作業内容 is required) -->
+    <!-- Section 1.7: Labor Insurance (v7.4 FR5: +1 offset, was old 1.6) -->
+    <!-- Note: 労働作業内容 is required per v5.7 -->
     <v-card elevation="2" class="pa-6 mb-4">
       <h3 class="text-h6 font-weight-bold mb-4">労災保険</h3>
       <v-form>
@@ -678,7 +699,8 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.7: Form Settings (v6.1 - 2×2 grid layout, options from D.23) -->
+    <!-- Section 1.8: Form Settings (v7.4 FR5: +1 offset, was old 1.7) -->
+    <!-- Note: 2×2 grid layout, options from D.21 Report Sheet Config -->
     <v-card elevation="2" class="pa-6 mb-4">
       <h3 class="text-h6 font-weight-bold mb-4">帳票設定</h3>
       <v-form>
@@ -746,7 +768,8 @@ const contractAmountDisplay = computed({
       </v-form>
     </v-card>
 
-    <!-- Section 1.8: Risk Management Flags (v5.7: Changed to radio 有/無, all required) -->
+    <!-- Section 1.9: Risk Management Flags (v7.4 FR5: +1 offset, was old 1.8) -->
+    <!-- Note: Changed to radio 有/無 per item, all 7 flags required per v5.7 -->
     <v-card elevation="2" class="pa-6 mb-4">
       <h3 class="text-h6 font-weight-bold mb-4">
         リスク管理フラグ

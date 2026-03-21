@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * UI-065: User Create/Edit Modal Dialog
- * PAT-009 (Form Entry), PAT-010 (Modal Dialog)
+ * SC-07-02: User Create/Edit Modal Dialog (formerly UI-065)
+ * P-08-01 (Form Entry), P-08-02 (Modal Dialog)
  */
 import { ref, computed, watch } from 'vue'
 import type {

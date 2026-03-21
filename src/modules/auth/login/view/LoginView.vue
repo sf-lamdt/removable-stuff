@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import { useLoginController } from '../controller/controller'
 
-const loginController = useLoginController()
+const { isLoading, errorMessage, loginWithRole } = useLoginController()
 
-const { roles } = storeToRefs(loginController)
-const { loginAsRole } = loginController
+const roles = [
+  { text: '工事担当者 (Construction Person in Charge)', samlResponse: 'mock:cpic',     color: 'primary' },
+  { text: '工事責任者 (Construction Manager)',          samlResponse: 'mock:cm',       color: 'primary' },
+  { text: '承認者 (Approver)',                          samlResponse: 'mock:approver', color: 'primary' },
+  { text: '工事安全 (Safety Officer)',                  samlResponse: 'mock:so',       color: 'primary' },
+  { text: '総務 (General Affairs)',                     samlResponse: 'mock:ga',       color: 'primary' },
+  { text: '管理者 (Administrator)',                     samlResponse: 'mock:admin',    color: 'secondary' }
+]
 </script>
 
 <template>
@@ -20,6 +25,16 @@ const { loginAsRole } = loginController
           <v-card-text>
             <p class="text-subtitle-1 text-center mb-6">ログインするロールを選択してください</p>
 
+            <v-alert
+              v-if="errorMessage"
+              type="error"
+              variant="tonal"
+              class="mb-4"
+              density="compact"
+            >
+              {{ errorMessage }}
+            </v-alert>
+
             <v-row dense>
               <v-col v-for="role in roles" :key="role.text" cols="12">
                 <v-btn
@@ -28,7 +43,9 @@ const { loginAsRole } = loginController
                   :color="role.color"
                   variant="elevated"
                   class="mb-3 text-none"
-                  @click="loginAsRole(role.route, role.text)"
+                  :loading="isLoading"
+                  :disabled="isLoading"
+                  @click="loginWithRole(role.samlResponse)"
                 >
                   {{ role.text }}
                 </v-btn>

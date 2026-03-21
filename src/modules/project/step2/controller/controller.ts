@@ -269,20 +269,30 @@ const createStep2ControllerStore = (deps: Step2ControllerDeps = {}) =>
       showCancelDialog.value = false
     }
 
-    const handleSaveDraft = async () => {
+    const saveDraft = async (): Promise<boolean> => {
       isSaving.value = true
 
       try {
-        // In real app, save to API
+        // In real app, save to API with status = DRAFT
         await new Promise((resolve) => setTimeout(resolve, 800))
 
         isDirty.value = false
         alert('一時保存しました')
+        return true
       } catch (error) {
         errors.value.general = '保存に失敗しました'
         alert('保存に失敗しました')
+        return false
       } finally {
         isSaving.value = false
+      }
+    }
+
+    const handleSaveDraft = async () => {
+      const ok = await saveDraft()
+      if (ok) {
+        // After saving draft from footer, navigate back to project list (UI-010)
+        router.push({ name: ROUTE_NAMES.UI_010 })
       }
     }
 
@@ -291,12 +301,13 @@ const createStep2ControllerStore = (deps: Step2ControllerDeps = {}) =>
 
       try {
         // In real app, save with status = AWAITING_SUBMISSION
+        // and send Email Template 6 (handover notification) to CM
         await new Promise((resolve) => setTimeout(resolve, 800))
 
         isDirty.value = false
         alert('工事責任者に引き継ぎました')
 
-        // Navigate back to project list
+        // Navigate back to project list (UI-010)
         router.push({ name: ROUTE_NAMES.UI_010 })
       } catch (error) {
         errors.value.general = '引き継ぎに失敗しました'
@@ -336,9 +347,11 @@ const createStep2ControllerStore = (deps: Step2ControllerDeps = {}) =>
     }
 
     const handleSaveDraftAndNavigate = async () => {
-      await handleSaveDraft()
-      // After saving, navigate back to Step 1
-      navigateToStep1()
+      const ok = await saveDraft()
+      if (ok) {
+        // After saving from dialog, navigate back to Step 1
+        navigateToStep1()
+      }
     }
 
     const handleDiscardAndNavigate = () => {

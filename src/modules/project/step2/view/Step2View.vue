@@ -184,7 +184,7 @@ onMounted(() => {
             </v-btn>
 
             <!-- Next (PIC - disabled with tooltip) -->
-            <!-- <v-tooltip v-else-if="isPIC" text="工事責任者のみ次のステップに進めます" location="top">
+            <v-tooltip v-else-if="isPIC" text="工事責任者のみ次のステップに進めます" location="top">
               <template #activator="{ props: tooltipProps }">
                 <div v-bind="tooltipProps" style="display: inline-block; cursor: not-allowed">
                   <v-btn color="black" variant="elevated" size="large" disabled class="text-none">
@@ -193,7 +193,7 @@ onMounted(() => {
                   </v-btn>
                 </div>
               </template>
-            </v-tooltip> -->
+            </v-tooltip>
           </div>
         </div>
 

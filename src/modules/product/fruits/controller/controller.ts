@@ -1,6 +1,6 @@
 /**
- * UI-004: CRUD Fruits
- * Controller (Pinia store)
+ * [DEMO SAMPLE] CRUD Fruits
+ * Controller (Pinia store) - Demo module for learning purposes
  */
 
 import { defineStore } from 'pinia'

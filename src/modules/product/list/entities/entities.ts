@@ -1,6 +1,6 @@
 /**
- * UI-001: Product Management
- * Entity definitions
+ * [DEMO SAMPLE] Product Management
+ * Entity definitions - Demo module for learning purposes
  */
 
 export interface Product {

@@ -37,22 +37,22 @@ const SAMPLE_ATTACHMENTS: AttachmentFile[] = [
 const APPROVAL_HISTORY_PENDING: ApprovalHistoryItem[] = [
   {
     level: 1,
-    position: '課長',
-    approverName: '田中課長',
+    position: '承認者',
+    approverName: '田中承認者',
     status: 'PENDING',
     comment: undefined
   },
   {
     level: 2,
-    position: '部長',
-    approverName: '鈴木部長',
+    position: '代理承認者',
+    approverName: '鈴木代理承認者',
     status: 'PENDING',
     comment: undefined
   },
   {
     level: 3,
-    position: '本部長',
-    approverName: '高橋本部長',
+    position: '代理承認者',
+    approverName: '高橋代理承認者',
     status: 'PENDING',
     comment: undefined
   }
@@ -62,24 +62,24 @@ const APPROVAL_HISTORY_PENDING: ApprovalHistoryItem[] = [
 const APPROVAL_HISTORY_APPROVED: ApprovalHistoryItem[] = [
   {
     level: 1,
-    position: '課長',
-    approverName: '田中課長',
+    position: '承認者',
+    approverName: '田中承認者',
     status: 'APPROVED',
     approvedAt: new Date('2025-01-15T10:30:00'),
     comment: '承認します'
   },
   {
     level: 2,
-    position: '部長',
-    approverName: '鈴木部長',
+    position: '代理承認者',
+    approverName: '鈴木代理承認者',
     status: 'APPROVED',
     approvedAt: new Date('2025-01-15T14:20:00'),
     comment: '問題ありません'
   },
   {
     level: 3,
-    position: '本部長',
-    approverName: '高橋本部長',
+    position: '代理承認者',
+    approverName: '高橋代理承認者',
     status: 'APPROVED',
     approvedAt: new Date('2025-01-16T09:15:00'),
     comment: '承認'
@@ -301,10 +301,10 @@ export const MOCK_PROJECT_APPROVED_STANDARD_RA: ProjectDetail = {
   approvedAt: new Date('2025-05-15T14:30:00')
 }
 
-// Scenario B: Client RA (SIMPLE_RA) - 2 files output
+// Scenario B: Customer RA File (CUSTOMER_FILE) - 2 files output
 export const MOCK_PROJECT_APPROVED_CLIENT_RA: ProjectDetail = {
   projectCode: 'K2025-008',
-  projectName: '客先指定RA工事（簡易RA）',
+  projectName: '客先RA帳票工事（簡易RA）',
   customer: 'デンソー株式会社',
   location: '愛知県刈谷市',
   startDate: '2025-07-01',
@@ -314,7 +314,7 @@ export const MOCK_PROJECT_APPROVED_CLIENT_RA: ProjectDetail = {
   constructionManager: '佐藤次郎',
   status: 'APPROVED',
   version: 1,
-  raMode: 'SIMPLE_RA', // Client RA
+  raMode: 'CUSTOMER_FILE', // Client RA
   raMeetingStatus: 'CONDUCTED',
   totalPersonnelDays: 450,
   scheduleDaysCount: 150,
@@ -440,7 +440,7 @@ export const MOCK_PROJECT_DELETED: ProjectDetail = {
   constructionManager: '中村太一',
   status: 'DELETED',
   version: 1,
-  raMode: 'SIMPLE_RA',
+  raMode: 'CUSTOMER_FILE',
   raMeetingStatus: 'NOT_CONDUCTED',
   totalPersonnelDays: 200,
   scheduleDaysCount: 92,

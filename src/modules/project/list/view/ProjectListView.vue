@@ -1,15 +1,21 @@
 <script setup lang="ts">
+/**
+ * SC-03-01: Project Search & List (formerly UI-010)
+ * Uses P-06-01: Labor Insurance Search Pattern (merged from UI-051)
+ */
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
 import { useProjectListController } from '../controller/controller'
+import { useStoreCleanup } from '@/common/composables/useStoreCleanup'
 import ProjectListContent from './components/ProjectListContent.vue'
 import ProjectOverviewDialog from './components/ProjectOverviewDialog.vue'
 import type { ProjectItem } from '../entities/entities'
 
 const router = useRouter()
 const projectListController = useProjectListController()
+useStoreCleanup(projectListController)
 
 const {
   searchFilters,

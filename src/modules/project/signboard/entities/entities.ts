@@ -15,7 +15,7 @@ export type SignboardTemplate = {
 // v6.1: New structure for Koji Kanban Template Management
 
 /**
- * D.22: Koji Kanban File
+ * D.20: Koji Kanban File (v3.2: renamed from D.22)
  * Single active file with upload history
  */
 export interface KojiKanbanFile {
@@ -29,7 +29,7 @@ export interface KojiKanbanFile {
 }
 
 /**
- * D.23: Report Sheet Config
+ * D.21: Report Sheet Config (v3.2: renamed from D.23)
  * Configurable sheet mappings for each report type
  */
 export type ReportType =

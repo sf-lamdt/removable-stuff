@@ -1,19 +1,13 @@
-export interface LoginPayload {
-  email: string
-  password: string
-}
+/**
+ * Module domain types - owned by this feature module
+ */
 
-export interface LoginResponse {
-  id: number
-  email: string
-  token: string
-  roles: string[]
-  phone: string
-  fullName: string
-}
+import type { User } from '@/common/entities/user.entities'
+import type { AuthToken } from '@/common/entities/auth.entities'
 
-export interface RoleOption {
-  text: string
-  route: string
-  color: string
+// ==================== Results ====================
+
+export interface LoginResult {
+  user: User
+  auth: AuthToken
 }

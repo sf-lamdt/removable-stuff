@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * INTEGRATION EXAMPLE: How to use UI-011 in Dashboard (UI-002)
+ * INTEGRATION EXAMPLE: How to use UI-011 in Dashboard (SC-02-01)
+ * UI-011 is now REMOVED - merged into SC-03-01 Project Search & List
  * This shows how to integrate CreateProjectView into the Dashboard
  */
 import { ref } from 'vue'
@@ -40,7 +41,7 @@ const handleCreateClick = () => {
     <v-row>
       <v-col cols="12">
         <v-alert type="info" variant="tonal">
-          このボタンをクリックすると、UI-011: Create New Project モーダルが開きます。
+          このボタンをクリックすると、UI-011 (REMOVED): Create New Project モーダルが開きます。
         </v-alert>
       </v-col>
     </v-row>
@@ -86,7 +87,7 @@ const handleCreateClick = () => {
       </v-col>
     </v-row>
 
-    <!-- UI-011: Create New Project Modal Component -->
+    <!-- UI-011 (REMOVED): Create New Project Modal Component -->
     <!-- This component contains both CreateProjectModal and ProjectSelectionDialog -->
     <CreateProjectView ref="createProjectRef" />
   </v-container>

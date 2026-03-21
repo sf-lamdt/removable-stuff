@@ -65,21 +65,21 @@ export const SUBMIT_INDICATORS = [
 export const MOCK_APPROVAL_ROUTE: ApprovalStep[] = [
   {
     level: 1,
-    position: '課長',
+    position: '承認者',
     approverName: '佐藤次郎',
     approverId: 'user001',
     status: 'PENDING'
   },
   {
     level: 2,
-    position: '部長',
+    position: '代理承認者',
     approverName: '鈴木太郎',
     approverId: 'user002',
     status: 'PENDING'
   },
   {
     level: 3,
-    position: '本部長',
+    position: '代理承認者',
     approverName: '田中一郎',
     approverId: 'user003',
     status: 'PENDING'

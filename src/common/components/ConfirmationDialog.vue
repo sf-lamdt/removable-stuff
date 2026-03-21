@@ -1,9 +1,10 @@
-/** * UI-DLG-002: Action Confirmation Dialog * Reusable confirmation modal for various actions * *
+/** * DL-08-01: Action Confirmation Dialog (formerly UI-DLG-002) * Reusable confirmation modal for various actions * *
 Variant A - Generic Confirmation: Standard OK/Cancel dialog * Variant B - Navigation with Unsaved
 Changes: 3-button dialog (キャンセル, 一時保存, 破棄して戻る) */
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useAppDisplay } from '../composables/useDisplay'
 
 type DialogVariant = 'generic' | 'unsaved-changes'
 
@@ -42,6 +43,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<Emits>()
 
+// Responsive display
+const { mobile, xs, sm } = useAppDisplay()
+
 const isOpen = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -60,6 +64,15 @@ const buttonColor = computed(() => {
   if (props.dangerous) return 'error'
   return props.okColor
 })
+
+// Responsive dialog width
+const dialogMaxWidth = computed(() => {
+  if (xs.value) return '100%'
+  if (sm.value) return '90%'
+  return '500px'
+})
+
+const isFullscreen = computed(() => mobile.value || xs.value)
 
 // Variant A handlers
 const handleConfirm = () => {
@@ -90,7 +103,12 @@ const handleCancelUnsaved = () => {
 </script>
 
 <template>
-  <v-dialog v-model="isOpen" max-width="500px" persistent>
+  <v-dialog
+    v-model="isOpen"
+    :max-width="dialogMaxWidth"
+    :fullscreen="isFullscreen"
+    persistent
+  >
     <v-card>
       <!-- Header -->
       <v-card-title class="text-h6 pa-4 d-flex justify-space-between align-center">

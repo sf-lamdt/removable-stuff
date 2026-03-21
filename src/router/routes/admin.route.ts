@@ -14,11 +14,12 @@ const SystemSettingsView = () =>
   import('@/modules/adminsystem/systemsettings/view/SystemSettingsView.vue')
 const AdminDashboardView = () =>
   import('@/modules/adminsystem/admindashboard/view/AdminDashboardView.vue')
+const MasterSyncView = () => import('@/modules/adminsystem/master-sync/view/MasterSyncView.vue')
 
 export const adminRoutes: RouteRecordRaw[] = [
   {
     path: 'admin',
-    name: ROUTE_NAMES.UI_060,
+    name: ROUTE_NAMES.SC_07_01, // SC-07-01: Admin Dashboard
     component: AdminDashboardView,
     meta: {
       requiresAuth: true,
@@ -38,7 +39,7 @@ export const adminRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'admin/ra-templates',
-    name: ROUTE_NAMES.UI_045,
+    name: ROUTE_NAMES.UI_045, // REMOVED: No FR exists
     component: RATemplateView,
     meta: {
       requiresAuth: true,
@@ -52,7 +53,7 @@ export const adminRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'admin/template-upload/:templateId?',
-    name: ROUTE_NAMES.UI_046,
+    name: ROUTE_NAMES.UI_046, // REMOVED: No FR exists
     component: TemplateUploadView,
     meta: {
       requiresAuth: true,
@@ -66,7 +67,7 @@ export const adminRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'admin/users',
-    name: ROUTE_NAMES.UI_056,
+    name: ROUTE_NAMES.SC_07_02, // SC-07-02: User Create/Edit
     component: UserManagerView,
     meta: {
       requiresAuth: true,
@@ -80,7 +81,7 @@ export const adminRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'admin/settings',
-    name: ROUTE_NAMES.UI_062,
+    name: ROUTE_NAMES.UI_062, // MERGED: Into Admin Dashboard
     component: SystemSettingsView,
     meta: {
       requiresAuth: true,
@@ -93,22 +94,22 @@ export const adminRoutes: RouteRecordRaw[] = [
     }
   },
   {
-    path: 'admin/system-report',
-    name: ROUTE_NAMES.UI_066,
-    component: PlaceholderView,
+    path: 'admin/master-sync',
+    name: ROUTE_NAMES.SC_07_03, // SC-07-03: External Master Data Sync
+    component: MasterSyncView,
     meta: {
       requiresAuth: true,
-      title: 'システムレポート',
+      title: '外部マスターデータ同期',
       allowedRoles: [ROLE_CODES.ADMINISTRATOR],
       breadcrumbs: [
         { segment: 'admin', title: '管理者' },
-        { segment: 'system-report', title: 'システムレポート' }
+        { segment: 'master-sync', title: 'マスタ同期' }
       ]
     }
   },
   {
     path: 'admin/excel-import',
-    name: ROUTE_NAMES.UI_071,
+    name: ROUTE_NAMES.UI_071, // MERGED: Into Admin Dashboard
     component: ExcelImportView,
     meta: {
       requiresAuth: true,
@@ -127,7 +128,7 @@ export const adminRoutes: RouteRecordRaw[] = [
   },
   {
     path: 'admin/excel-export',
-    name: ROUTE_NAMES.UI_070,
+    name: ROUTE_NAMES.UI_070, // MERGED: Into Admin Dashboard
     component: ExcelExportView,
     meta: {
       requiresAuth: true,

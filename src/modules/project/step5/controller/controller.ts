@@ -18,7 +18,8 @@ import {
   MOCK_WORK_PROCESSES,
   generateId,
   calculateRiskScore,
-  calculateRiskRank
+  calculateRiskRank,
+  calculateResidualProbability
 } from '../consts/step5.constants'
 import { getVisitedSteps, markStepAsVisited } from '../../helpers/visited-steps'
 
@@ -54,6 +55,8 @@ interface Step5Controller {
   confirmHazardSelection: (item: MasterDataItem) => void
   confirmMitigationSelection: (item: MasterDataItem) => void
   updateHazardRow: (processId: string, rowId: string, field: string, value: any) => void
+  copyHazardRow: (processId: string, targetRowId: string, sourceRowId: string) => void
+  copyMitigationRow: (processId: string, targetRowId: string, sourceRowId: string) => void
   validate: () => boolean
   handleSaveDraft: () => Promise<void>
   handleBack: () => void
@@ -213,24 +216,6 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
       showHazardSelectionDialog.value = true
     }
 
-    const openMitigationSelection = (processId: string, rowId: string) => {
-      selectedProcessId.value = processId
-      selectedRowId.value = rowId
-
-      // Get current value if row exists
-      const process = hazardData.value.workProcesses.find((p) => p.id === processId)
-      if (process) {
-        const row = process.hazardRows.find((r) => r.id === rowId)
-        if (row && row.mitigation.description) {
-          currentSelectionValue.value = row.mitigation.description
-        } else {
-          currentSelectionValue.value = ''
-        }
-      }
-
-      showMitigationSelectionDialog.value = true
-    }
-
     const confirmHazardSelection = (item: MasterDataItem) => {
       if (!selectedProcessId.value || !selectedRowId.value) return
 
@@ -260,8 +245,9 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
           },
           riskAfter: {
             severityAfter: 0,
-            estimate: 0,
+            estimate: item.probability, // Auto-copy from 可能性 (Before)
             measureFeasibility: 0,
+            probabilityAfter: 0,
             scoreAfter: 0,
             rankAfter: ''
           },
@@ -290,6 +276,24 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
       selectedRowId.value = null
       currentSelectionValue.value = ''
       isDirty.value = true
+    }
+
+    const openMitigationSelection = (processId: string, rowId: string) => {
+      selectedProcessId.value = processId
+      selectedRowId.value = rowId
+
+      // Get current value if row exists
+      const process = hazardData.value.workProcesses.find((p) => p.id === processId)
+      if (process) {
+        const row = process.hazardRows.find((r) => r.id === rowId)
+        if (row && row.mitigation.description) {
+          currentSelectionValue.value = row.mitigation.description
+        } else {
+          currentSelectionValue.value = ''
+        }
+      }
+
+      showMitigationSelectionDialog.value = true
     }
 
     const confirmMitigationSelection = (item: MasterDataItem) => {
@@ -323,8 +327,9 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
             severityAfter: item.severityAfter,
             estimate: item.estimate,
             measureFeasibility: item.measureFeasibility,
-            scoreAfter: item.severityAfter * item.measureFeasibility,
-            rankAfter: calculateRiskRank(item.severityAfter * item.measureFeasibility)
+            probabilityAfter: calculateResidualProbability(item.estimate, item.measureFeasibility),
+            scoreAfter: item.severityAfter + calculateResidualProbability(item.estimate, item.measureFeasibility),
+            rankAfter: calculateRiskRank(item.severityAfter + calculateResidualProbability(item.estimate, item.measureFeasibility))
           },
           createdAt: new Date()
         }
@@ -335,8 +340,9 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
           severityAfter: item.severityAfter,
           estimate: item.estimate,
           measureFeasibility: item.measureFeasibility,
-          scoreAfter: item.severityAfter * item.measureFeasibility,
-          rankAfter: calculateRiskRank(item.severityAfter * item.measureFeasibility)
+          probabilityAfter: calculateResidualProbability(item.estimate, item.measureFeasibility),
+          scoreAfter: item.severityAfter + calculateResidualProbability(item.estimate, item.measureFeasibility),
+          rankAfter: calculateRiskRank(item.severityAfter + calculateResidualProbability(item.estimate, item.measureFeasibility))
         }
         row.updatedAt = new Date()
       }
@@ -365,7 +371,88 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
         ;(row as any)[field] = value
       }
 
+      // Auto-recalculate scores based on changed field (per DD v3.0)
+      // リスク評価 (Before): score = severity + probability
+      if (field === 'riskBefore.severity' || field === 'riskBefore.probability') {
+        row.riskBefore.score = calculateRiskScore(row.riskBefore.severity, row.riskBefore.probability)
+        row.riskBefore.rank = calculateRiskRank(row.riskBefore.score)
+        // Also auto-update estimate in riskAfter
+        row.riskAfter.estimate = row.riskBefore.probability
+      }
+
+      // リスク再評価 (After): score = severityAfter + probabilityAfter
+      // probabilityAfter = MAX(1, estimate + measureFeasibility)
+      if (field === 'riskAfter.severityAfter' || field === 'riskAfter.measureFeasibility') {
+        row.riskAfter.probabilityAfter = calculateResidualProbability(
+          row.riskAfter.estimate,
+          row.riskAfter.measureFeasibility
+        )
+        row.riskAfter.scoreAfter = row.riskAfter.severityAfter + row.riskAfter.probabilityAfter
+        row.riskAfter.rankAfter = calculateRiskRank(row.riskAfter.scoreAfter)
+      }
+
       row.updatedAt = new Date()
+      isDirty.value = true
+    }
+
+    // Copy hazard data from source row to target row
+    const copyHazardRow = (processId: string, targetRowId: string, sourceRowId: string) => {
+      const process = hazardData.value.workProcesses.find((p) => p.id === processId)
+      if (!process) return
+
+      const sourceRow = process.hazardRows.find((r) => r.id === sourceRowId)
+      const targetRow = process.hazardRows.find((r) => r.id === targetRowId)
+      if (!sourceRow || !targetRow) return
+
+      // Copy hazard source fields
+      targetRow.hazardSource = {
+        ...sourceRow.hazardSource
+      }
+
+      // Copy risk before fields
+      targetRow.riskBefore = {
+        ...sourceRow.riskBefore
+      }
+
+      // Auto-calculate score and rank
+      targetRow.riskBefore.score = calculateRiskScore(
+        targetRow.riskBefore.severity,
+        targetRow.riskBefore.probability
+      )
+      targetRow.riskBefore.rank = calculateRiskRank(targetRow.riskBefore.score)
+
+      targetRow.updatedAt = new Date()
+      isDirty.value = true
+    }
+
+    // Copy mitigation data from source row to target row
+    const copyMitigationRow = (processId: string, targetRowId: string, sourceRowId: string) => {
+      const process = hazardData.value.workProcesses.find((p) => p.id === processId)
+      if (!process) return
+
+      const sourceRow = process.hazardRows.find((r) => r.id === sourceRowId)
+      const targetRow = process.hazardRows.find((r) => r.id === targetRowId)
+      if (!sourceRow || !targetRow) return
+
+      // Copy mitigation description
+      targetRow.mitigation = {
+        ...sourceRow.mitigation
+      }
+
+      // Copy risk after fields
+      targetRow.riskAfter = {
+        ...sourceRow.riskAfter
+      }
+
+      // Auto-calculate probability after and rank after
+      targetRow.riskAfter.probabilityAfter = calculateResidualProbability(
+        targetRow.riskAfter.estimate,
+        targetRow.riskAfter.measureFeasibility
+      )
+      targetRow.riskAfter.scoreAfter = targetRow.riskAfter.severityAfter + targetRow.riskAfter.probabilityAfter
+      targetRow.riskAfter.rankAfter = calculateRiskRank(targetRow.riskAfter.scoreAfter)
+
+      targetRow.updatedAt = new Date()
       isDirty.value = true
     }
 
@@ -385,7 +472,8 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
         }
 
         for (const row of process.hazardRows) {
-          // Validate complete hazard row
+          // Validate complete hazard row (per DD v3.0)
+          // 低減値は負の値 (-20, -10, -5, -3) なので、measureFeasibility < 0 でチェック
           if (
             row.hazardSource.majorCategory &&
             row.hazardSource.mediumCategory &&
@@ -395,7 +483,7 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
             row.riskBefore.probability > 0 &&
             row.mitigation.description &&
             row.riskAfter.severityAfter > 0 &&
-            row.riskAfter.measureFeasibility > 0
+            row.riskAfter.measureFeasibility < 0 // 低減値は負の値
           ) {
             // Validate that scoreAfter <= scoreBefore (risk must be reduced)
             if (row.riskAfter.scoreAfter > row.riskBefore.score) {
@@ -541,6 +629,8 @@ const createStep5ControllerStore = (deps: Step5ControllerDeps = {}) =>
       confirmHazardSelection,
       confirmMitigationSelection,
       updateHazardRow,
+      copyHazardRow,
+      copyMitigationRow,
       validate,
       handleSaveDraft,
       handleBack,

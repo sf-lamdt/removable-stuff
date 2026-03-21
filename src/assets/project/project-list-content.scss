@@ -1,5 +1,6 @@
 // AUTO-GENERATED from modules/project/list/view/components/ProjectListContent.vue - moved from <style scoped lang="scss">
 @use '@/assets/project/project-list.scss' as *;
+@use '@/assets/common/breakpoints' as *;
 
 .highlight-button {
   animation: highlight-pulse 2s ease-in-out infinite;
@@ -72,4 +73,159 @@
 
 :deep(.v-data-table-header__content span) {
   font-weight: bold;
+}
+
+// Project list container responsive styles
+.project-list-container {
+  // Search field base styles
+  .search-field {
+    min-width: 150px;
+    max-width: 220px;
+    flex: 1 1 auto;
+  }
+
+  .search-btn {
+    white-space: nowrap;
+  }
+
+  // Content wrapper centered with equal margins
+  .project-list-content {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 16px;
+
+    @include xs-down {
+      padding: 0 12px;
+    }
+
+    @include sm-down {
+      padding: 0 16px;
+    }
+
+    @include md-down {
+      padding: 0 20px;
+    }
+  }
+
+  @include xs-down {
+    // Header responsive
+    .d-flex.justify-space-between.align-center.mb-6 {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 12px;
+
+      h1.text-h4 {
+        font-size: 18px !important;
+        margin-bottom: 0 !important;
+      }
+    }
+
+    // Action buttons
+    .d-flex.gap-2 {
+      flex-wrap: wrap;
+      gap: 8px !important;
+    }
+
+    // Mini search filters - stack on mobile
+    .d-flex.align-center.gap-2.flex-wrap {
+      gap: 8px !important;
+
+      .v-text-field,
+      .v-select {
+        min-width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+      }
+
+      .v-btn.search-btn {
+        width: 100%;
+      }
+
+      .v-icon {
+        display: none;
+      }
+    }
+
+    // Open/Advanced search - stack columns
+    .v-card-text {
+      .v-row {
+        margin: 0 !important;
+      }
+
+      .v-col {
+        padding: 8px 4px !important;
+      }
+    }
+
+    // Search results header
+    .d-flex.justify-space-between.align-center.mb-4 {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 12px;
+    }
+
+    // Filter toolbar
+    .d-flex.align-center.mb-4.gap-4 {
+      flex-wrap: wrap;
+      gap: 8px !important;
+
+      .v-btn {
+        font-size: 12px;
+        padding: 4px 8px !important;
+      }
+    }
+
+    // Table actions buttons - stack on mobile
+    .d-flex.gap-2 {
+      flex-direction: column;
+      gap: 2px !important;
+
+      .v-btn {
+        padding: 2px 4px !important;
+        font-size: 11px;
+        min-width: auto !important;
+      }
+    }
+
+    // Pagination - stack on mobile
+    .d-flex.justify-space-between.align-center.pa-4 {
+      flex-direction: column;
+      gap: 12px;
+
+      .d-flex.align-center.gap-2 {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    // Selection mode bar
+    .d-flex.justify-space-between.align-center {
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+  }
+
+  @include sm-down {
+    .text-h4 {
+      font-size: 20px !important;
+    }
+
+    // Search filters - 2 columns on tablet
+    .d-flex.align-center.gap-2.flex-wrap {
+      .v-text-field,
+      .v-select {
+        min-width: calc(50% - 8px) !important;
+        flex: 1 1 auto !important;
+      }
+    }
+
+    .search-field {
+      min-width: 140px;
+    }
+  } 
+}
+.project-list-container {
+  margin: 0 auto;
 }

@@ -235,7 +235,7 @@ const createApprovalControllerStore = (deps: ApprovalControllerDeps = {}) =>
           contractAmount: 32_000_000,
           constructionManager: '工事七郎',
           version: 1,
-          raMode: 'SIMPLE_RA',
+          raMode: 'CUSTOMER_FILE',
           preconditionCount: 3,
           workProcessCount: 5,
           hazardRiskCount: 4,
@@ -312,19 +312,19 @@ const createApprovalControllerStore = (deps: ApprovalControllerDeps = {}) =>
         approvers.value = [
           {
             level: 1,
-            position: '課長',
+            position: '承認者',
             name: '承認太郎',
             status: 'PENDING'
           },
           {
             level: 1,
-            position: '部長',
+            position: '代理承認者',
             name: '承認次郎',
             status: 'PENDING'
           },
           {
             level: 1,
-            position: '本部長',
+            position: '代理承認者',
             name: '承認三郎',
             status: 'PENDING'
           }
