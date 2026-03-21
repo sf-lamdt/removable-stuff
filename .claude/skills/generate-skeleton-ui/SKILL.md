@@ -5,13 +5,20 @@ description: >
   Reads annotations (from /annotate-figma) on Figma nodes, filters by the target SDD ID,
   and generates a Vue file with every annotated UI element tagged with
   screen-definition-document-id and screen-component-id attributes.
-  Delegated SDD references (SDD-inside-SDD) become placeholder components.
-  Input: Figma URL and SDD screen code (e.g., SC-03-01).
+  For screens (SC-XX-YY): creates a new View file with placeholder components for delegated patterns.
+  For patterns/dialogs (P-XX-YY / DL-XX-YY): finds the existing placeholder component and implements it in-place.
+  Input: Figma URL and SDD screen code (e.g., SC-03-01, P-03-01, DL-03-03).
 ---
 
 # Generate Skeleton UI
 
-Read annotations from an **already-annotated** Figma screen and generate a skeleton Vue 3 + Vuetify component file where **every annotated** UI element carries two traceability attributes: `screen-definition-document-id` and `screen-component-id`. **Be fast** — fetch, parse, generate.
+Read annotations from an **already-annotated** Figma screen and generate a skeleton Vue 3 + Vuetify component file where **every annotated** UI element carries two traceability attributes: `screen-definition-document-id` and `screen-component-id`.
+
+**Two modes:**
+- **Screen mode** (`SC-XX-YY`) — creates a new View file; delegated SDDs become placeholder stubs
+- **Pattern/Dialog mode** (`P-XX-YY` / `DL-XX-YY`) — locates the existing placeholder component in `src/common/components/` and implements it in-place
+
+**Be fast** — fetch, parse, generate.
 
 ## Prerequisites
 
@@ -24,6 +31,24 @@ Read annotations from an **already-annotated** Figma screen and generate a skele
 The user provides:
 1. **Figma URL** — a Figma link to the annotated screen
 2. **SDD screen code** — e.g., `SC-03-01` (the primary SDD this screen implements)
+
+## SDD Type Detection
+
+Before starting the workflow, determine the **type** of the input SDD code:
+
+| Prefix | Type | Behavior |
+|--------|------|----------|
+| `SC-XX-YY` | **Screen** | Create a new View file (standard workflow — steps 1–9 below) |
+| `P-XX-YY` | **Pattern** (common component) | Find existing placeholder component and implement into it |
+| `DL-XX-YY` | **Dialog** (common component) | Find existing placeholder component and implement into it |
+
+### If Pattern or Dialog (`P-XX-YY` / `DL-XX-YY`):
+
+Skip the standard screen workflow. Instead, follow the **Pattern/Dialog Implementation Workflow** (see section below after step 9).
+
+### If Screen (`SC-XX-YY`):
+
+Proceed with the standard workflow (steps 1–9).
 
 ## Annotation Format Reference
 
@@ -160,7 +185,7 @@ interface PatternSpec {
   sddId: string          // SDD identifier (e.g., 'P-03-01')
   sddName: string        // Human-readable name from SDD
   componentName: string  // Vue component name — NO SDD ID prefix
-  fileName: string       // File name in components/ directory
+  fileName: string       // File name in src/common/components/ directory
   props: PatternProp[]   // Props derived from child SDD interface
   emits: PatternEmit[]   // Events emitted by this component
   elementMappings: Record<string, string>  // parent_id -> child_id from annotation
@@ -423,11 +448,11 @@ The `<script setup>` block MUST follow this exact section order. **Domain state 
 
 import { ref, computed } from 'vue'
 
-// Pattern components — names from PatternRegistry (no SDD ID prefix)
-import SearchPanel from './components/SearchPanel.vue'              // P-03-01 — 工事検索パターン
-import DataTablePagination from './components/DataTablePagination.vue'  // P-08-06 — データテーブル
-import ProjectOverviewModal from './components/ProjectOverviewModal.vue' // DL-03-01 — 工事概要モーダル
-import DeleteConfirmDialog from './components/DeleteConfirmDialog.vue'   // DL-03-03 — 削除確認
+// Pattern components — from common folder (shared across multiple screens)
+import SearchPanel from '@/common/components/SearchPanel.vue'              // P-03-01 — 工事検索パターン
+import DataTablePagination from '@/common/components/DataTablePagination.vue'  // P-08-06 — データテーブル
+import ProjectOverviewModal from '@/common/components/ProjectOverviewModal.vue' // DL-03-01 — 工事概要モーダル
+import DeleteConfirmDialog from '@/common/components/DeleteConfirmDialog.vue'   // DL-03-03 — 削除確認
 
 // ==================== Domain state (from store) ====================
 // TODO: Replace these placeholder refs with storeToRefs(useProjectListStore())
@@ -521,141 +546,59 @@ const getStatusColor = (_status: string): string => {
 </style>
 ```
 
-### 7. Generate the registries file
+### 7. Register the route
 
-Create a registries file at `view/{feature}_registries.ts` that contains the PatternRegistry for this screen:
+Add a route entry for the new screen so it is accessible in the application.
 
-```typescript
-/**
- * PatternRegistry for {screen_code} — {screen_name}
- * Generated from Figma annotations on {date}
- *
- * Maps delegated SDD IDs → Vue component metadata
- */
+#### 7a. Add ROUTE_NAMES entry (if missing)
 
-export interface PatternProp {
-  name: string           // Vue prop name (camelCase)
-  type: string           // TypeScript type
-  default?: string       // default value expression, or undefined if required
-}
-
-export interface PatternEmit {
-  name: string           // event name
-  payload?: string       // TypeScript type of payload, or undefined for void
-}
-
-export interface PatternSpec {
-  sddId: string          // SDD identifier (e.g., 'P-03-01')
-  sddName: string        // Human-readable name from SDD
-  componentName: string  // Vue component name — NO SDD ID prefix
-  fileName: string       // File name in components/ directory
-  props: PatternProp[]   // Props derived from child SDD interface
-  emits: PatternEmit[]   // Events emitted by this component
-  elementMappings: Record<string, string>  // parent_id -> child_id from annotation
-}
-
-export const PATTERN_REGISTRY: Record<string, PatternSpec> = {
-  // Populated per screen — example:
-  // 'P-03-01': { sddId: 'P-03-01', componentName: 'SearchPanel', ... }
-}
-```
-
-### 8. Generate placeholder component stubs
-
-For each entry in the **PatternRegistry**, generate a stub component file at `view/components/{componentName}.vue` using the registry's `fileName` field:
-
-```vue
-<template>
-  <!-- Pattern: {sddId} — {sddName} -->
-  <!-- Resolved via PatternRegistry['{sddId}'] -->
-  <!-- Element mappings from parent: {list of parent_id -> child_id} -->
-  <div>
-    <!-- TODO: Implement {sddId} elements -->
-    <!-- Each element below should have screen-definition-document-id="{sddId}" -->
-    <!-- and screen-component-id="{element_id}" matching its annotation -->
-    <!-- Elements expected: -->
-    <!-- {child_element_1}: {type} — {label} -->
-    <!-- {child_element_2}: {type} — {label} -->
-  </div>
-</template>
-
-<script setup lang="ts">
-/**
- * {componentName} — placeholder for {sddId}
- * Resolved from PatternRegistry['{sddId}']
- * Parent SDD: {Parent-SDD}
- *
- * TODO: Implement all elements from {sddId} spec
- */
-
-interface Props {
-  propName: PropType
-  // ...
-}
-
-defineProps<Props>()
-
-const emit = defineEmits<{
-  eventName: [payload: PayloadType]
-  // ...
-}>()
-</script>
-```
-
-**Component name rule:** Use `componentName` from the PatternRegistry directly. Examples:
-- `SearchPanel.vue` (not `P0301SearchPanel.vue`)
-- `DataTablePagination.vue` (not `P0806Pagination.vue`)
-- `ProjectOverviewModal.vue` (not `DL0301OverviewModal.vue`)
-- `DeleteConfirmDialog.vue` (not `DL0303DeleteConfirm.vue`)
-
-### 9. Generate the component_id mapping file
-
-Create a mapping file at `view/{feature}_cid_map.ts`:
+Check `src/common/const/routes.ts` for an existing `ROUTE_NAMES` entry matching the SDD screen code (e.g., `SC_03_01`). If it does not exist, add one following the existing pattern:
 
 ```typescript
-/**
- * Component ID mapping for {screen_code}
- * Generated from Figma annotations on {date}
- *
- * Every annotated UI element in the view has two attributes:
- *   screen-definition-document-id  — the SDD that defines this element
- *   screen-component-id            — the element's ID within that SDD
- *
- * All IDs come directly from Figma annotations. No fabricated IDs.
- */
-
-export const CID_MAP = {
-  // Zone A — Page Header
-  // Annotation: "SC-03-01 page_title"
-  page_title: { sdd: 'SC-03-01', element: 'page_title', type: 'Text', label: '工事一覧' },
-  // Annotation: "SC-03-01 btn_create"
-  btn_create: { sdd: 'SC-03-01', element: 'btn_create', type: 'Button', label: '＋ 新規作成' },
-
-  // Zone B — Search Panel (delegated to P-03-01 → SearchPanel)
-  // Child annotations: "P-03-01 project_code", "P-03-01 project_name", etc.
-  // These are inside the SearchPanel component
-
-  // Zone C — Result Header
-  // Annotation: "SC-03-01 result_count"
-  result_count: { sdd: 'SC-03-01', element: 'result_count', type: 'Text', label: '検索結果: XX件' },
-
-  // Zone D — Data Table
-  // Annotation: "SC-03-01 col_project_code"
-  col_project_code: { sdd: 'SC-03-01', element: 'col_project_code', type: 'Column', label: '工事コード' },
-  // Annotation: "SC-03-01 col_project_name"
-  col_project_name: { sdd: 'SC-03-01', element: 'col_project_name', type: 'Column', label: '工事名称' },
-  // Annotation: "SC-03-01 col_customer_name"
-  col_customer_name: { sdd: 'SC-03-01', element: 'col_customer_name', type: 'Column', label: '客先' },
-  // Annotation: "SC-03-01 col_status"
-  col_status: { sdd: 'SC-03-01', element: 'col_status', type: 'Badge', label: 'ステータス' },
-  // Annotation: "SC-03-01 col_actions"
-  col_actions: { sdd: 'SC-03-01', element: 'col_actions', type: 'ActionColumn', label: '操作' },
-} as const
-
-export type ComponentId = keyof typeof CID_MAP
+SC_XX_YY: 'sc-xx-yy', // {Screen Name from SDD}
 ```
 
-### 10. Present summary to the user
+#### 7b. Add route record
+
+Identify the correct route file under `src/router/routes/` based on the module (e.g., `project.route.ts` for project screens). If no route file exists for the module, create one at `src/router/routes/{module}.route.ts` and register it in `src/router/main.route.ts`.
+
+Add a route record following the existing pattern:
+
+```typescript
+{
+  path: '{path from SDD}',
+  name: ROUTE_NAMES.SC_XX_YY, // SC-XX-YY: {Screen Name}
+  component: () => import('@/modules/{module}/{feature}/{verb}/view/{Feature}View.vue'),
+  meta: {
+    requiresAuth: true,
+    title: '{screen title from SDD}',
+    breadcrumbs: [
+      { segment: '{module}', title: '{module display name}' },
+      { segment: '{feature}', title: '{screen title}' }
+    ]
+  }
+}
+```
+
+**Rules:**
+- The `path` should be derived from the SDD's URL/navigation specification. If not specified in the SDD, infer from the module/feature structure (e.g., `projects/list`, `safety/ra-meetings`)
+- Use lazy imports (`() => import(...)`) for the component
+- Always set `requiresAuth: true` unless the SDD explicitly states the screen is public
+- Breadcrumbs should reflect the navigation hierarchy from the SDD
+- If the route file is new, import and spread it into `mainRoutes` children in `src/router/main.route.ts`
+
+### 8. Update UI list tracker
+
+After generating the skeleton, check `ui-list.csv` (in the project root) to track which screens have been generated:
+
+1. **Read** `ui-list.csv`
+2. **Check** if the input SDD screen code (e.g., `SC-03-01`) already exists in the `SCREEN NAME` column
+3. **If NOT listed**, append a new row: `{screen_code},` (with empty STATUS)
+4. **If already listed**, do nothing — no duplicates
+
+Also check all **delegated pattern SDD IDs** discovered during generation (e.g., `P-03-01`, `DL-03-03`). For each one that is not already in `ui-list.csv`, append it as well.
+
+### 9. Present summary to the user
 
 ```
 ## Skeleton UI Generated: {screen_code} — {screen_name}
@@ -668,20 +611,22 @@ export type ComponentId = keyof typeof CID_MAP
 
 | # | File | Description |
 |---|------|-------------|
-| 1 | `src/modules/{path}/{Feature}View.vue` | Main skeleton view |
-| 2 | `src/modules/{path}/components/SearchPanel.vue` | Pattern: P-03-01 (search) |
-| 3 | `src/modules/{path}/components/DataTablePagination.vue` | Pattern: P-08-06 (pagination) |
-| 4 | `src/modules/{path}/{feature}_registries.ts` | PatternRegistry |
-| 5 | `src/modules/{path}/{feature}_cid_map.ts` | Component ID mapping |
+| 1 | `src/modules/{path}/{Feature}View.vue` | Main skeleton view (with inline component IDs) |
+| 2 | `src/common/components/{ComponentName}.vue` | Placeholder stub per delegated pattern |
 
-### Registries
+### Route
 
-**PatternRegistry:** {M} delegated patterns registered
+| File | Change |
+|------|--------|
+| `src/common/const/routes.ts` | Added `SC_XX_YY` route name (if new) |
+| `src/router/routes/{module}.route.ts` | Added route record for `SC-XX-YY` |
 
-| # | SDD ID | Component Name | File | Props | Emits |
-|---|--------|----------------|------|-------|-------|
-| 1 | P-03-01 | `SearchPanel` | `SearchPanel.vue` | defaultState, parentScreen | search, clear |
-| 2 | P-08-06 | `DataTablePagination` | `DataTablePagination.vue` | total, page, pageSize, pageSizeOptions | update:page, update:page-size |
+### Delegated Patterns
+
+| # | SDD ID | Component Name | Props | Emits |
+|---|--------|----------------|-------|-------|
+| 1 | P-03-01 | `SearchPanel` | defaultState, parentScreen | search, clear |
+| 2 | P-08-06 | `DataTablePagination` | total, page, pageSize, pageSizeOptions | update:page, update:page-size |
 
 ### Element Coverage
 
@@ -700,6 +645,178 @@ export type ComponentId = keyof typeof CID_MAP
 5. Add styles (`@use '@/assets/{module}/{feature}.scss'`)
 ```
 
+---
+
+## Pattern/Dialog Implementation Workflow (P-XX-YY / DL-XX-YY)
+
+When the input SDD code is a **pattern** (`P-XX-YY`) or **dialog** (`DL-XX-YY`), the component already exists as a placeholder stub in `src/common/components/`. This workflow **implements** the placeholder — replacing the stub template and script with a fully structured skeleton.
+
+### PD-1. Locate the existing placeholder component
+
+Search `src/common/components/` for a `.vue` file whose `<script setup>` header comment contains the input SDD ID (e.g., `P-03-01` or `DL-03-03`).
+
+- If found → this is the target file to implement into
+- If NOT found → check the **PatternRegistry** in this skill for the expected `fileName`. If still not found, create a new file at `src/common/components/{ComponentName}.vue`
+
+### PD-2. Fetch data — in parallel
+
+Run simultaneously:
+
+**a) Fetch all annotations from the Figma screen:**
+
+Use `get_annotations` MCP tool with the node ID extracted from the Figma URL.
+
+**b) Export the Figma screen as an image:**
+
+Use `export_node_as_image` MCP tool (`format: PNG`, `scale: 2`).
+
+**c) Fetch the SDD document:**
+
+Use `get_screen_text` mjdk MCP tool with the pattern/dialog SDD ID (e.g., `P-03-01`).
+
+**d) Scan the Figma design tree:**
+
+Use `scan_nodes_by_types` (`types: ["INSTANCE", "COMPONENT", "FRAME"]`) and `scan_text_nodes` on the screen node.
+
+### PD-3. Filter annotations — only this pattern/dialog
+
+From the annotations, keep **only** annotations whose first token matches the input SDD ID:
+- e.g., for `P-03-01`: keep `P-03-01 btn_search`, `P-03-01 project_code`, etc.
+- Discard `SC-XX-YY` annotations (those belong to the parent screen)
+- Discard `NO_ASSOCIATED_SDD_FOUND`
+
+### PD-4. Parse SDD into element specs
+
+Same as step 4 in the screen workflow — extract each UI element's specification (id, label, type, section, validation, behavior, states, format) from the SDD text.
+
+### PD-5. Generate the component implementation
+
+**Overwrite** the existing placeholder file with a fully structured skeleton component. The implementation follows the same conventions as screen generation but adapted for a reusable component:
+
+#### Template rules for patterns/dialogs
+
+- Every annotated element gets `screen-definition-document-id` and `screen-component-id` attributes (same two-attribute system as screens)
+- Use Vuetify components matching the SDD element types
+- Dialogs (`DL-XX-YY`) wrap content in `<v-dialog>` with `v-model` computed from props
+- Patterns (`P-XX-YY`) render as a self-contained section (e.g., `<v-card>` for search panels)
+- Match the visual layout from the Figma screenshot
+
+#### Script rules for patterns/dialogs
+
+The `<script setup>` block follows a simplified version of the screen format:
+
+```vue
+<script setup lang="ts">
+// ==================== {SDD-ID} — {SDD Name JP} / {SDD Name EN} ====================
+// Generated: {date} | Figma node: {node_id}
+// Parent screens: {list of parent SC-XX-YY screens that delegate to this component}
+// Purpose: {purpose from SDD}
+//
+// ==================== SDD Specification ====================
+//
+// Component: {SDD-ID} — {name}
+// Elements:
+//   #1 {element_id} ({type}), #2 {element_id} ({type}), ...
+//
+// ACT Reference:
+//   ACT-01: {description}
+//   ...
+//
+// ====================================================================================
+
+import { ref, computed } from 'vue'
+
+// ==================== Props & Emits ====================
+// Props and emits are preserved from the existing placeholder (they define the component's contract)
+
+const props = defineProps<{
+  // ... preserved from placeholder or derived from SDD
+}>()
+
+const emit = defineEmits<{
+  // ... preserved from placeholder or derived from SDD
+}>()
+
+// ==================== Internal state ====================
+// Component-local refs for managing internal UI state (NOT domain state).
+// Domain data comes via props from the parent screen.
+
+const internalVisible = computed({
+  get: () => props.visible ?? false,
+  set: (val: boolean) => { if (!val) emit('cancel') },
+})  // (for dialogs only)
+
+// ==================== Action handlers ====================
+// Format: screen-component-id | action description | ACT-XX reference
+
+const onSearch = () => { emit('search', { /* TODO: collect form values */ }) }  // → btn_search | emit search with filters | ACT-01
+const onCancel = () => { emit('cancel') }  // → btn_cancel | close dialog | ACT-03
+
+// ==================== UI Helpers ====================
+// Pure display logic local to this component.
+</script>
+```
+
+#### Key differences from screen generation
+
+| Aspect | Screen (`SC-XX-YY`) | Pattern/Dialog (`P-XX-YY` / `DL-XX-YY`) |
+|--------|---------------------|------------------------------------------|
+| File location | `src/modules/{module}/{feature}/{verb}/view/` | `src/common/components/` (in-place replacement) |
+| Domain state section | Yes — placeholder refs for `storeToRefs` | **No** — all data comes via props |
+| UI state section | Yes — modal visibility, selected items | **Minimal** — only component-internal state |
+| Props & Emits | None (it's a page) | **Preserved** from existing placeholder stub |
+| Route registration | Yes (step 7) | **No** — component is imported by parent screens |
+| `storeToRefs` TODO | Yes | **No** — props are the data source |
+
+### PD-6. Update UI list tracker
+
+Same as step 8 — check `ui-list.csv` and mark the pattern/dialog SDD ID if not already listed.
+
+### PD-7. Present summary
+
+```
+## Pattern/Dialog Implemented: {SDD-ID} — {SDD Name}
+
+**Date:** {today's date}
+**Figma node:** {node ID}
+**SDD:** {SDD-ID}
+**File:** `src/common/components/{ComponentName}.vue`
+
+### Implementation Details
+
+| # | Element | Type | screen-component-id |
+|---|---------|------|---------------------|
+| 1 | {label} | {type} | {element_id} |
+| ... | ... | ... | ... |
+
+### Props (preserved from placeholder)
+
+| Prop | Type | Default |
+|------|------|---------|
+| {name} | {type} | {default} |
+
+### Emits (preserved from placeholder)
+
+| Event | Payload |
+|-------|---------|
+| {name} | {type} |
+
+### Element Coverage
+
+| Category | Count |
+|----------|-------|
+| Annotated elements | X |
+| Total from SDD | Y |
+
+### Next Steps
+
+1. Wire parent screen(s) to pass correct props
+2. Connect to controller/store for domain actions
+3. Add validation rules from SDD
+```
+
+---
+
 ## Rules
 
 ### Annotation rules
@@ -708,8 +825,9 @@ export type ComponentId = keyof typeof CID_MAP
 - **Two attributes, always together.** When an element is annotated, it always gets BOTH `screen-definition-document-id` AND `screen-component-id`. Never one without the other.
 
 ### Component rules
+- **Always place components in `src/common/components/` (flat, no module subfolder).** Delegated pattern components (dialogs, search panels, pagination, modals) are true global components shared across multiple screens. For example, `DeleteConfirmDialog` is used by SC-02-01, SC-03-01, and SC-03-08; `ProjectOverviewModal` is used by SC-02-01 and SC-03-01. **Never** nest them in a subfolder (e.g., `components/project/Component.vue`) — always place directly in `src/common/components/Component.vue`.
 - **Use the PatternRegistry** to resolve delegated SDDs to Vue components. Component names are descriptive (derived from SDD purpose), **never** prefixed with the SDD ID.
-- **Delegated patterns become placeholders.** Do NOT try to fully implement child SDD components — generate a stub with TODO comments listing the expected elements.
+- **Delegated patterns become placeholders (in screen mode).** When generating a screen (`SC-XX-YY`), do NOT fully implement child SDD components — generate a stub with TODO comments listing the expected elements. To fully implement a pattern/dialog, run this skill again with the pattern/dialog SDD code as input (pattern/dialog mode).
 - **Follow project architecture.** Use `<script setup lang="ts">`, Vuetify components, the standard folder structure.
 - **Use the SDD as the source of truth** for element labels, types, and behavior — not the Figma visual appearance.
 - **Table columns** must each have their own annotation attributes in the column slot template.
@@ -721,7 +839,7 @@ export type ComponentId = keyof typeof CID_MAP
 - **Domain refs are placeholders for Pinia.** Generate them as `ref()` with a TODO comment showing the `storeToRefs(useXxxStore())` wiring pattern. When the store is implemented, the entire domain state section gets replaced by one destructure.
 - **UI state section** contains only view-local refs: modal/dialog visibility (`isXxxVisible`), selected items for dialog props (`selectedProjectId`, `deleteTarget*`). These are NEVER provided by the store.
 - **Handlers that touch only UI state** (opening/closing a modal, populating dialog props) are implemented inline with actual code. **Handlers that involve domain logic** (API calls, navigation, RBAC checks) use `/* TODO: controller */` and delegate to the store/controller.
-- **No business logic.** This skill generates UI skeleton only. No API calls, no real validation, no routing.
+- **No business logic.** This skill generates UI skeleton only. No API calls, no real validation. Route registration is handled in step 10.
 
 ### Comment rules
 - **Comment every import with its SDD identity.** Each component import MUST have a trailing comment with the SDD ID and name it implements. Example: `import SearchPanel from './components/SearchPanel.vue' // P-03-01 — 工事検索パターン`

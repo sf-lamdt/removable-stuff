@@ -47,7 +47,12 @@
       "Bash(mkdir -p /c/Users/pc/frontend/src/modules/project/basic-info/create/view/components)",
       "Bash(mkdir -p /c/Users/pc/frontend/src/modules/project/basic-info/create/consts)",
       "Bash(ls -d /c/Users/pc/frontend/src/api/project/*/)",
-      "Bash(xargs -I {} basename {})"
+      "Bash(xargs -I {} basename {})",
+      "mcp__mjdk__list_api_docs",
+      "Bash(find C:Userspcfrontendsrcmodulesprojectbasic-info -name *const* -o -name *constant*)",
+      "Bash(find C:Userspcfrontendsrcmodulesprojectwork-schedule -name *const* -o -name *constant*)",
+      "Bash(find C:/Users/pc/frontend/src/modules/project -type f -name *.ts)",
+      "Bash(find C:Userspcfrontend -path */node_modules -prune -o -type f -name *.md -print)"
     ]
   },
   "enableAllProjectMcpServers": true,

@@ -253,17 +253,31 @@ const onDeleteConfirm = (projectId: string) => {                       // → DL
 
 #### 4f. Add lifecycle hook
 
-Add `onMounted` to call the store's initialization method. Place it after the UI handlers section, before UI Helpers:
+Add `onMounted` to call the store's initialization method **and** all select/dropdown data fetches. Place it after the UI handlers section, before UI Helpers:
 
 ```typescript
 // ==================== Lifecycle ====================
 onMounted(() => {
   store.onInit()
+
+  // Initialize select/autocomplete data sources
+  store.fetchStatusOptions()           // → sel_status items
+  store.fetchDepartmentOptions()       // → sel_department items (autocomplete)
+  store.fetchCategoryOptions()         // → sel_category items
+
+  // NOTE: Conditional fetch — requires projectId which is not available at mount.
+  // Uncomment when the dependency is resolved (e.g., after route param / user selection).
+  // store.fetchSubCategoryOptions(projectId)  // → sel_sub_category items (depends on projectId)
 })
 ```
 
 **Lifecycle rules:**
 - `onMounted` calls `store.onInit()` which triggers the initial data fetch (ACT-01)
+- **All select/autocomplete/dropdown data MUST be fetched in `onMounted`.** Every `v-select`, `v-autocomplete`, `v-combobox`, or custom dropdown that gets its `:items` from the store must have its fetch call listed here
+- If a fetch has a **conditional dependency** that cannot be fulfilled at mount time (e.g., depends on a user selection, a route param not yet available, or another API response), then:
+  1. Add the fetch call as a **comment** (commented-out code)
+  2. Prefix with `// NOTE:` explaining what dependency is missing and when it will be available
+  3. This ensures the fetch is visible and won't be forgotten when the dependency becomes available
 - `useStoreCleanup(store)` handles cleanup on unmount (abort + dispose) — already added in Section 4c
 - Do NOT add `onBeforeUnmount` — `useStoreCleanup` handles this internally
 
@@ -289,7 +303,7 @@ import { TABLE_HEADERS, PAGE_SIZE_OPTIONS } from '../consts/project-list.constan
 
 And remove the inline definitions from the store. The store still returns them via the public API so the view gets them via `storeToRefs`.
 
-### 6. Verify the template bindings
+### 6. Verify the template bindings — and add missing event handlers
 
 After wiring, verify that every template binding still works:
 
@@ -303,9 +317,177 @@ After wiring, verify that every template binding still works:
 | `:visible="isOverviewModalVisible"` | View UI state (unchanged) |
 | `@close="onOverviewModalClose"` | View UI handler (unchanged) |
 
-**No template changes should be needed.** The template binds to the same variable names — only the source changes (from local refs to store refs via storeToRefs).
+**In most cases no template changes are needed** — the template binds to the same variable names and only the source changes (from local refs to store refs via storeToRefs).
 
-### 7. Present summary to the user
+#### 6a. Add new event bindings required by domain handlers
+
+**Exception:** When the controller store exposes a domain handler that requires a **new event binding** not present in the skeleton template, the template MUST be updated to add it.
+
+This typically happens when the controller introduces handlers for events that the skeleton could not anticipate, such as:
+- `@update:search` on `v-autocomplete` — for server-side search/filtering
+- `@update:model-value` — for cascading dropdown logic (e.g., selecting a category triggers sub-category fetch)
+- `@change` — for reactive field updates that trigger domain logic
+
+**Detection:** Compare the controller store's returned handler methods against the view's domain handler list (Section 2). For each store handler that has **no corresponding view handler and no template event binding**, a new event binding is needed.
+
+**How to wire:**
+
+1. **Add the view handler** in Section 2 (Domain handlers) following the same delegation pattern:
+   ```typescript
+   const onUpdateSearchCustomer = (query: string) => store.onUpdateSearchCustomer(query) // → sel_customer @update:search | fetch filtered customer options | ACT-XX
+   ```
+
+2. **Add the event binding** to the matching template element. Locate the component by its `screen-component-id` attribute and add the event:
+   ```html
+   <!-- Before -->
+   <v-autocomplete
+     screen-component-id="sel_customer"
+     :items="customerOptions"
+     v-model="selectedCustomer"
+   />
+
+   <!-- After -->
+   <v-autocomplete
+     screen-component-id="sel_customer"
+     :items="customerOptions"
+     v-model="selectedCustomer"
+     @update:search="onUpdateSearchCustomer"
+   />
+   ```
+
+3. **Include in the summary** under a new "Template Event Bindings Added" sub-section so the user sees exactly what was changed in the template.
+
+**Rules for new template bindings:**
+- Only add event bindings (`@event`) — never modify `:props`, `v-model`, or structural template elements
+- The event handler name in the template must match the view handler name exactly
+- The view handler follows the standard domain handler pattern: thin wrapper delegating to `store.method()`
+- Add the trailing comment with screen-component-id, action, and ACT reference
+
+### 7. Mandatory check: Select/dropdown data sources
+
+**This check is blocking** — the summary MUST NOT be presented until all select/dropdown data sources are verified.
+
+Scan the `<template>` for every `<v-select>`, `<v-autocomplete>`, `<v-combobox>`, or any custom select/dropdown component. For each one, verify:
+
+| Check | What to verify |
+|-------|---------------|
+| **`:items` bound** | The select has an `:items` binding to a ref (e.g., `:items="statusOptions"`) |
+| **Data source exists** | The ref used in `:items` exists — either in domain state (from `storeToRefs`) or in UI state (local `ref()`) |
+| **Data is initialized** | The data source is populated with actual data. Check: (a) if from store → the controller initializes it (hardcoded list, API fetch in `onInit`, or computed from other state); (b) if from view → the local ref has a non-empty default or is populated by a handler |
+| **Edit-mode display** | If the screen supports edit mode (route has `:id` or `:projectId` param), verify that `onInit` populates the options array with the pre-selected item when loading existing data. A cascade/search autocomplete starting empty is only acceptable if the screen is **new-mode-only**. In edit mode, the controller must either: (a) fetch the full options list, (b) construct a single-item entry from loaded detail data, or (c) reconstruct cascade chains so the pre-selected value has a matching display label |
+| **Item shape matches** | If the select uses `:item-title` / `:item-value` props, the items array contains objects with those keys |
+
+#### Classification
+
+| Status | Meaning |
+|--------|---------|
+| **PASS** | `:items` bound, data source exists, initialized with data (both new and edit mode), item shape matches |
+| **FAIL** | Missing binding, data source not found, empty/uninitialized, or shape mismatch |
+| **FAIL (edit-mode)** | Options array is empty after `onInit` in edit mode, but a pre-selected value exists — Vuetify shows raw ID instead of display label. The controller's `onInit` must seed the options array for the pre-selected item |
+| **TODO** | Data depends on an API/store that does not exist yet — add a `// TODO:` stub |
+
+#### Fix loop
+
+For each **FAIL** item:
+
+1. **Missing from store** — if the SDD defines this dropdown's data source and the store should provide it:
+   - Add the options ref to the controller store (e.g., `statusOptions = ref([])`)
+   - Add a fetch method to the controller store (e.g., `fetchStatusOptions()`)
+   - Add both to the store's `return` block
+   - Add the options ref to the view's `storeToRefs` destructure
+   - **Add the fetch call to `onMounted`** in the view
+   - Re-read both files and re-verify
+
+2. **Missing from view** — if the dropdown's options are static/UI-only:
+   - Add a local `ref()` with the options array in the view's UI state section
+   - Re-verify
+
+3. **Initialized but empty** — if the ref exists but starts as `ref([])` with no population logic:
+   - Check the SDD for where this data comes from (API call, hardcoded list, derived from other state)
+   - Add a fetch method to the controller store
+   - **Add the fetch call to `onMounted`** in the view
+   - Re-verify
+
+4. **Conditional dependency** — if the fetch requires data not available at mount time (e.g., depends on a user selection, another API response, or a step that hasn't been reached yet):
+   - Still add the fetch method to the controller store
+   - Still add the options ref to `storeToRefs`
+   - **Add the fetch call as a comment in `onMounted`** with a `// NOTE:` prefix explaining the dependency
+   - Example:
+     ```typescript
+     // NOTE: Conditional fetch — requires selectedDeptId which comes from user selection.
+     // Call store.fetchSubDeptOptions(selectedDeptId) when dept is selected.
+     // store.fetchSubDeptOptions(selectedDeptId)
+     ```
+
+5. **Edit-mode empty options** — if the screen supports edit mode and a `v-autocomplete`/`v-select` has a pre-selected value after `onInit` but its options array is empty:
+   - Check the controller's `onInit` edit-mode branch — it must populate the options array for the pre-selected item
+   - If missing, fix the controller: add a fetch call or construct a single-item entry from the loaded detail data inside `onInit`'s edit-mode branch (after `populateFromDetail` or equivalent)
+   - For cascade autocompletes, verify the controller reconstructs the full cascade chain in edit mode (e.g., salesId → customerOptions → factoryOptions)
+   - Re-read the controller and re-verify
+
+6. **Non-resolvable** — mark as **TODO** with a stub: `// TODO: {dropdown_id} — items source not yet available ({reason})`
+
+**Repeat until no FAIL items remain.**
+
+### 8. Mandatory check: Validation error/status connection
+
+**This check is blocking** — the summary MUST NOT be presented until all validation errors/statuses are connected.
+
+Scan the SDD and controller for any validation logic. For each validation rule found, verify that the error state is connected from the store to the view.
+
+#### 8a. Identify validation sources
+
+Check the controller store for:
+- Any `ref` whose name contains `error`, `errors`, `valid`, `validation`, `invalid` (e.g., `formErrors`, `validationErrors`, `isFormValid`, `fieldErrors`)
+- Any validation logic inside handlers that sets error state (e.g., `formErrors.value = { ... }`, `isValid.value = false`)
+- Any error refs returned from the store's public API
+
+Check the SDD for:
+- Validation rules in the ACT specs (required fields, format checks, business rules)
+- Error display requirements (inline field errors, toast messages, error banners)
+- Form submission validation (pre-submit checks)
+
+#### 8b. Verify each validation ref is connected
+
+For every validation/error ref found in the controller store's return block:
+
+| Check | What to verify |
+|-------|---------------|
+| **In storeToRefs** | The validation ref is included in the view's `storeToRefs` destructure |
+| **Template binding** | The view template uses the ref to display errors (e.g., `:error-messages="fieldErrors.name"`, `v-if="!isFormValid"`, `:error="hasError"`) |
+| **Reset on action** | Error state is cleared when the user retries (e.g., `formErrors` cleared on re-submit, field error cleared on input change) |
+
+#### 8c. Verify SDD validation requirements are met
+
+For every validation rule in the SDD:
+
+| Check | What to verify |
+|-------|---------------|
+| **Error ref exists** | A corresponding error ref exists in the store for this validation |
+| **Connected to view** | The error ref reaches the template via storeToRefs |
+| **Display element** | The template has a visual element that shows the error (`:error-messages`, `v-if` error text, error banner) |
+
+#### 8d. Classification
+
+| Status | Meaning |
+|--------|---------|
+| **PASS** | Error ref exists in store, included in storeToRefs, template displays it |
+| **FAIL** | Error ref missing from storeToRefs, or no template binding, or SDD validation has no error ref |
+| **TODO** | Validation logic not yet implemented in controller — add stub with `// TODO:` |
+| **N/A** | Screen has no validation rules (pure display/list screen) |
+
+#### 8e. Fix loop
+
+For each **FAIL** item:
+
+1. **Error ref in store but not in storeToRefs** — add it to the `storeToRefs` destructure in the view
+2. **Error ref in storeToRefs but no template binding** — add the appropriate error display to the template (`:error-messages`, `v-if` block, etc.)
+3. **SDD requires validation but no error ref in store** — add the error ref to the controller store, add to return block, add to storeToRefs, add template binding
+4. **Non-resolvable** — mark as **TODO**: `// TODO: validation — {field/rule} error display not yet wired ({reason})`
+
+**Repeat until no FAIL items remain.**
+
+### 9. Present summary to the user
 
 ```
 ## Domain & UI Connected: {screen_code} — {screen_name}
@@ -363,6 +545,55 @@ After wiring, verify that every template binding still works:
 |------|--------|
 | `onMounted` | `store.onInit()` — initial data fetch (ACT-01) |
 | `onBeforeUnmount` | `useStoreCleanup(store)` — abort + dispose |
+
+#### Select/Dropdown Data Source Check
+
+| # | Component | `:items` ref | Source | Initialized in `onMounted` | Status |
+|---|-----------|-------------|--------|---------------------------|--------|
+| 1 | `v-select[screen-component-id="sel_status"]` | `statusOptions` | store (storeToRefs) | `store.fetchStatusOptions()` ✅ | PASS |
+| 2 | `v-autocomplete[screen-component-id="sel_dept"]` | `deptOptions` | store (storeToRefs) | `store.fetchDepartmentOptions()` ✅ | PASS |
+| ... | ... | ... | ... | ... | ... |
+
+{If any conditional items:}
+| 3 | `v-autocomplete[screen-component-id="sel_sub_cat"]` | `subCategoryOptions` | store (storeToRefs) | `// NOTE: depends on projectId` | NOTE |
+
+{If any TODO items:}
+| 4 | `v-autocomplete[screen-component-id="sel_org"]` | `orgOptions` | — | — | TODO |
+
+**Result:** {X} PASS / {Y} NOTE / {Z} TODO
+
+#### Validation Connection Check
+
+| # | Validation rule | Error ref | In storeToRefs | Template binding | Status |
+|---|----------------|-----------|---------------|-----------------|--------|
+| 1 | project_name required | `formErrors.project_name` | ✅ | `:error-messages` ✅ | PASS |
+| ... | ... | ... | ... | ... | ... |
+
+{If N/A:}
+N/A — no validation rules for this screen.
+
+**Result:** {X} PASS / {Y} TODO / N/A
+
+{If any template event bindings were added (Step 6a):}
+#### Template Event Bindings Added
+
+| # | Component (`screen-component-id`) | Event added | View handler | Store method | ACT |
+|---|----------------------------------|-------------|-------------|-------------|-----|
+| 1 | `sel_customer` | `@update:search` | `onUpdateSearchCustomer(query)` | `store.onUpdateSearchCustomer(query)` | ACT-XX |
+
+{If any items were auto-fixed:}
+#### Auto-corrections Applied
+| # | Check | Issue | Fix applied |
+|---|-------|-------|-------------|
+| 1 | Select data | `statusOptions` missing from storeToRefs | Added to storeToRefs destructure |
+| 2 | Validation | `formErrors` not connected to template | Added `:error-messages` binding |
+
+{If any TODO items:}
+#### Unresolved TODOs
+| # | Check | Item | Reason |
+|---|-------|------|--------|
+| 1 | Select data | `orgOptions` | API-05-01 (organization list) not yet implemented |
+| 2 | Validation | `dateRangeError` | Validation logic not yet in controller |
 ```
 
 ## Complete wired view example
@@ -479,6 +710,14 @@ const onDeleteCancel = () => {                                         // → DL
 // ==================== Lifecycle ====================
 onMounted(() => {
   store.onInit()
+
+  // Initialize select/autocomplete data sources
+  store.fetchStatusOptions()           // → sel_status items
+  store.fetchDepartmentOptions()       // → sel_department items (autocomplete)
+
+  // NOTE: Conditional fetch — requires projectId which is not available at mount.
+  // Call store.fetchSubCategoryOptions(projectId) when project is selected.
+  // store.fetchSubCategoryOptions(projectId)  // → sel_sub_category items
 })
 
 // ==================== 5. UI Helpers ====================
@@ -512,7 +751,7 @@ const formatPeriod = (start: string | null, end: string | null): string => {
 ## Rules
 
 ### Wiring rules
-- **Template is untouched.** The `<template>` section does NOT change. All variable names stay the same — only the backing source changes (from local ref → storeToRefs)
+- **Template is mostly untouched.** All variable names stay the same — only the backing source changes (from local ref → storeToRefs). **Exception:** When the controller exposes a handler that requires a new event binding not present in the skeleton (e.g., `@update:search` for autocomplete), add that event binding to the template (see Step 6a)
 - **Style is untouched.** The `<style>` section does NOT change
 - **storeToRefs for state only.** Use `storeToRefs()` for reactive state refs. Call store methods directly (e.g., `store.onCreate()`) for actions — do NOT destructure methods via storeToRefs
 - **One storeToRefs call.** All domain state refs come from a single `storeToRefs(store)` destructure. No multiple calls, no cherry-picking
@@ -548,5 +787,7 @@ const formatPeriod = (start: string | null, end: string | null): string => {
 ### Lifecycle rules
 - **`useStoreCleanup(store)`** handles unmount cleanup — abort in-flight requests + dispose store
 - **`onMounted(() => store.onInit())`** triggers initial data fetch
+- **All select/autocomplete/dropdown data MUST be initialized in `onMounted`.** For each dropdown that gets its `:items` from the store, call the corresponding fetch method (e.g., `store.fetchStatusOptions()`) inside `onMounted`
+- **Conditional fetches** that depend on data not available at mount time (e.g., a sub-category dropdown that depends on a selected category) MUST still appear in `onMounted` as **commented-out code** with a `// NOTE:` prefix explaining the dependency. This ensures the fetch is visible and won't be forgotten
 - **No manual `onBeforeUnmount`** — `useStoreCleanup` handles this
 - **No `watch` or `watchEffect`** unless the SDD specifies reactive side effects beyond initial load
