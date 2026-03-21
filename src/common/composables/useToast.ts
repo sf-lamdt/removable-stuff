@@ -14,6 +14,8 @@ export interface Toast extends ToastMessage {
 const toasts = ref<Toast[]>([])
 let toastIdCounter = 0
 
+const MAX_VISIBLE_TOASTS = 3
+
 export const useToast = () => {
   /**
    * Show a toast notification
@@ -30,6 +32,13 @@ export const useToast = () => {
     }
 
     toasts.value.push(toast)
+
+    // Enforce max visible toasts — dismiss oldest until under cap
+    // DL-08-04 ACT-03.02: keep max 3 visible, oldest auto-dismissed
+    while (toasts.value.length > MAX_VISIBLE_TOASTS) {
+      const oldest = toasts.value[0]
+      if (oldest) hideToast(oldest.id)
+    }
 
     // Auto-dismiss if duration is set
     if (toast.duration && toast.duration > 0) {
@@ -93,7 +102,7 @@ export const useToast = () => {
       message,
       description,
       type: 'warning',
-      duration: 5000
+      duration: 0 // Manual dismiss — warning requires user acknowledgment per DL-08-04
     })
   }
 

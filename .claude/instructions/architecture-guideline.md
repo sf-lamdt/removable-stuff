@@ -236,6 +236,7 @@ export default createXxxUseCase
 
 ## Do NOT
 
+### Layer & Architecture
 - Do NOT subclass `BaseHttpClient` per module
 - Do NOT map DTOs in the repository — repository returns raw DTOs, usecase maps them
 - Do NOT use Pinia/localStorage/Router outside the controller layer
@@ -246,3 +247,33 @@ export default createXxxUseCase
 - Do NOT skip the usecase layer even if it's a passthrough
 - Do NOT catch errors in the repository layer
 - Do NOT create a `network/` folder — build request objects inline in the repository
+
+### Layout & Component Architecture
+- Do NOT import feature module components into layout shell (`src/common/layouts/`). Create a common components to import, if required.
+- Do NOT put `import type` at the bottom of files — type imports must be at the top with other imports
+- Do NOT define types shared across ≥2 modules/screens inside a single component. Extract to `src/common/modules/{feature}/entities/`
+
+### Constants & Single Source of Truth
+- Do NOT duplicate constants (colors, day names, status maps) in both `entities/` and `constants/` files. Define once, import from the canonical location
+- Do NOT use `export names` that don't match the file/component PascalCase name (e.g., exporting `SelectField` when the file is `DropdownField.vue`)
+
+### CSS / SCSS
+- Do NOT use `!important` in global styles (`.scss` files in `src/assets/` or `src/common/`)
+- Do NOT define atomic utility classes (`.gap-*`, `.cursor-*`, `.flex-*`) at global scope without a project-specific prefix
+- Do NOT use `:deep()` overrides when Vuetify slot system is available
+- Do NOT duplicate styles in both global `.scss` files and component `<style scoped>`
+
+### TypeScript & Quality
+- Do NOT use `any` type — use proper generics or `unknown` with type guards
+- Do NOT use raw `axios` in composables — use `BaseHttpClient` or `axiosInstance` from `@/config/api`
+- Do NOT leave `setTimeout`/`setInterval` without corresponding `clearTimeout`/`clearInterval` in `onBeforeUnmount`
+- Do NOT use `e.keyCode` — use `e.key` instead (keyCode is deprecated)
+
+### Async & Composables
+- Do NOT skip AbortController in composables with async callbacks — pending requests must be cancelled on component unmount
+- Do NOT swallow errors in async composables — re-throw so the caller can handle them
+- Do NOT use `await` on an async call inside a try/catch that silently absorbs errors
+- Do NOT forget debounce on user interaction callbacks (search, sort, pagination) that trigger API calls
+
+### Shared Composables
+- Shared composables in `src/common/composables/` **are allowed** to be called directly from smart components. Controller layer is only required for feature-specific logic
