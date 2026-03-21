@@ -1,0 +1,324 @@
+/**
+ * P-08-04: Calendar Styles
+ */
+
+@use '@/assets/common/breakpoints' as *;
+
+// ==================== Wrapper ====================
+
+.calendar-wrapper {
+  width: 100%;
+}
+
+// ==================== Container ====================
+
+.calendar-container {
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-card);
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+// ==================== Header ====================
+
+.calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calendar__month-label {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  min-width: 120px;
+  text-align: center;
+}
+
+// ==================== Weekday Row ====================
+
+.calendar__weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calendar__weekday-header {
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface);
+
+  &--weekend {
+    color: #DC2626;
+  }
+
+  &--weekend-sat {
+    color: #2563EB;
+  }
+}
+
+// ==================== Grid ====================
+
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+// ==================== Cell ====================
+
+.calendar__cell {
+  min-height: 80px;
+  padding: 4px;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-background);
+  vertical-align: top;
+
+  &:nth-child(7n) {
+    border-right: none;
+  }
+
+  &--out-of-period {
+    background-color: #F9FAFB;
+    cursor: not-allowed;
+  }
+
+  &--weekend {
+    background-color: #F9FAFB;
+  }
+
+  &--editing {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  &--focused {
+    box-shadow: inset 0 0 0 2px rgba(29, 78, 216, 0.2);
+  }
+}
+
+.calendar__cell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
+
+.calendar__cell-day {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+
+  &--weekend {
+    color: #DC2626;
+  }
+
+  &--weekend-sat {
+    color: #2563EB;
+  }
+
+  &--today {
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  &--out-of-period {
+    color: #9CA3AF;
+  }
+}
+
+.calendar__cell-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  min-height: 48px;
+}
+
+// ==================== Count Badge ====================
+
+.calendar__count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 4px;
+
+  &--zero {
+    color: #6B7280;
+    background-color: #F3F4F6;
+  }
+
+  &--positive {
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+  }
+}
+
+// ==================== Inline Input ====================
+
+.calendar__inline-input {
+  width: 48px;
+  padding: 2px 4px;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  outline: none;
+
+  &:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+  }
+}
+
+// ==================== Task Row ====================
+
+.calendar__task-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.calendar__task-name {
+  flex: 1;
+  font-size: 14px;
+  color: var(--color-text-primary);
+}
+
+.calendar__task-count {
+  width: 60px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+// ==================== Daily Total Row ====================
+
+.calendar__daily-total-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.calendar__daily-total-label {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.calendar__daily-total-values {
+  display: flex;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.calendar__daily-total-day {
+  min-width: 28px;
+  text-align: center;
+}
+
+.calendar__daily-total-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 1px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 3px;
+
+  &--zero {
+    color: #6B7280;
+    background-color: #F3F4F6;
+  }
+
+  &--positive {
+    color: #1D4ED8;
+    background-color: #DBEAFE;
+  }
+}
+
+// ==================== Date Picker ====================
+
+.calendar__datepicker {
+  position: relative;
+  display: inline-block;
+}
+
+.calendar__datepicker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-surface);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.calendar__datepicker-value {
+  font-size: 14px;
+  color: var(--color-text-primary);
+}
+
+.calendar__datepicker-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  margin-top: 4px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-card);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+// ==================== Out-of-Period Text ====================
+
+.calendar__out-of-period-text {
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+// ==================== Responsive ====================
+
+@include xs-down {
+  .calendar__cell {
+    min-height: 60px;
+    padding: 2px;
+  }
+
+  .calendar__cell-body {
+    min-height: 36px;
+  }
+
+  .calendar__task-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
