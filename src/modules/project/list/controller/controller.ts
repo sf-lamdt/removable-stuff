@@ -1,876 +1,357 @@
+/**
+ * CONTROLLER — SC-03-01 Project Search & List
+ *
+ * Pinia store managing ViewModel State per SDD §4.0.
+ * Server-side search / sort / pagination via API-03-01.
+ * RBAC action visibility per SDD §6.
+ *
+ * ACT Reference:
+ *   ACT-01: Page Load        ACT-04: Search       ACT-05: Sort
+ *   ACT-06: Pagination       ACT-06b: Refresh     ACT-07: Row Click → DL-03-01
+ *   ACT-08: Create           ACT-09: Edit         ACT-10: Submit
+ *   ACT-11: Delete           ACT-12: Delete Req   ACT-13: Complete
+ *   ACT-14: Export Excel
+ */
+
 import { defineStore } from 'pinia'
-import { ref, computed, watch, type Ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ROUTE_NAMES } from '@/common/const/routes'
+import { ROLE_CODES } from '@/common/const/constants'
 import { useAbortController } from '@/common/composables/useAbortController'
-import { isCancelledError } from '@/common/errors/error.types'
-import type { ProjectItem, SearchFilters, TableHeader, StatusColor } from '../entities/entities'
-import type { SearchCondition } from '../entities/search.entities'
-import { createSearchCondition } from '../entities/search.entities'
-import type { ProjectListRepository } from '@/api/project/list/repository'
+import { useErrorHandler } from '@/common/composables/useErrorHandler'
+import { isAuthError, isCancelledError } from '@/common/errors/error.types'
+import { useUserStore } from '@/stores/user'
 import createProjectListRepository from '@/api/project/list/repository'
 import createProjectListUseCase from '../usecases/project-list.usecase'
-import {
-  TABLE_HEADERS,
-  CUSTOMER_OPTIONS,
-  STATUS_OPTIONS,
-  DIVISION_OPTIONS,
-  DEPARTMENT_OPTIONS,
-  SECTION_OPTIONS,
-  STATUS_COLOR_MAP
-} from '../consts/project-list.constants'
+import type { ProjectItem, SearchFilters } from '../entities/entities'
+import type { GetProjectListRequestDTO } from '@/api/project/list/types'
 
-interface ProjectListController {
-  // State
-  projects: Ref<ProjectItem[]>
-  searchFilters: Ref<SearchFilters>
-  searchConditions: Ref<SearchCondition[]>
-  searchMode: Ref<'simple' | 'advanced'>
-  tableHeaders: Ref<TableHeader[]>
-  customerOptions: Ref<string[]>
-  statusOptions: Ref<string[]>
-  divisionOptions: Ref<{ title: string; value: string }[]>
-  departmentOptions: Ref<{ title: string; value: string }[]>
-  sectionOptions: Ref<{ title: string; value: string }[]>
-  page: Ref<number>
-  itemsPerPage: Ref<number>
-  isLoading: Ref<boolean>
-  errorMessage: Ref<string | null>
-  isSelectionMode: Ref<boolean>
-  selectedProjectForCopy: Ref<ProjectItem | null>
-  showCopyDialog: Ref<boolean>
+// ==================== Constants ====================
 
-  // Computed
-  filteredProjects: Ref<ProjectItem[]>
-  paginatedProjects: Ref<ProjectItem[]>
-  totalPages: Ref<number>
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
+const DEFAULT_PAGE_SIZE = 25
+const DEFAULT_SORT_BY = 'created_at'
+const DEFAULT_SORT_ORDER: 'asc' | 'desc' = 'desc'
 
-  // Actions
-  load: () => Promise<void>
-  handleSearch: () => void
-  handleClear: () => void
-  handleExport: () => void
-  handleRowClick: (project: ProjectItem) => void
-  handleEdit: (project: ProjectItem) => void
-  handleDelete: (project: ProjectItem) => void
-  handleDetail: (project: ProjectItem) => void
-  getStatusColor: (status: string) => StatusColor
-  handleCreateNew: () => void
-  handleEnterSelectionMode: () => void
-  handleCancelSelectionMode: () => void
-  handleSelectProjectForCopy: (project: ProjectItem) => void
-  handleCopySelected: () => void
-  handleCopyProject: (project: ProjectItem) => void
-  handleCloseCopyDialog: () => void
-  canCopyProject: (project: ProjectItem) => boolean
-  getAvailableActions: (project: ProjectItem) => string[]
-  handleUpdateSearchConditions: (conditions: SearchCondition[]) => void
-  handleUpdateSearchMode: (mode: 'simple' | 'advanced') => void
-  handleSaveCurrentConditions: () => void
-  abort: () => void
-}
+// ==================== Store ====================
 
-interface ProjectListControllerDeps {
-  projectListRepository?: ProjectListRepository
-}
+export const useProjectListController = defineStore('sc-03-01-controller', () => {
+  const router = useRouter()
+  const { getSignal, abort } = useAbortController()
+  const { handleError } = useErrorHandler()
+  const userStore = useUserStore()
 
-const createProjectListControllerStore = (deps: ProjectListControllerDeps = {}) =>
-  defineStore('projectListController', (): ProjectListController => {
-    const router = useRouter()
-    const { getSignal, abort } = useAbortController()
-    const projectListRepository = deps.projectListRepository ?? createProjectListRepository()
-    const projectListUseCase = createProjectListUseCase(projectListRepository)
+  // Wire dependencies
+  const repository = createProjectListRepository()
+  const useCase = createProjectListUseCase(repository)
 
-    // State
-    const projects = ref<ProjectItem[]>([])
-    const totalItems = ref(0)
-    const searchFilters = ref<SearchFilters>({
-      projectCode: '',
-      projectName: '',
-      customer: 'すべて',
-      status: [], // Empty array for multi-select
-      workStartDateFrom: '',
-      workStartDateTo: '',
-      workPeriodFrom: '',
-      workPeriodTo: '',
-      submittedDateStart: '',
-      submittedDateEnd: '',
-      manager: undefined,
-      cpic: undefined,
-      division: 'ALL',
-      department: 'ALL',
-      section: 'ALL'
-    })
-    const searchConditions = ref<SearchCondition[]>([])
-    const searchMode = ref<'simple' | 'advanced'>('advanced')
-    const tableHeaders = ref<TableHeader[]>(TABLE_HEADERS)
-    const customerOptions = ref<string[]>(CUSTOMER_OPTIONS)
-    const statusOptions = ref<string[]>(STATUS_OPTIONS)
-    const divisionOptions = ref(DIVISION_OPTIONS.map((o) => ({ title: o.name, value: o.code })))
+  // ==================== ViewModel State (SDD §4.0) ====================
 
-    const departmentOptions = computed(() => {
-      const selectedDivision = searchFilters.value.division
-      const list = DEPARTMENT_OPTIONS.filter((d) => {
-        if (d.code === 'ALL') return true
-        if (selectedDivision === 'ALL') return true
-        return d.divisionCode === selectedDivision
-      })
-      return list.map((o) => ({ title: o.name, value: o.code }))
-    })
+  const isLoading = ref(false)
+  const items = ref<ProjectItem[]>([])
+  const totalCount = ref(0)
+  const currentPage = ref(1)
+  const pageSize = ref(DEFAULT_PAGE_SIZE)
+  const sortBy = ref(DEFAULT_SORT_BY)
+  const sortOrder = ref<'asc' | 'desc'>(DEFAULT_SORT_ORDER)
+  const currentFilters = ref<SearchFilters>({})
+  const errorMessage = ref<string | null>(null)
 
-    const sectionOptions = computed(() => {
-      const selectedDepartment = searchFilters.value.department
-      const list = SECTION_OPTIONS.filter((s) => {
-        if (s.code === 'ALL') return true
-        if (selectedDepartment === 'ALL') return true
-        return s.departmentCode === selectedDepartment
-      })
-      return list.map((o) => ({ title: o.name, value: o.code }))
-    })
+  // ==================== Derived State ====================
 
-    // Reset cascading org selections
-    watch(
-      () => searchFilters.value.division,
-      () => {
-        searchFilters.value.department = 'ALL'
-        searchFilters.value.section = 'ALL'
-      }
-    )
+  /** Current user role code (SDD enum: CPIC/CM/Approver/SO/GA/Admin → ROLE_CODES) */
+  const getUserRole = (): string => {
+    return userStore.userData?.roles[0] ?? ''
+  }
 
-    watch(
-      () => searchFilters.value.department,
-      () => {
-        searchFilters.value.section = 'ALL'
-      }
-    )
-    const page = ref(1)
-    const itemsPerPage = ref(25)
-    const isLoading = ref(false)
-    const errorMessage = ref<string | null>(null)
-    const isSelectionMode = ref(false)
-    const selectedProjectForCopy = ref<ProjectItem | null>(null)
-    const showCopyDialog = ref(false) // Dialog for copy project selection
+  /** Current user ID */
+  const getUserId = (): string => {
+    return userStore.userData?.userId ?? ''
+  }
 
-    // Helper: Get project property value based on search property
-    const getProjectPropertyValue = (project: ProjectItem, property: string): any => {
-      switch (property) {
-        case 'projectCode':
-          return project.code
-        case 'projectName':
-          return project.name
-        case 'customer':
-          return project.customer
-        case 'status':
-          return project.status
-        case 'constructionManager':
-        case 'manager':
-          return project.manager
-        case 'cpic':
-          return project.cpic || ''
-        case 'division':
-          return project.division || ''
-        case 'department':
-          return project.department || ''
-        case 'section':
-          return project.section || ''
-        case 'startDate':
-        case 'endDate':
-          // Parse period string like "2025-03-01 ~ 2025-08-31"
-          if (project.period) {
-            const parts = project.period.split(' ~ ')
-            if (property === 'startDate' && parts[0]) {
-              return parts[0].trim()
-            }
-            if (property === 'endDate' && parts[1]) {
-              return parts[1].trim()
-            }
-          }
-          return ''
-        case 'submittedDate':
-          // Submitted date not in ProjectItem yet, return empty for now
-          return (project as any).submittedDate || ''
-        default:
-          return (project as any)[property]
-      }
+  // ==================== Core API Call ====================
+
+  /** Build API-03-01 request params from current state */
+  const buildRequestParams = (): GetProjectListRequestDTO => {
+    const filters = currentFilters.value
+    return {
+      q: filters.q || undefined,
+      project_name: filters.projectName || undefined,
+      status: filters.status || undefined,
+      dept_code: filters.deptCode || undefined,
+      cm_id: filters.cmId || undefined,
+      cpic_id: filters.cpicId || undefined,
+      start_date_from: filters.startDateFrom || undefined,
+      start_date_to: filters.startDateTo || undefined,
+      customer_name: filters.customerName || undefined,
+      page: currentPage.value,
+      limit: pageSize.value,
+      sort_by: sortBy.value,
+      sort_order: sortOrder.value
     }
+  }
 
-    // Helper: Check if project matches a condition
-    const matchesCondition = (project: ProjectItem, condition: SearchCondition): boolean => {
-      const projectValue = getProjectPropertyValue(project, condition.property)
-      const conditionValue = condition.value
+  /** Fetch project list from API-03-01 */
+  const fetchProjects = async (): Promise<void> => {
+    isLoading.value = true
+    errorMessage.value = null
 
-      if (!projectValue && !conditionValue) return true
-      if (!projectValue || !conditionValue) return false
-
-      switch (condition.operator) {
-        case 'LIKE':
-          // Partial match (case-insensitive)
-          return String(projectValue)
-            .toLowerCase()
-            .includes(String(conditionValue).toLowerCase().replace(/\*/g, ''))
-
-        case 'IN':
-          // Array contains
-          if (Array.isArray(conditionValue)) {
-            if (conditionValue.length === 0 || conditionValue.includes('すべて')) {
-              return true
-            }
-            return conditionValue.includes(projectValue)
-          }
-          return projectValue === conditionValue || conditionValue === 'すべて'
-
-        case 'BETWEEN':
-          // Date/number range
-          if (Array.isArray(conditionValue) && conditionValue.length === 2) {
-            const [min, max] = conditionValue
-            // For date comparison, convert to timestamp
-            try {
-              const projectDate = new Date(projectValue).getTime()
-              const minDate = new Date(min).getTime()
-              const maxDate = new Date(max).getTime()
-              return projectDate >= minDate && projectDate <= maxDate
-            } catch {
-              return false
-            }
-          }
-          return false
-
-        case 'EQUALS':
-          // Exact match
-          return String(projectValue).toLowerCase() === String(conditionValue).toLowerCase()
-
-        case 'GREATER_THAN':
-          try {
-            return new Date(projectValue).getTime() >= new Date(conditionValue).getTime()
-          } catch {
-            return false
-          }
-
-        case 'LESS_THAN':
-          try {
-            return new Date(projectValue).getTime() <= new Date(conditionValue).getTime()
-          } catch {
-            return false
-          }
-
-        default:
-          return false
-      }
-    }
-
-    // Computed
-    const filteredProjects = computed(() => {
-      const applyAdvancedDateFilters = (list: ProjectItem[]) => {
-        const parsePeriod = (period: string): { start: Date | null; end: Date | null } => {
-          const parts = period.split(' ~ ')
-          const start = parts[0] ? new Date(parts[0].trim()) : null
-          const end = parts[1] ? new Date(parts[1].trim()) : null
-          return {
-            start: start && !isNaN(start.getTime()) ? start : null,
-            end: end && !isNaN(end.getTime()) ? end : null
-          }
-        }
-
-        const startFrom = searchFilters.value.workStartDateFrom
-          ? new Date(searchFilters.value.workStartDateFrom)
-          : null
-        const startTo = searchFilters.value.workStartDateTo
-          ? new Date(searchFilters.value.workStartDateTo)
-          : null
-        const periodFrom = searchFilters.value.workPeriodFrom
-          ? new Date(searchFilters.value.workPeriodFrom)
-          : null
-        const periodTo = searchFilters.value.workPeriodTo
-          ? new Date(searchFilters.value.workPeriodTo)
-          : null
-
-        return list.filter((p) => {
-          const { start, end } = parsePeriod(p.period || '')
-
-          // 工事開始日: min ≤ 開始日 ≤ max
-          if (startFrom && start && start.getTime() < startFrom.getTime()) return false
-          if (startTo && start && start.getTime() > startTo.getTime()) return false
-          if ((startFrom || startTo) && !start) return false
-
-          // 工事期間: min ≤ 開始日 AND 終了日 ≤ max
-          if (periodFrom && start && start.getTime() < periodFrom.getTime()) return false
-          if (periodTo && end && end.getTime() > periodTo.getTime()) return false
-          if ((periodFrom || periodTo) && (!start || !end)) return false
-
-          return true
-        })
-      }
-
-      if (searchMode.value === 'advanced' && searchConditions.value.length > 0) {
-        // Advanced search with AND/OR logic
-        const andConditions = searchConditions.value.filter((c) => c.zone === 'and')
-        const orConditions = searchConditions.value.filter((c) => c.zone === 'or')
-
-        const base = projects.value.filter((project) => {
-          // Apply AND conditions (all must match)
-          if (andConditions.length > 0) {
-            const matchesAnd = andConditions.every((condition) =>
-              matchesCondition(project, condition)
-            )
-            if (!matchesAnd) return false
-          }
-
-          // Apply OR conditions (any can match)
-          if (orConditions.length > 0) {
-            const matchesOr = orConditions.some((condition) => matchesCondition(project, condition))
-            if (!matchesOr) return false
-          }
-
-          return true
-        })
-
-        return applyAdvancedDateFilters(base)
-      } else {
-        // Simple search (traditional mode)
-        const base = projects.value.filter((project) => {
-          if (
-            searchFilters.value.projectCode &&
-            !project.code.toLowerCase().includes(searchFilters.value.projectCode.toLowerCase())
-          )
-            return false
-          if (
-            searchFilters.value.projectName &&
-            !project.name.toLowerCase().includes(searchFilters.value.projectName.toLowerCase())
-          )
-            return false
-          if (
-            searchFilters.value.customer !== 'すべて' &&
-            project.customer !== searchFilters.value.customer
-          )
-            return false
-
-          // Handle single or array status
-          const statusFilter = searchFilters.value.status
-          if (statusFilter) {
-            if (Array.isArray(statusFilter)) {
-              if (statusFilter.length > 0 && !statusFilter.includes('すべて')) {
-                if (!statusFilter.includes(project.status)) return false
-              }
-            } else {
-              if (statusFilter !== 'すべて' && project.status !== statusFilter) return false
-            }
-          }
-
-          return true
-        })
-
-        return applyAdvancedDateFilters(base)
-      }
-    })
-
-    const paginatedProjects = computed(() => {
-      const start = (page.value - 1) * itemsPerPage.value
-      const end = start + itemsPerPage.value
-      return filteredProjects.value.slice(start, end)
-    })
-
-    const totalPages = computed(() => {
-      return Math.ceil(filteredProjects.value.length / itemsPerPage.value)
-    })
-
-    // Actions
-    const load = async () => {
-      isLoading.value = true
-      errorMessage.value = null
-
-      try {
-        const response = await projectListUseCase.execute(
-          {
-            page: page.value,
-            limit: itemsPerPage.value,
-            filters: searchFilters.value,
-            searchMode: searchMode.value,
-            sortBy: undefined,
-            sortOrder: undefined,
-            conditions: searchMode.value === 'advanced' ? searchConditions.value : undefined
-          },
-          getSignal()
-        )
-
-        projects.value = response.items
-        totalItems.value = response.pagination.totalItems
-      } catch (e) {
-        if (isCancelledError(e)) return
-        errorMessage.value = 'Unable to load projects'
-        // eslint-disable-next-line no-console
-        console.error('Project list load error', e)
-      } finally {
-        isLoading.value = false
-      }
-    }
-
-    // Helper: Get condition by property
-    const getCondition = (property: string): SearchCondition | undefined => {
-      return searchConditions.value.find((c) => c.property === property)
-    }
-
-    // Helper: Add or update condition from filter input
-    const addOrUpdateCondition = (
-      property: string,
-      value: any,
-      zone: 'and' | 'or' = 'and'
-    ): void => {
-      if (!value || (Array.isArray(value) && value.length === 0) || value === 'すべて') {
-        // Remove if value is empty or default
-        searchConditions.value = searchConditions.value.filter((c) => c.property !== property)
+    try {
+      const result = await useCase.execute(buildRequestParams(), getSignal())
+      console.log('API-03-01 result:', result) // --- IGNORE ---
+      items.value = result.items
+      totalCount.value = result.pagination.totalItems
+    } catch (err) {
+      if (isCancelledError(err)) return
+      if (isAuthError(err)) {
+        router.push({ name: ROUTE_NAMES.SC_01_01 })
         return
       }
-
-      const existing = getCondition(property)
-
-      if (existing) {
-        // Update existing
-        existing.value = value
-        existing.zone = zone
-      } else {
-        // Create new
-        searchConditions.value.push(createSearchCondition(property as any, value, zone))
-      }
+      handleError(err)
+      errorMessage.value = err instanceof Error ? err.message : 'エラーが発生しました'
+    } finally {
+      isLoading.value = false
     }
+  }
 
-    // Auto-create conditions from filter inputs (only in advanced mode)
-    // Note: Using immediate: false to prevent infinite loops
-    watch(
-      () => searchFilters.value,
-      () => {
-        if (searchMode.value === 'advanced') {
-          // Auto-create conditions from filters
-          if (searchFilters.value.projectCode) {
-            addOrUpdateCondition('projectCode', searchFilters.value.projectCode, 'and')
-          } else {
-            // Remove if empty
-            const existing = getCondition('projectCode')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  // ==================== ACT Handlers ====================
 
-          if (searchFilters.value.projectName) {
-            addOrUpdateCondition('projectName', searchFilters.value.projectName, 'and')
-          } else {
-            const existing = getCondition('projectName')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-01: Page Load — call API-03-01 with defaults */
+  const initialize = async (): Promise<void> => {
+    currentPage.value = 1
+    pageSize.value = DEFAULT_PAGE_SIZE
+    sortBy.value = DEFAULT_SORT_BY
+    sortOrder.value = DEFAULT_SORT_ORDER
+    currentFilters.value = {}
+    await fetchProjects()
+  }
 
-          if (searchFilters.value.customer && searchFilters.value.customer !== 'すべて') {
-            addOrUpdateCondition('customer', searchFilters.value.customer, 'and')
-          } else {
-            const existing = getCondition('customer')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-04 #01: Search — P-03-01 @search emit */
+  const handleSearch = async (filters: SearchFilters): Promise<void> => {
+    currentFilters.value = filters
+    currentPage.value = 1
+    await fetchProjects()
+  }
 
-          // Handle status (can be array or string)
-          const statusValue = searchFilters.value.status
-          if (statusValue) {
-            const statusArray = Array.isArray(statusValue) ? statusValue : [statusValue]
-            if (statusArray.length > 0 && !statusArray.includes('すべて')) {
-              addOrUpdateCondition('status', statusArray, 'and')
-            } else {
-              const existing = getCondition('status')
-              if (existing) {
-                searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-              }
-            }
-          } else {
-            const existing = getCondition('status')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-04 #02: Clear — P-03-01 @clear emit */
+  const handleClear = async (): Promise<void> => {
+    currentFilters.value = {}
+    currentPage.value = 1
+    sortBy.value = DEFAULT_SORT_BY
+    sortOrder.value = DEFAULT_SORT_ORDER
+    await fetchProjects()
+  }
 
-          // Date range mapping (工事開始日 from/to -> startDate BETWEEN, 工事期間 from/to -> endDate BETWEEN)
-          if (searchFilters.value.workStartDateFrom || searchFilters.value.workStartDateTo) {
-            addOrUpdateCondition(
-              'startDate',
-              [
-                searchFilters.value.workStartDateFrom || '',
-                searchFilters.value.workStartDateTo || ''
-              ],
-              'and'
-            )
-          } else {
-            const existing = getCondition('startDate')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-05: Sort — click column header */
+  const handleSort = async (column: string, order: 'asc' | 'desc'): Promise<void> => {
+    sortBy.value = column
+    sortOrder.value = order
+    currentPage.value = 1
+    await fetchProjects()
+  }
 
-          if (searchFilters.value.workPeriodFrom || searchFilters.value.workPeriodTo) {
-            addOrUpdateCondition(
-              'endDate',
-              [searchFilters.value.workPeriodFrom || '', searchFilters.value.workPeriodTo || ''],
-              'and'
-            )
-          } else {
-            const existing = getCondition('endDate')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-06 #01: Page change */
+  const handlePageChange = async (page: number): Promise<void> => {
+    currentPage.value = page
+    await fetchProjects()
+  }
 
-          if (searchFilters.value.submittedDateStart && searchFilters.value.submittedDateEnd) {
-            addOrUpdateCondition(
-              'submittedDate',
-              [searchFilters.value.submittedDateStart, searchFilters.value.submittedDateEnd],
-              'and'
-            )
-          } else {
-            const existing = getCondition('submittedDate')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-06 #02: Page size change */
+  const handlePageSizeChange = async (size: number): Promise<void> => {
+    pageSize.value = size
+    currentPage.value = 1
+    await fetchProjects()
+  }
 
-          if (searchFilters.value.manager) {
-            addOrUpdateCondition('constructionManager', searchFilters.value.manager, 'and')
-          } else {
-            const existing = getCondition('constructionManager')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-06b: Refresh */
+  const handleRefresh = async (): Promise<void> => {
+    await fetchProjects()
+  }
 
-          if (searchFilters.value.cpic) {
-            addOrUpdateCondition('cpic', searchFilters.value.cpic, 'and')
-          } else {
-            const existing = getCondition('cpic')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-08: Create → navigate to SC-03-02 */
+  const handleCreate = (): void => {
+    router.push({ name: ROUTE_NAMES.SC_03_02 })
+  }
 
-          // Organization mapping (division/department/section)
-          if (searchFilters.value.division !== 'ALL') {
-            addOrUpdateCondition('division', searchFilters.value.division, 'and')
-          } else {
-            const existing = getCondition('division')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-09: Edit → navigate to SC-03-09 (DRAFT/AWAITING) or SC-03-10 (APPROVED) */
+  const handleEdit = (item: ProjectItem): void => {
+    if (item.status === 'APPROVED') {
+      router.push({ name: ROUTE_NAMES.SC_03_10, params: { projectId: item.projectId } })
+    } else {
+      router.push({ name: ROUTE_NAMES.SC_03_09, params: { projectId: item.projectId } })
+    }
+  }
 
-          if (searchFilters.value.department !== 'ALL') {
-            addOrUpdateCondition('department', searchFilters.value.department, 'and')
-          } else {
-            const existing = getCondition('department')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
+  /** ACT-10: Submit → navigate to SC-03-07 */
+  const handleSubmit = (item: ProjectItem): void => {
+    router.push({ name: ROUTE_NAMES.SC_03_07, params: { projectId: item.projectId } })
+  }
 
-          if (searchFilters.value.section !== 'ALL') {
-            addOrUpdateCondition('section', searchFilters.value.section, 'and')
-          } else {
-            const existing = getCondition('section')
-            if (existing) {
-              searchConditions.value = searchConditions.value.filter((c) => c.id !== existing.id)
-            }
-          }
-        }
-      },
-      { deep: true, immediate: false }
+  /** ACT-11: Delete confirm callback (from DL-03-03 @confirm) — API-03-05 DELETE + refresh */
+  const handleDeleteConfirm = async (projectId: string): Promise<void> => {
+    // TODO: call API-03-05 DELETE /projects/{projectId} when repository is ready
+    void projectId
+    await fetchProjects()
+  }
+
+  /** ACT-12: Delete Request → navigate to SC-03-08 */
+  const handleDeleteRequest = (item: ProjectItem): void => {
+    router.push({ name: ROUTE_NAMES.SC_03_08, params: { projectId: item.projectId } })
+  }
+
+  /** ACT-13: Complete Registration → navigate to SC-03-08 */
+  const handleComplete = (item: ProjectItem): void => {
+    router.push({ name: ROUTE_NAMES.SC_03_08, params: { projectId: item.projectId } })
+  }
+
+  /** ACT-07: Row Click → DL-03-01 detail callback → navigate to SC-03-08 */
+  const handleViewDetail = (projectId: string): void => {
+    router.push({ name: ROUTE_NAMES.SC_03_08, params: { projectId } })
+  }
+
+  /** DL-03-01: Copy callback — API-03-06 POST → navigate to SC-03-02 */
+  const handleCopyProject = async (projectId: string): Promise<void> => {
+    // TODO: call API-03-06 POST /projects/{projectId}/copy when repository is ready
+    void projectId
+    router.push({ name: ROUTE_NAMES.SC_03_02 })
+  }
+
+  /** ACT-14: Export Excel — API-12-08 POST */
+  const handleExport = async (): Promise<void> => {
+    // TODO: call API-12-08 POST /exports/project-list (Pattern C1 binary download)
+  }
+
+  // ==================== RBAC — Action Column Visibility (SDD §6) ====================
+
+  const isEditVisible = (item: ProjectItem): boolean => {
+    const role = getUserRole()
+    const { status } = item
+    if (status === 'DRAFT') return role === ROLE_CODES.ADMINISTRATOR
+    if (status === 'AWAITING_SUBMISSION') {
+      return [ROLE_CODES.INPUT_USER, ROLE_CODES.CONSTRUCTION_MANAGER, ROLE_CODES.ADMINISTRATOR].includes(role)
+    }
+    if (status === 'APPROVED') {
+      return [ROLE_CODES.CONSTRUCTION_MANAGER, ROLE_CODES.ADMINISTRATOR].includes(role)
+    }
+    return false
+  }
+
+  const isSubmitVisible = (item: ProjectItem): boolean => {
+    const role = getUserRole()
+    return (
+      item.status === 'AWAITING_SUBMISSION' &&
+      [ROLE_CODES.CONSTRUCTION_MANAGER, ROLE_CODES.ADMINISTRATOR].includes(role)
     )
+  }
 
-    const handleSearch = () => {
-      page.value = 1
-      // Filtering is handled by computed filteredProjects
+  const isDeleteVisible = (item: ProjectItem): boolean => {
+    return item.status === 'DRAFT' && item.canDelete === true
+  }
+
+  const isDeleteRequestVisible = (item: ProjectItem): boolean => {
+    const role = getUserRole()
+    return (
+      ['AWAITING_SUBMISSION', 'APPROVED'].includes(item.status) &&
+      [ROLE_CODES.CONSTRUCTION_MANAGER, ROLE_CODES.ADMINISTRATOR].includes(role)
+    )
+  }
+
+  const isCompleteVisible = (item: ProjectItem): boolean => {
+    const role = getUserRole()
+    return (
+      item.status === 'APPROVED' &&
+      [ROLE_CODES.CONSTRUCTION_MANAGER, ROLE_CODES.ADMINISTRATOR].includes(role)
+    )
+  }
+
+  /** Header: btn_create visible — all roles except GA (SDD §3) */
+  const isCreateVisible = (): boolean => {
+    return getUserRole() !== ROLE_CODES.AFFAIRS
+  }
+
+  /** Header: btn_export visible — SO/Admin only (SDD §3) */
+  const isExportVisible = (): boolean => {
+    const role = getUserRole()
+    return [ROLE_CODES.OFFICER, ROLE_CODES.ADMINISTRATOR].includes(role)
+  }
+
+  // ==================== UI Helpers ====================
+
+  /** Map status enum to badge color per API Common §9 */
+  const getStatusColor = (status: string): string => {
+    const colorMap: Record<string, string> = {
+      DRAFT: 'grey',
+      AWAITING_SUBMISSION: 'orange',
+      SUBMITTED: 'info',
+      APPROVED: 'success',
+      REJECTED: 'error',
+      COMPLETED: 'primary',
+      DELETE_WAITING: 'warning',
+      DELETED: 'grey-darken-2'
     }
+    return colorMap[status] ?? 'default'
+  }
 
-    const handleClear = () => {
-      searchFilters.value = {
-        projectCode: '',
-        projectName: '',
-        customer: 'すべて',
-        status: [], // Empty array for multi-select
-        workStartDateFrom: '',
-        workStartDateTo: '',
-        workPeriodFrom: '',
-        workPeriodTo: '',
-        submittedDateStart: '',
-        submittedDateEnd: '',
-        manager: undefined,
-        cpic: undefined,
-        division: 'ALL',
-        department: 'ALL',
-        section: 'ALL'
-      }
-      searchConditions.value = []
-      page.value = 1
+  /** Format date range for col_period (SDD #9) */
+  const formatPeriod = (startDate: string | null, endDate: string | null): string => {
+    if (!startDate) return ''
+    const fmt = (d: string) => {
+      const date = new Date(d)
+      return `${date.getMonth() + 1}/${date.getDate()}`
     }
+    return endDate ? `${fmt(startDate)}～${fmt(endDate)}` : `${fmt(startDate)}～`
+  }
 
-    // Handle update search conditions (from ConditionBuilderCard)
-    const handleUpdateSearchConditions = (conditions: SearchCondition[]) => {
-      searchConditions.value = conditions
-      page.value = 1
-    }
+  return {
+    // State
+    isLoading,
+    items,
+    totalCount,
+    currentPage,
+    pageSize,
+    sortBy,
+    sortOrder,
+    currentFilters,
+    errorMessage,
 
-    // Handle update search mode
-    const handleUpdateSearchMode = (mode: 'simple' | 'advanced') => {
-      searchMode.value = mode
-      // Do NOT clear conditions when switching to simple; just ignore them in filtering.
-      // When switching to advanced, trigger a sync from current filters.
-      if (mode === 'advanced') {
-        searchFilters.value = { ...searchFilters.value }
-      }
-    }
+    // Constants
+    PAGE_SIZE_OPTIONS,
 
-    // Handle save current conditions as filter
-    const handleSaveCurrentConditions = () => {
-      // TODO: Open dialog to save filter name
-      // For now, show alert
-      const filterName = prompt('フィルター名を入力してください:')
-      if (filterName) {
-        // Save to localStorage (will be moved to server-side later)
-        const savedFilters = JSON.parse(localStorage.getItem('saved_search_filters') || '[]')
-        const newFilter = {
-          id: Date.now().toString(),
-          name: filterName,
-          filters: { ...searchFilters.value },
-          conditions: [...searchConditions.value],
-          mode: searchMode.value,
-          createdAt: new Date().toISOString()
-        }
-        savedFilters.push(newFilter)
-        // Max 5 filters per user
-        if (savedFilters.length > 5) {
-          savedFilters.shift() // Remove oldest
-        }
-        localStorage.setItem('saved_search_filters', JSON.stringify(savedFilters))
-        alert(`フィルター "${filterName}" を保存しました`)
-      }
-    }
+    // Actions
+    initialize,
+    handleSearch,
+    handleClear,
+    handleSort,
+    handlePageChange,
+    handlePageSizeChange,
+    handleRefresh,
+    handleCreate,
+    handleEdit,
+    handleSubmit,
+    handleDeleteConfirm,
+    handleDeleteRequest,
+    handleComplete,
+    handleViewDetail,
+    handleCopyProject,
+    handleExport,
 
-    const handleExport = async () => {
-      alert('Exported')
-    }
+    // RBAC
+    isEditVisible,
+    isSubmitVisible,
+    isDeleteVisible,
+    isDeleteRequestVisible,
+    isCompleteVisible,
+    isCreateVisible,
+    isExportVisible,
 
-    const handleRowClick = (project: ProjectItem) => {
-      router.push({
-        name: ROUTE_NAMES.UI_016,
-        params: { projectCode: project.code },
-        query: { from: 'list' }
-      })
-    }
+    // Helpers
+    getUserRole,
+    getUserId,
+    getStatusColor,
+    formatPeriod,
 
-    const handleEdit = (project: ProjectItem) => {
-      // Check if project is APPROVED - edit creates new version
-      if (project.status === '承認済' || project.status === '承認後') {
-        router.push({
-          name: ROUTE_NAMES.UI_020,
-          params: { projectCode: project.code }
-        })
-      } else {
-        // DRAFT or AWAITING_SUBMISSION - regular edit
-        router.push({
-          name: ROUTE_NAMES.UI_019,
-          params: { projectCode: project.code }
-        })
-      }
-    }
-
-    const handleDelete = (project: ProjectItem) => {
-      if (confirm(`工事コード ${project.code} を削除してもよろしいですか？`)) {
-        // In real app, this would call delete API
-        console.log('Delete project:', project.code)
-      }
-    }
-
-    const handleDetail = (project: ProjectItem) => {
-      router.push({
-        name: ROUTE_NAMES.UI_016,
-        params: { projectCode: project.code },
-        query: { from: 'list' }
-      })
-    }
-
-    const getStatusColor = (status: string): StatusColor => {
-      return STATUS_COLOR_MAP[status] ?? 'default'
-    }
-
-    // Check if project can be copied based on status and permissions
-    const canCopyProject = (project: ProjectItem): boolean => {
-      const status = project.status
-
-      // DELETED cannot be copied (only visible to admins, archived)
-      if (status === '削除済') {
-        return false
-      }
-
-      // DELETE_WAITING: Can be copied (project still exists, just waiting for approval)
-      // REJECTED: Can be copied (user may want to create new version based on rejected one)
-      // All other statuses: Can be copied
-      if (
-        status === '一時保存' ||
-        status === '申請待ち中' ||
-        status === '申請中' ||
-        status === '承認済' ||
-        status === '承認後' ||
-        status === '完了' ||
-        status === '削除申請中' ||
-        status === '却下'
-      ) {
-        // In real app, check if user has view access
-        return true
-      }
-
-      return false
-    }
-
-    // Get available actions for a project based on status
-    const getAvailableActions = (project: ProjectItem): string[] => {
-      const status = project.status
-      const actions: string[] = []
-
-      switch (status) {
-        case '一時保存': // DRAFT
-          actions.push('edit', 'delete', 'copy')
-          break
-        case '申請待ち中': // AWAITING_SUBMISSION
-          actions.push('edit', 'submit', 'deleteRequest', 'copy')
-          break
-        case '申請中': // SUBMITTED
-          actions.push('copy')
-          break
-        case '承認済': // APPROVED
-        case '承認後': // APPROVED (after approval, version locked)
-          actions.push('edit', 'complete', 'deleteRequest', 'copy')
-          break
-        case '完了': // COMPLETED
-          actions.push('copy')
-          break
-        case '却下': // REJECTED
-          actions.push('edit', 'delete', 'copy')
-          break
-        case '削除申請中': // DELETE_WAITING
-          // No actions for regular users, approvers see approve/reject
-          break
-        case '削除済': // DELETED
-          // No actions (Admin view only)
-          break
-      }
-
-      return actions
-    }
-
-    // Handle create new project (新規入力)
-    const handleCreateNew = () => {
-      router.push({
-        name: ROUTE_NAMES.UI_012
-      })
-    }
-
-    // Handle enter selection mode (選択して複製)
-    const handleEnterSelectionMode = () => {
-      isSelectionMode.value = true
-      selectedProjectForCopy.value = null
-    }
-
-    // Handle close copy dialog (not used currently)
-    const handleCloseCopyDialog = () => {
-      showCopyDialog.value = false
-    }
-
-    // Handle cancel selection mode
-    const handleCancelSelectionMode = () => {
-      isSelectionMode.value = false
-      selectedProjectForCopy.value = null
-    }
-
-    // Handle select project for copy in selection mode
-    const handleSelectProjectForCopy = (project: ProjectItem) => {
-      if (isSelectionMode.value && canCopyProject(project)) {
-        selectedProjectForCopy.value = project
-      }
-    }
-
-    // Handle copy selected project (複製して作成)
-    const handleCopySelected = () => {
-      if (!selectedProjectForCopy.value) return
-
-      router.push({
-        name: ROUTE_NAMES.UI_012,
-        query: {
-          mode: 'copy',
-          projectCode: selectedProjectForCopy.value.code
-        }
-      })
-
-      // Exit selection mode
-      handleCancelSelectionMode()
-    }
-
-    // Handle copy project from row button (複製)
-    const handleCopyProject = (project: ProjectItem) => {
-      if (!canCopyProject(project)) return
-
-      router.push({
-        name: ROUTE_NAMES.UI_012,
-        query: {
-          mode: 'copy',
-          projectCode: project.code
-        }
-      })
-    }
-
-    return {
-      // State
-      projects,
-      searchFilters,
-      searchConditions,
-      searchMode,
-      tableHeaders,
-      customerOptions,
-      statusOptions,
-      divisionOptions,
-      departmentOptions,
-      sectionOptions,
-      page,
-      itemsPerPage,
-      isLoading,
-      errorMessage,
-      isSelectionMode,
-      selectedProjectForCopy,
-      showCopyDialog,
-
-      // Computed
-      filteredProjects,
-      paginatedProjects,
-      totalPages,
-
-      // Actions
-      load,
-      handleSearch,
-      handleClear,
-      handleExport,
-      handleRowClick,
-      handleEdit,
-      handleDelete,
-      handleDetail,
-      getStatusColor,
-      handleCreateNew,
-      handleEnterSelectionMode,
-      handleCancelSelectionMode,
-      handleSelectProjectForCopy,
-      handleCopySelected,
-      handleCopyProject,
-      handleCloseCopyDialog,
-      canCopyProject,
-      getAvailableActions,
-      handleUpdateSearchConditions,
-      handleUpdateSearchMode,
-      handleSaveCurrentConditions,
-      abort
-    }
-  })
-
-export const useProjectListController = createProjectListControllerStore()
-export const createProjectListControllerWithDeps = createProjectListControllerStore
+    // Lifecycle
+    abort
+  }
+})

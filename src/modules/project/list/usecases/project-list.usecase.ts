@@ -1,95 +1,60 @@
 /**
- * USECASE
+ * USECASE — Project List (SC-03-01)
  *
- * Encapsulates business logic for project list.
+ * Maps API-03-01 DTO → domain ProjectItem entity.
+ * Delegates to ProjectListRepository for data access.
  */
 
 import type { UseCase } from '@/common/interface/usecase'
-import type { ProjectListResponse, SearchFilters, ProjectItem, ProjectListPagination } from '../entities/entities'
-import type { SearchCondition } from '../entities/search.entities'
-import type { FetchProjectsParams, ProjectListResponseDTO, ProjectItemDTO } from '@/api/project/list/types'
+import type { GetProjectListRequestDTO } from '@/api/project/list/types'
 import type { ProjectListRepository } from '@/api/project/list/repository'
+import type { ProjectItem, ProjectListResult } from '../entities/entities'
+import type { ProjectListItem } from '@/api/project/list/types'
 
-export interface ProjectListUseCaseInput {
-  page: number
-  limit: number
-  sortBy?: string
-  sortOrder?: 'asc' | 'desc'
-  filters: SearchFilters
-  searchMode: 'simple' | 'advanced'
-  conditions?: SearchCondition[]
-}
+// ==================== DTO → Domain Mapping ====================
 
-function mapProjectItem(dto: ProjectItemDTO): ProjectItem {
+function mapProjectItem(dto: ProjectListItem): ProjectItem {
   return {
-    code: dto.code,
-    name: dto.name,
-    customer: dto.customer,
-    manager: dto.manager,
-    period: dto.period,
+    projectId: dto.project_id,
+    projectCode: dto.project_code,
+    projectName: dto.project_name,
     status: dto.status,
-    cpic: dto.cpic,
-    division: dto.division,
-    department: dto.department,
-    section: dto.section,
-    cm: dto.cm,
-    salesPerson: dto.salesPerson,
-    contractAmount: dto.contractAmount,
-    version: dto.version,
-    taskCount: dto.taskCount,
-    raMethod: dto.raMethod,
-    hazardCount: dto.hazardCount,
-    raMeetingStatus: dto.raMeetingStatus,
-    factoryName: dto.factoryName,
-    vendorName: dto.vendorName,
-    supervisorPhone: dto.supervisorPhone,
-    contactName: dto.contactName,
-    contactPhone: dto.contactPhone,
-    stepProgress: dto.stepProgress,
-    versionHistory: dto.versionHistory?.map((vh) => ({
-      version: vh.version,
-      status: vh.status,
-      date: vh.date,
-      isCurrent: vh.isCurrent
-    }))
+    statusDisplay: dto.status_display,
+    customerName: dto.customer_name,
+    cpicId: dto.cpic_id,
+    cmId: dto.cm_id,
+    cmName: dto.cm_name,
+    cpicName: dto.cpic_name,
+    projectStartDate: dto.project_start_date,
+    projectEndDate: dto.project_end_date,
+    canCopy: dto.can_copy,
+    canDelete: dto.can_delete,
+    raMeetingStatus: dto.ra_meeting_status,
+    raMeetingStatusDisplay: dto.ra_meeting_status_display,
+    deptCode: dto.dept_code,
+    deptName: dto.dept_name
   }
 }
 
-function mapPagination(dto: ProjectListResponseDTO['pagination']): ProjectListPagination {
-  return {
-    totalItems: dto.totalItems,
-    totalPages: dto.totalPages,
-    currentPage: dto.currentPage,
-    itemsPerPage: dto.itemsPerPage
-  }
-}
-
-function mapToProjectListResponse(dto: ProjectListResponseDTO): ProjectListResponse {
-  return {
-    items: dto.items.map(mapProjectItem),
-    pagination: mapPagination(dto.pagination)
-  }
-}
+// ==================== UseCase ====================
 
 const createProjectListUseCase = (
   repository: ProjectListRepository
-): UseCase<ProjectListUseCaseInput, ProjectListResponse> => {
+): UseCase<GetProjectListRequestDTO, ProjectListResult> => {
   const execute = async (
-    params: ProjectListUseCaseInput,
+    params: GetProjectListRequestDTO,
     signal?: AbortSignal
-  ): Promise<ProjectListResponse> => {
-    const fetchParams: FetchProjectsParams = {
-      page: params.page,
-      limit: params.limit,
-      sortBy: params.sortBy,
-      sortOrder: params.sortOrder,
-      filters: params.filters,
-      searchMode: params.searchMode,
-      conditions: params.conditions
+  ): Promise<ProjectListResult> => {
+    const dto = await repository.getProjectList(params, signal)
+    return {
+      items: (dto?.data ?? []).map(mapProjectItem),
+      pagination: {
+        totalItems: dto?.meta?.total_items ?? 0,
+        totalPages: dto?.meta?.total_pages ?? 0,
+        page: dto?.meta?.page ?? 1,
+        pageSize: dto?.meta?.page_size ?? 0
+      }
     }
-
-    const dto = await repository.fetchProjects(fetchParams, signal)
-    return mapToProjectListResponse(dto)
   }
 
   return { execute }

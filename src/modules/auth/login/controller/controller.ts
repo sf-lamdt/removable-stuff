@@ -38,7 +38,7 @@ export const useLoginController = () => {
 
     try {
       // Step 1: initial attempt
-      const params = { saml_response: samlResponse }
+      const params = { saml_response: samlResponse, force: true }
 
       try {
         const { user, auth } = await ssoLoginUseCase.execute(params)

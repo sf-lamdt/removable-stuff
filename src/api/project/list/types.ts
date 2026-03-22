@@ -17,7 +17,7 @@ export interface GetProjectListRequestDTO {
 
 // Response DTO — combines response.data.items + response.meta for frontend use
 export interface GetProjectListResponseDTO {
-  items: ProjectListItem[]
+  data: ProjectListItem[]
   meta: ProjectListMeta
 }
 

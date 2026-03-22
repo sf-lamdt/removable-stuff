@@ -11,6 +11,12 @@ type ApiEnvelope<T> = {
   code: number
   message: string
   data: T
+  meta?: {
+    page: number
+    page_size: number
+    total_items: number
+    total_pages: number
+  }
 }
 
 // ─── Base Class ─────────────────────────────────────────
@@ -29,9 +35,8 @@ export class BaseHttpClient {
         signal: request.signal
       })
 
-      const { data, status } = this.unwrapEnvelope<TResponse>(axiosResponse)
-      const responseForTransform = { ...axiosResponse, data, status } as AxiosResponse<TResponse>
-
+      const { data, status, meta } = this.unwrapEnvelope<TResponse>(axiosResponse)
+      const responseForTransform = { ...axiosResponse, data, status, meta } as AxiosResponse<TResponse>
       return this.transform(responseForTransform)
     } catch (error) {
       // Axios interceptor errors → already AppError, re-thrown as-is
@@ -40,14 +45,19 @@ export class BaseHttpClient {
     }
   }
 
-  protected transform<TResponse>(response: AxiosResponse<TResponse>): HttpResponse<TResponse> {
+  protected transform<TResponse>(response: AxiosResponse<TResponse> & { meta?: ApiEnvelope<TResponse>['meta'] }): HttpResponse<TResponse> {
     return {
       data: response.data,
-      status: response.status
+      status: response.status,
+      meta: response.meta
     }
   }
 
-  private unwrapEnvelope<T>(response: AxiosResponse): { data: T; status: number } {
+  private unwrapEnvelope<T>(response: AxiosResponse): {
+    data: T
+    status: number
+    meta?: ApiEnvelope<T>['meta']
+  } {
     const body = response.data as ApiEnvelope<T>
 
     if (body && typeof body === 'object' && 'data' in body) {
@@ -55,11 +65,11 @@ export class BaseHttpClient {
         throw new ApiError({
           message: body.message ?? 'Request failed',
           statusCode: body.code ?? response.status,
-          cause: response,
+          cause: response
         })
       }
-
-      return { data: body.data, status: response.status }
+      // I HATE THIS APPROACH BUT IT'S THE LEAST WORST WAY TO PRESERVE META WITHOUT BREAKING EXISTING CONTRACTS
+      return { data: body.data, status: response.status, meta: body.meta }
     }
 
     return { data: response.data as T, status: response.status }
