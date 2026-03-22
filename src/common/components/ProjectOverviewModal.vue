@@ -230,8 +230,9 @@
 
 <script setup lang="ts">
 // ==================== DL-03-01 — 工事概要モーダル / Project Overview Modal ====================
-// Generated: 2026-03-21 | Figma node: 40000232:37386
+// Generated: 2026-03-21 | Wired: 2026-03-21 | Figma node: 40000232:37386
 // Parent screens: SC-02-01 (Dashboard), SC-03-01 (Project List)
+// Controller: useProjectOverviewController (dl-03-01-controller)
 // Purpose: Quick overview popup displayed when clicking a project row.
 //          Shows basic info, contacts, RA info, version history (latest 3),
 //          and provides [複製] and [詳細を見る] actions.
@@ -291,6 +292,7 @@
 
 import { watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useStoreCleanup } from '@/common/composables/useStoreCleanup'
 import { useProjectOverviewController } from '@/modules/project/overview/controller/controller' // DL-03-01 controller
 
 // ==================== Props & Emits ====================
@@ -307,8 +309,11 @@ const emit = defineEmits<{
   detail: [projectId: string]
 }>()
 
-// ==================== Domain state (from store) ====================
+// ==================== Store ====================
 const store = useProjectOverviewController()
+useStoreCleanup(store)
+
+// ==================== Domain state (from store) ====================
 const {
   isLoading,
   projectCode,                   // → screen-component-id="project_code"
@@ -329,6 +334,7 @@ const {
   raMode,                        // → screen-component-id="ra_mode"
   raMeetingStatusDisplay,        // → screen-component-id="ra_meeting_status_display"
   versionHistory,                // → screen-component-id="version_history"
+  errorMessage,                  // → API error message for parent screen consumption
 } = storeToRefs(store)
 
 // ==================== Lifecycle — fetch on open ====================

@@ -25,7 +25,6 @@
             screen-definition-document-id="P-03-01"
             screen-component-id="dept_code"
             v-model="deptCode"
-            v-model:search="deptSearch"
             :items="deptSuggestions"
             item-title="dept_name"
             item-value="dept_code"
@@ -37,6 +36,7 @@
             clearable
             no-filter
             :no-data-text="'該当する部署がありません'"
+            @update:search="onDeptSearch"
             @keydown.enter="onSearch"
           />
         </v-col>
@@ -45,7 +45,6 @@
             screen-definition-document-id="P-03-01"
             screen-component-id="cm_id"
             v-model="cmId"
-            v-model:search="cmSearch"
             :items="cmSuggestions"
             item-title="full_name"
             item-value="user_id"
@@ -57,6 +56,7 @@
             clearable
             no-filter
             :no-data-text="'該当するユーザーがありません'"
+            @update:search="onCmSearch"
           />
         </v-col>
         <v-col cols="12" md="4">
@@ -64,7 +64,6 @@
             screen-definition-document-id="P-03-01"
             screen-component-id="cpic_id"
             v-model="cpicId"
-            v-model:search="cpicSearch"
             :items="cpicSuggestions"
             item-title="full_name"
             item-value="user_id"
@@ -76,6 +75,7 @@
             clearable
             no-filter
             :no-data-text="'該当するユーザーがありません'"
+            @update:search="onCpicSearch"
           />
         </v-col>
       </v-row>
@@ -307,11 +307,9 @@
 
 <script setup lang="ts">
 // ==================== P-03-01 — 工事検索パターン / Project Search (3-State) ====================
-// Generated: 2026-03-21 | Figma node: 40000318:75842
+// Generated: 2026-03-21 | Wired: 2026-03-21
 // Parent screens: SC-03-01 (Project Search & List), SC-02-01 (Dashboard)
-// Purpose: Reusable 3-state search filter component for project list screens.
-//   Provides Mini (1-line quick filter), Open (multi-line default), and Advanced
-//   (full panel + date range) search states with dept autocomplete.
+// Controller: useSearchPanelController (composable — per-instance, not Pinia store)
 //
 // ==================== SDD Specification ====================
 //
@@ -357,11 +355,9 @@
 //
 // ====================================================================================
 
-import { ref } from 'vue'
-import { useSearchPanelController } from '@/common/composables/useSearchPanelController' // P-03-01 domain logic
+import { useSearchPanelController } from '@/common/composables/useSearchPanelController'
 
 // ==================== Props & Emits ====================
-// Props and emits preserved from existing placeholder (component contract)
 
 const props = defineProps<{
   defaultState?: 'mini' | 'open'
@@ -375,141 +371,40 @@ const emit = defineEmits<{
   saveCondition: [filters: Record<string, string>]
 }>()
 
-// ==================== Internal state ====================
-// Component-local refs for managing internal UI state.
-// Domain data comes via props from the parent screen.
+// ==================== Controller ====================
+// Composable owns all domain state + handlers. Direct destructuring of refs
+// from composables maintains reactivity (storeToRefs is Pinia-only).
 
-// State management (Mini / Open / Advanced)
-const currentState = ref<'mini' | 'open'>(props.defaultState ?? 'open')  // → screen-component-id="toggle_state"
-const isAdvancedOpen = ref(false)                                        // → screen-component-id="toggle_advanced"
+const {
+  // 1. Domain state
+  currentState,
+  isAdvancedOpen,
+  projectCode,
+  projectName,
+  selectedStatuses,
+  deptCode,
+  cmId,
+  cpicId,
+  customerName,
+  startDateFrom,
+  startDateTo,
+  periodFrom,
+  periodTo,
+  statusOptions,
+  deptSuggestions,
+  cmSuggestions,
+  cpicSuggestions,
 
-// Mini fields (#3–#5)
-const projectCode = ref('')        // → screen-component-id="project_code"
-const projectName = ref('')        // → screen-component-id="project_name"
-const selectedStatuses = ref<string[]>([])  // → screen-component-id="status"
-
-// Open fields (#6–#9)
-const deptCode = ref('')           // → screen-component-id="dept_code"
-const deptSearch = ref('')
-const cmId = ref('')               // → screen-component-id="cm_id"
-const cmSearch = ref('')
-const cpicId = ref('')             // → screen-component-id="cpic_id"
-const cpicSearch = ref('')
-const customerName = ref('')       // → screen-component-id="customer_name"
-
-// Autocomplete suggestions — wired to controller (API-10-01, API-10-02)
-const { deptSuggestions, cmSuggestions, cpicSuggestions } = useSearchPanelController(
-  deptSearch,
-  cmSearch,
-  cpicSearch
-)
-
-// Advanced fields (#10–#13)
-const startDateFrom = ref('')      // → screen-component-id="start_date_from"
-const startDateTo = ref('')        // → screen-component-id="start_date_to"
-const periodFrom = ref('')         // → screen-component-id="period_from" (FE post-filter only)
-const periodTo = ref('')           // → screen-component-id="period_to" (FE post-filter only)
-
-// Status options per API Common v2.4 §9
-const statusOptions = ref([
-  { label: '一時保存中', value: 'DRAFT' },
-  { label: '申請待ち中', value: 'AWAITING_SUBMISSION' },
-  { label: '承認待ち中', value: 'SUBMITTED' },
-  { label: '承認済', value: 'APPROVED' },
-  { label: '削除申請中', value: 'DELETE_WAITING' },
-  { label: '完了', value: 'COMPLETED' },
-  ...(props.showDeletedStatus ? [{ label: '削除済', value: 'DELETED' }] : []),
-])
-
-// ==================== Action handlers ====================
-// Format: screen-component-id | action description | ACT-XX reference
-
-const onToggleState = () => {                                              // → toggle_state | toggle Mini ↔ Open | ACT-01
-  if (currentState.value === 'mini') {
-    currentState.value = 'open'
-  } else {
-    // Collapse to Mini — clear Open-only fields (#6–#9) and Advanced (#10–#13)
-    deptCode.value = ''
-    deptSearch.value = ''
-    cmId.value = ''
-    cmSearch.value = ''
-    cpicId.value = ''
-    cpicSearch.value = ''
-    customerName.value = ''
-    clearAdvancedFields()
-    isAdvancedOpen.value = false
-    currentState.value = 'mini'
-  }
-}
-
-const onToggleAdvanced = () => {                                           // → toggle_advanced | toggle Open ↔ Advanced | ACT-02
-  if (isAdvancedOpen.value) {
-    clearAdvancedFields()
-  }
-  isAdvancedOpen.value = !isAdvancedOpen.value
-}
-
-const onSearch = () => {                                                   // → btn_search | emit search with non-empty filter params | ACT-05
-  const filters: Record<string, string> = {}
-  if (projectCode.value) filters.q = projectCode.value
-  if (projectName.value) filters.project_name = projectName.value
-  if (selectedStatuses.value.length > 0) filters.status = selectedStatuses.value.join(',')
-  if (currentState.value !== 'mini') {
-    if (deptCode.value) filters.dept_code = deptCode.value
-    if (cmId.value) filters.cm_id = cmId.value
-    if (cpicId.value) filters.cpic_id = cpicId.value
-    if (customerName.value) filters.customer_name = customerName.value
-    if (isAdvancedOpen.value) {
-      if (startDateFrom.value) filters.start_date_from = startDateFrom.value
-      if (startDateTo.value) filters.start_date_to = startDateTo.value
-      // #12/#13 are FE post-filter only — included in filters for parent to handle
-      if (periodFrom.value) filters._period_from = periodFrom.value
-      if (periodTo.value) filters._period_to = periodTo.value
-    }
-  }
-  emit('search', filters)
-}
-
-const onSaveCondition = () => {                                              // → save_condition | emit current filters for saving | (Figma extra — not in SDD)
-  const filters: Record<string, string> = {}
-  if (projectCode.value) filters.q = projectCode.value
-  if (projectName.value) filters.project_name = projectName.value
-  if (selectedStatuses.value.length > 0) filters.status = selectedStatuses.value.join(',')
-  if (deptCode.value) filters.dept_code = deptCode.value
-  if (cmId.value) filters.cm_id = cmId.value
-  if (cpicId.value) filters.cpic_id = cpicId.value
-  if (customerName.value) filters.customer_name = customerName.value
-  if (startDateFrom.value) filters.start_date_from = startDateFrom.value
-  if (startDateTo.value) filters.start_date_to = startDateTo.value
-  if (periodFrom.value) filters._period_from = periodFrom.value
-  if (periodTo.value) filters._period_to = periodTo.value
-  emit('saveCondition', filters)
-}
-
-const onClear = () => {                                                    // → btn_clear | reset all fields to default, retain current state | ACT-06
-  projectCode.value = ''
-  projectName.value = ''
-  selectedStatuses.value = []
-  deptCode.value = ''
-  deptSearch.value = ''
-  cmId.value = ''
-  cmSearch.value = ''
-  cpicId.value = ''
-  cpicSearch.value = ''
-  customerName.value = ''
-  clearAdvancedFields()
-  emit('clear')
-}
-
-// ==================== UI Helpers ====================
-// Pure display logic local to this component.
-
-const clearAdvancedFields = () => {
-  startDateFrom.value = ''
-  startDateTo.value = ''
-  periodFrom.value = ''
-  periodTo.value = ''
-}
+  // 2. Domain handlers
+  onToggleState,
+  onToggleAdvanced,
+  onSearch,
+  onClear,
+  onSaveCondition,
+  onDeptSearch,
+  onCmSearch,
+  onCpicSearch,
+} = useSearchPanelController(props, emit)
 </script>
 
 <style scoped lang="scss">

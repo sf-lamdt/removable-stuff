@@ -16,9 +16,6 @@ const createHandoverProjectRepository = (): HandoverProjectRepository => {
     id: string,
     params: HandoverProjectRequestDTO
   ): Promise<HandoverProjectResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().handoverProject(id, params)
-
     const response = await client.request<HandoverProjectResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_HANDOVER.replace(':id', id),

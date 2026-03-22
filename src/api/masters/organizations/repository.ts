@@ -15,9 +15,6 @@ const createOrganizationsRepository = (): OrganizationsRepository => {
   const getOrganizations = async (
     params: GetOrganizationsRequestDTO
   ): Promise<GetOrganizationsResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getOrganizations(params)
-
     const response = await client.request<GetOrganizationsResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.MASTERS_ORGANIZATIONS,

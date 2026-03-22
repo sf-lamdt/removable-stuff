@@ -18,9 +18,6 @@ const createScheduleRepository = (): ScheduleRepository => {
   const client = new BaseHttpClient()
 
   const getSchedule = async (id: string, v: number): Promise<GetScheduleResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getSchedule(id, v)
-
     const response = await client.request<GetScheduleResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_SCHEDULE.replace(':id', id).replace(':v', String(v))
@@ -29,9 +26,6 @@ const createScheduleRepository = (): ScheduleRepository => {
   }
 
   const saveSchedule = async (id: string, v: number, body: SaveScheduleRequestDTO): Promise<SaveScheduleResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().saveSchedule(id, v, body)
-
     const response = await client.request<SaveScheduleResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_SCHEDULE.replace(':id', id).replace(':v', String(v)),

@@ -13,9 +13,6 @@ const createRaUploadRepository = (): RaUploadRepository => {
   const client = new BaseHttpClient()
 
   const uploadRaFile = async (id: string, v: number, file: File): Promise<UploadRaFileResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().uploadRaFile(id, v, file)
-
     const formData = new FormData()
     formData.append('file', file)
 

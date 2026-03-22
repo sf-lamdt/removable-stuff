@@ -15,9 +15,6 @@ const createCreateProjectRepository = (): CreateProjectRepository => {
   const createProject = async (
     params: CreateProjectRequestDTO
   ): Promise<CreateProjectResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().createProject(params)
-
     const response = await client.request<CreateProjectResponseDTO>({
       method: HttpMethod.POST,
       path: API_URLS.PROJECT_CREATE,

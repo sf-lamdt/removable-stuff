@@ -18,9 +18,6 @@ const createBasicInfoRepository = (): BasicInfoRepository => {
   const client = new BaseHttpClient()
 
   const getBasicInfo = async (id: string, v: number): Promise<GetBasicInfoResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getBasicInfo(id, v)
-
     const response = await client.request<GetBasicInfoResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_BASIC_INFO.replace(':id', id).replace(':v', String(v))
@@ -29,9 +26,6 @@ const createBasicInfoRepository = (): BasicInfoRepository => {
   }
 
   const saveBasicInfo = async (id: string, v: number, body: SaveBasicInfoRequestDTO): Promise<SaveBasicInfoResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().saveBasicInfo(id, v, body)
-
     const response = await client.request<SaveBasicInfoResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_BASIC_INFO.replace(':id', id).replace(':v', String(v)),

@@ -18,9 +18,6 @@ const createRaSummaryRepository = (): RaSummaryRepository => {
   const client = new BaseHttpClient()
 
   const getRaSummary = async (id: string, v: number): Promise<GetRaSummaryResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getRaSummary(id, v)
-
     const response = await client.request<GetRaSummaryResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_RA_SUMMARY.replace(':id', id).replace(':v', String(v))
@@ -29,9 +26,6 @@ const createRaSummaryRepository = (): RaSummaryRepository => {
   }
 
   const setRaMode = async (id: string, v: number, body: SetRaModeRequestDTO): Promise<SetRaModeResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().setRaMode(id, v, body)
-
     const response = await client.request<SetRaModeResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_RA_MODE.replace(':id', id).replace(':v', String(v)),

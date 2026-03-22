@@ -52,7 +52,12 @@
       "Bash(find C:Userspcfrontendsrcmodulesprojectbasic-info -name *const* -o -name *constant*)",
       "Bash(find C:Userspcfrontendsrcmodulesprojectwork-schedule -name *const* -o -name *constant*)",
       "Bash(find C:/Users/pc/frontend/src/modules/project -type f -name *.ts)",
-      "Bash(find C:Userspcfrontend -path */node_modules -prune -o -type f -name *.md -print)"
+      "Bash(find C:Userspcfrontend -path */node_modules -prune -o -type f -name *.md -print)",
+      "Bash(find /c/Users/pc/frontend -type f -name *pattern* -o -name *P-03* -o -name *P-08*)",
+      "Bash(find /c/Users/pc/frontend/src/common -type f -name error*)",
+      "Bash(npx eslint:*)",
+      "Bash(find /c/Users/pc/frontend/src/common -name *axios* -o -name *http* -o -name *client*)",
+      "Bash(find /c/Users/pc/frontend/src -path *api* -name *index* -type f)"
     ]
   },
   "enableAllProjectMcpServers": true,

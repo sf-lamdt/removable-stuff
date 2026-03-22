@@ -13,9 +13,6 @@ const createProjectOverviewRepository = (): ProjectOverviewRepository => {
   const client = new BaseHttpClient()
 
   const getOverview = async (id: string): Promise<GetProjectOverviewResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getOverview(id)
-
     const response = await client.request<GetProjectOverviewResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_OVERVIEW.replace(':id', id)

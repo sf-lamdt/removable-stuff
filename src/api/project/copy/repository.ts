@@ -13,9 +13,6 @@ const createCopyProjectRepository = (): CopyProjectRepository => {
   const client = new BaseHttpClient()
 
   const copyProject = async (id: string): Promise<CopyProjectResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().copyProject(id)
-
     const response = await client.request<CopyProjectResponseDTO>({
       method: HttpMethod.POST,
       path: API_URLS.PROJECT_COPY.replace(':id', id)

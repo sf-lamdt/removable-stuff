@@ -18,9 +18,6 @@ const createRaPreconditionsRepository = (): RaPreconditionsRepository => {
   const client = new BaseHttpClient()
 
   const getRaPreconditions = async (id: string, v: number): Promise<GetRaPreconditionsResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getRaPreconditions(id, v)
-
     const response = await client.request<GetRaPreconditionsResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_RA_PRECONDITIONS.replace(':id', id).replace(':v', String(v))
@@ -29,9 +26,6 @@ const createRaPreconditionsRepository = (): RaPreconditionsRepository => {
   }
 
   const saveRaPreconditions = async (id: string, v: number, body: SaveRaPreconditionsRequestDTO): Promise<SaveRaPreconditionsResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().saveRaPreconditions(id, v, body)
-
     const response = await client.request<SaveRaPreconditionsResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_RA_PRECONDITIONS.replace(':id', id).replace(':v', String(v)),

@@ -12,9 +12,6 @@ const createDeleteProjectRepository = (): DeleteProjectRepository => {
   const client = new BaseHttpClient()
 
   const deleteProject = async (id: string): Promise<void> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().deleteProject(id)
-
     await client.request<void>({
       method: HttpMethod.DELETE,
       path: API_URLS.PROJECT_DELETE.replace(':id', id)

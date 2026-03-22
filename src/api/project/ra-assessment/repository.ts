@@ -18,9 +18,6 @@ const createRaAssessmentRepository = (): RaAssessmentRepository => {
   const client = new BaseHttpClient()
 
   const getRaAssessment = async (id: string, v: number): Promise<GetRaAssessmentResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().getRaAssessment(id, v)
-
     const response = await client.request<GetRaAssessmentResponseDTO>({
       method: HttpMethod.GET,
       path: API_URLS.PROJECT_RA_ASSESSMENT.replace(':id', id).replace(':v', String(v))
@@ -29,9 +26,6 @@ const createRaAssessmentRepository = (): RaAssessmentRepository => {
   }
 
   const saveRaAssessment = async (id: string, v: number, body: SaveRaAssessmentRequestDTO): Promise<SaveRaAssessmentResponseDTO> => {
-    // TODO: MOCK
-    return (await import('./mock-repository')).default().saveRaAssessment(id, v, body)
-
     const response = await client.request<SaveRaAssessmentResponseDTO>({
       method: HttpMethod.PUT,
       path: API_URLS.PROJECT_RA_ASSESSMENT.replace(':id', id).replace(':v', String(v)),
